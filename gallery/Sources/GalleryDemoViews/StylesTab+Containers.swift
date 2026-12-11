@@ -15,7 +15,7 @@ struct StyleOutlineNode: Identifiable, Sendable {
 }
 
 /// The Containers page: the families that arrange other views (sections 12
-/// to 22). Collections show the presentation-value contract (a style returns
+/// to 22). Collections show the resolved-style contract (a style returns
 /// data, the primitive keeps virtualization and selection); the menu, group,
 /// and tab sections show the body-producing contract with retained content.
 struct ContainersPage: View {
@@ -278,7 +278,7 @@ struct ContainersPage: View {
           "Custom",
           children: [
             .init("Body-producing"),
-            .init("Presentation-value"),
+            .init("Resolved-style"),
           ]
         ),
       ]
@@ -299,7 +299,8 @@ struct ContainersPage: View {
       styleCustomLine("HeavyScrollViewStyle")
       scrollSample("heavy")
         .scrollViewStyle(HeavyScrollViewStyle())
-      styleNoteLine("indicator visibility still follows .scrollIndicators(...); the style paints them")
+      styleNoteLine(
+        "indicator visibility still follows .scrollIndicators(...); the style paints them")
     }
   }
 
@@ -351,8 +352,11 @@ struct ContainersPage: View {
     VStack(alignment: .leading, spacing: 0) {
       styleSectionTitle(22, "ToolbarStyle")
       styleBuiltinsLine([".defaultTop", ".defaultBottom"])
-      styleCustomLine("none here; a ToolbarStyle supplies the Layout that arranges items and a placement")
-      styleNoteLine("the gallery shell declares one .toolbar().toolbarStyle(.defaultBottom): the strip at the bottom of every tab")
+      styleCustomLine(
+        "none here; a ToolbarStyle supplies the Layout that arranges items and a placement")
+      styleNoteLine(
+        "the gallery shell declares one .toolbar().toolbarStyle(.defaultBottom): the strip at the bottom of every tab"
+      )
     }
   }
 }
