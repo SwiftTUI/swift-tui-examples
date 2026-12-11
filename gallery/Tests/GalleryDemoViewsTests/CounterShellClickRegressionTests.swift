@@ -29,7 +29,7 @@ struct CounterShellClickRegressionTests {
     let focusTracker = FocusTracker(invalidationIdentities: [rootIdentity])
     let runLoop = RunLoop(
       rootIdentity: rootIdentity,
-      presentationSurface: host,
+      host: host,
       terminalInputReader: CounterShellScriptedInput(),
       signalReader: CounterShellEmptySignals(),
       scheduler: scheduler,
@@ -164,34 +164,34 @@ private final class CounterShellEmptySignals: SignalReading {
 }
 
 private final class CounterShellRecordingHost:
-  PresentationSurface, SemanticHostFramePresentationSurface
+  TerminalHost, SemanticFrameHost
 {
   let surfaceSize: CellSize
   let capabilityProfile: TerminalCapabilityProfile = .previewUnicode
   let appearance: TerminalAppearance = .fallback
-  let semanticHostFrameCapabilities: SemanticHostFrameCapabilities = .standard
+  let hostFrameOptions: HostFrameOptions = .standard
   private(set) var lastPresentedSurface: RasterSurface?
-  private(set) var lastSemanticFrame: SemanticHostFrame?
+  private(set) var lastSemanticFrame: SemanticFrame?
 
   init(size: CellSize) { self.surfaceSize = size }
 
-  func enableRawMode() throws {}
-  func disableRawMode() throws {}
-  func write(_: String) throws {}
+  func enterSession() throws {}
+  func exitSession() throws {}
+  func writeInvalidatingBaseline(_: String) throws {}
   func clearScreen() throws {}
   func moveCursor(to _: CellPoint) throws {}
 
   @discardableResult
-  func present(_ surface: RasterSurface) throws -> TerminalPresentationMetrics {
+  func present(_ surface: RasterSurface) throws -> HostOutputMetrics {
     lastPresentedSurface = surface
     return .init(bytesWritten: 0, linesTouched: 0, cellsChanged: 0, strategy: .fullRepaint)
   }
 
   @discardableResult
-  func present(_ frame: SemanticHostFrame) throws -> PresentationMetrics {
+  func present(_ frame: SemanticFrame) throws -> HostOutputMetrics {
     lastSemanticFrame = frame
     lastPresentedSurface = frame.raster
-    return TerminalPresentationMetrics.rasterHostMetrics(
+    return HostOutputMetrics.rasterHostMetrics(
       for: frame.raster,
       damage: frame.rasterDamage
     )

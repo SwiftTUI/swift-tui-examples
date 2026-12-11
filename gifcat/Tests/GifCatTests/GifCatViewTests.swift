@@ -129,7 +129,7 @@ struct GifCatViewTests {
 
     let runLoop = SwiftTUI.RunLoop(
       rootIdentity: rootIdentity,
-      presentationSurface: host,
+      host: host,
       inputReader: inputReader,
       signalReader: nil,
       scheduler: FrameScheduler(),
@@ -256,7 +256,7 @@ private func temporaryDirectory() throws -> URL {
   return root
 }
 
-private final class GifCatRecordingHost: PresentationSurface {
+private final class GifCatRecordingHost: TerminalHost {
   let surfaceSize: CellSize
   let capabilityProfile: TerminalCapabilityProfile = .previewUnicode
   let appearance: TerminalAppearance = .fallback
@@ -270,14 +270,14 @@ private final class GifCatRecordingHost: PresentationSurface {
     surfaceSize = size
   }
 
-  func enableRawMode() throws {}
-  func disableRawMode() throws {}
+  func enterSession() throws {}
+  func exitSession() throws {}
   func clearScreen() throws {}
   func moveCursor(to _: CellPoint) throws {}
-  func write(_: String) throws {}
+  func writeInvalidatingBaseline(_: String) throws {}
 
   @discardableResult
-  func present(_ surface: RasterSurface) throws -> TerminalPresentationMetrics {
+  func present(_ surface: RasterSurface) throws -> HostOutputMetrics {
     observedReferences.append(
       contentsOf: surface.imageAttachments.compactMap(\.resolvedReference)
     )
@@ -287,7 +287,7 @@ private final class GifCatRecordingHost: PresentationSurface {
     MainActor.assumeIsolated {
       frameSignal.notify()
     }
-    return TerminalPresentationMetrics(
+    return HostOutputMetrics(
       bytesWritten: 0,
       linesTouched: surface.size.height,
       cellsChanged: surface.size.width * surface.size.height,

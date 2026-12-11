@@ -78,7 +78,7 @@ public struct EditorView: View {
   // MARK: - Terminal environment
   //
   // Both are refreshed by the run loop on every frame from the live
-  // presentation surface, so a resize or a terminal that answers the
+  // terminal host, so a resize or a terminal that answers the
   // background-color query late is picked up on the next render without the
   // editor watching for either.
 

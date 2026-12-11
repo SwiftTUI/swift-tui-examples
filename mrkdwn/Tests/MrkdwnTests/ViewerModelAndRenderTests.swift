@@ -513,7 +513,7 @@ struct ViewerModelAndRenderTests {
       wideDocumentPane.rect.origin.x + wideDocumentPane.rect.size.width == wideSize.width
     )
 
-    let surface = HostedRasterSurface(
+    let surface = NativeRasterHost(
       surfaceSize: .init(width: wideSize.width, height: wideSize.height),
       appearance: .fallback
     ) { _ in }
@@ -522,7 +522,7 @@ struct ViewerModelAndRenderTests {
     let session = try HostedSceneSession(
       for: ViewerPresentationTestApp(),
       sceneID: ViewerPresentationTestApp.sceneID,
-      surface: surface
+      host: surface
     )
     let sessionTask = Task { try await session.start() }
     do {
@@ -624,7 +624,7 @@ struct ViewerModelAndRenderTests {
     let size = ViewerSize(width: 85, height: 34)
     model.updateViewport(size)
 
-    let surface = HostedRasterSurface(
+    let surface = NativeRasterHost(
       surfaceSize: .init(width: size.width, height: size.height),
       appearance: .fallback
     ) { _ in }
@@ -633,7 +633,7 @@ struct ViewerModelAndRenderTests {
     let session = try HostedSceneSession(
       for: SpacingRegressionPresentationTestApp(),
       sceneID: SpacingRegressionPresentationTestApp.sceneID,
-      surface: surface
+      host: surface
     )
     let sessionTask = Task { try await session.start() }
 
@@ -695,7 +695,7 @@ struct ViewerModelAndRenderTests {
     let size = ViewerSize(width: 153, height: 52)
     model.updateViewport(size)
 
-    let surface = HostedRasterSurface(
+    let surface = NativeRasterHost(
       surfaceSize: .init(width: size.width, height: size.height),
       appearance: .fallback
     ) { _ in }
@@ -704,7 +704,7 @@ struct ViewerModelAndRenderTests {
     let session = try HostedSceneSession(
       for: READMERegressionPresentationTestApp(),
       sceneID: READMERegressionPresentationTestApp.sceneID,
-      surface: surface
+      host: surface
     )
     let sessionTask = Task { try await session.start() }
 

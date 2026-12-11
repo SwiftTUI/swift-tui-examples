@@ -29,7 +29,7 @@ struct LifeTabRealTerminalTests {
     let pty = try RealTerminalPTYPair.open(size: terminalSize)
     defer { pty.close() }
 
-    let host = TerminalHost(
+    let host = POSIXTerminalHost(
       inputFileDescriptor: pty.slave,
       outputFileDescriptor: pty.slave,
       fallbackSize: terminalSize,
@@ -39,7 +39,7 @@ struct LifeTabRealTerminalTests {
 
     let runTask = Task {
       try await Self.runHarness(
-        presentationSurface: host,
+        host: host,
         terminalInputReader: inputReader,
         terminalSize: terminalSize,
         rootIdentity: rootIdentity,
@@ -144,7 +144,7 @@ struct LifeTabRealTerminalTests {
 
   @MainActor
   private static func runHarness<V: View>(
-    presentationSurface: any PresentationSurface,
+    host: any TerminalHost,
     terminalInputReader: any TerminalInputReading,
     terminalSize: CellSize,
     rootIdentity: Identity,
@@ -154,7 +154,7 @@ struct LifeTabRealTerminalTests {
     env.terminalSize = terminalSize
     let runLoop = RunLoop(
       rootIdentity: rootIdentity,
-      presentationSurface: presentationSurface,
+      host: host,
       terminalInputReader: terminalInputReader,
       signalReader: LifeRealTerminalEmptySignals(),
       scheduler: FrameScheduler(),

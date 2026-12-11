@@ -948,7 +948,7 @@ private final class AwaitedTerminalInputReader: TerminalInputReading {
   }
 }
 
-private final class GestureRecordingHost: PresentationSurface {
+private final class GestureRecordingHost: TerminalHost {
   let surfaceSize: CellSize
   let capabilityProfile: TerminalCapabilityProfile = .previewUnicode
   let appearance: TerminalAppearance = .fallback
@@ -971,14 +971,14 @@ private final class GestureRecordingHost: PresentationSurface {
     self.surfaceSize = size
   }
 
-  func enableRawMode() throws {}
-  func disableRawMode() throws {}
-  func write(_: String) throws {}
+  func enterSession() throws {}
+  func exitSession() throws {}
+  func writeInvalidatingBaseline(_: String) throws {}
   func clearScreen() throws {}
   func moveCursor(to _: CellPoint) throws {}
 
   @discardableResult
-  func present(_ surface: RasterSurface) throws -> TerminalPresentationMetrics {
+  func present(_ surface: RasterSurface) throws -> HostOutputMetrics {
     surfaces.append(surface)
     if distinctSurfaces.last != surface {
       distinctSurfaces.append(surface)
@@ -1034,7 +1034,7 @@ private func runHarness<V: View>(
   env.terminalSize = terminalSize
   let runLoop = RunLoop(
     rootIdentity: rootIdentity,
-    presentationSurface: host,
+    host: host,
     terminalInputReader: terminalInputReader,
     signalReader: nil,
     scheduler: FrameScheduler(),

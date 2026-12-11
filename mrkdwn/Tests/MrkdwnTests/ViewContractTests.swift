@@ -298,14 +298,14 @@ struct ViewContractTests {
     let positions = TableScrollRoutingApp.positions
     positions.document.withLock { $0 = .zero }
     positions.table.withLock { $0 = .zero }
-    let surface = HostedRasterSurface(
+    let surface = NativeRasterHost(
       surfaceSize: .init(width: 80, height: 24),
       appearance: .fallback
     ) { _ in }
     let session = try HostedSceneSession(
       for: TableScrollRoutingApp(),
       sceneID: TableScrollRoutingApp.sceneID,
-      surface: surface
+      host: surface
     )
     let task = Task {
       try await session.start()

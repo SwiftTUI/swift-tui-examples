@@ -160,7 +160,7 @@ struct GalleryTabSwitchTests {
       _ = close(pty.slave)
     }
 
-    let host = TerminalHost(
+    let host = POSIXTerminalHost(
       inputFileDescriptor: pty.slave,
       outputFileDescriptor: pty.slave,
       fallbackSize: terminalSize,
@@ -170,7 +170,7 @@ struct GalleryTabSwitchTests {
 
     let runTask = Task {
       try await Self.runHarness(
-        presentationSurface: host,
+        host: host,
         terminalInputReader: inputReader,
         terminalSize: terminalSize,
         rootIdentity: rootIdentity,
@@ -260,7 +260,7 @@ struct GalleryTabSwitchTests {
     let capture = GallerySurfaceCapture()
 
     let result = try await Self.runHarness(
-      presentationSurface: host,
+      host: host,
       terminalInputReader: GalleryTabSwitchAwaitedInputReader(
         frameSignal: host.frameSignal,
         stageClock: host.stageClock,
@@ -337,7 +337,7 @@ struct GalleryTabSwitchTests {
     let capture = GalleryPhysicsSelectionCapture()
 
     let result = try await Self.runHarness(
-      presentationSurface: host,
+      host: host,
       terminalInputReader: GalleryTabSwitchAwaitedInputReader(
         frameSignal: host.frameSignal,
         stageClock: host.stageClock,
@@ -391,7 +391,7 @@ struct GalleryTabSwitchTests {
     let capture = GalleryPhysicsSelectionCapture()
 
     let result = try await Self.runHarness(
-      presentationSurface: host,
+      host: host,
       terminalInputReader: GalleryTabSwitchAwaitedInputReader(
         frameSignal: host.frameSignal,
         stageClock: host.stageClock,
@@ -464,7 +464,7 @@ struct GalleryTabSwitchTests {
     var surfaceCountAtTrigger = 0
 
     let result = try await Self.runHarness(
-      presentationSurface: host,
+      host: host,
       terminalInputReader: GalleryTabSwitchAwaitedInputReader(
         frameSignal: host.frameSignal,
         stageClock: host.stageClock,
@@ -543,7 +543,7 @@ struct GalleryTabSwitchTests {
     let capture = GalleryPhysicsReleaseCapture()
 
     let result = try await Self.runHarness(
-      presentationSurface: host,
+      host: host,
       terminalInputReader: GalleryTabSwitchAwaitedInputReader(
         frameSignal: host.frameSignal,
         stageClock: host.stageClock,
@@ -678,7 +678,7 @@ struct GalleryTabSwitchTests {
       _ = close(pty.slave)
     }
 
-    let host = TerminalHost(
+    let host = POSIXTerminalHost(
       inputFileDescriptor: pty.slave,
       outputFileDescriptor: pty.slave,
       fallbackSize: terminalSize,
@@ -691,7 +691,7 @@ struct GalleryTabSwitchTests {
         scene: WindowGroup("Gallery Window") {
           GallerySelectionSeedHarness(initialSelection: .logo)
         },
-        presentationSurface: host,
+        host: host,
         terminalInputReader: inputReader,
         sessionName: "GalleryTabSwitchTests.SceneHostedPhysics"
       )
@@ -726,7 +726,7 @@ struct GalleryTabSwitchTests {
       _ = close(pty.slave)
     }
 
-    let host = TerminalHost(
+    let host = POSIXTerminalHost(
       inputFileDescriptor: pty.slave,
       outputFileDescriptor: pty.slave,
       fallbackSize: terminalSize,
@@ -736,7 +736,7 @@ struct GalleryTabSwitchTests {
     let inputReader = InputReader(fileDescriptor: pty.slave)
     let runTask = Task {
       try await Self.runHarness(
-        presentationSurface: host,
+        host: host,
         terminalInputReader: inputReader,
         terminalSize: terminalSize,
         rootIdentity: rootIdentity,
@@ -803,7 +803,7 @@ struct GalleryTabSwitchTests {
     let capture = GalleryCommandPaletteCapture()
 
     let result = try await Self.runHarness(
-      presentationSurface: host,
+      host: host,
       terminalInputReader: GalleryTabSwitchAwaitedInputReader(
         frameSignal: host.frameSignal,
         stageClock: host.stageClock,
@@ -867,7 +867,7 @@ struct GalleryTabSwitchTests {
     let focusTracker = FocusTracker(invalidationIdentities: [rootIdentity])
     let runLoop = RunLoop(
       rootIdentity: rootIdentity,
-      presentationSurface: host,
+      host: host,
       terminalInputReader: GalleryTabSwitchScriptedInput(events: []),
       signalReader: GalleryTabSwitchEmptySignals(),
       scheduler: scheduler,
@@ -923,7 +923,7 @@ struct GalleryTabSwitchTests {
     let focusTracker = FocusTracker(invalidationIdentities: [rootIdentity])
     let runLoop = RunLoop(
       rootIdentity: rootIdentity,
-      presentationSurface: host,
+      host: host,
       terminalInputReader: GalleryTabSwitchScriptedInput(events: []),
       signalReader: GalleryTabSwitchEmptySignals(),
       scheduler: scheduler,
@@ -984,7 +984,7 @@ struct GalleryTabSwitchTests {
     let focusTracker = FocusTracker(invalidationIdentities: [rootIdentity])
     let runLoop = RunLoop(
       rootIdentity: rootIdentity,
-      presentationSurface: host,
+      host: host,
       terminalInputReader: GalleryTabSwitchScriptedInput(events: []),
       signalReader: GalleryTabSwitchEmptySignals(),
       scheduler: scheduler,
@@ -1105,7 +1105,7 @@ struct GalleryTabSwitchTests {
     let focusTracker = FocusTracker(invalidationIdentities: [rootIdentity])
     let runLoop = RunLoop(
       rootIdentity: rootIdentity,
-      presentationSurface: host,
+      host: host,
       terminalInputReader: GalleryTabSwitchScriptedInput(events: []),
       signalReader: GalleryTabSwitchEmptySignals(),
       scheduler: scheduler,
@@ -1189,7 +1189,7 @@ struct GalleryTabSwitchTests {
     let capture = GalleryPresentationLabCapture()
 
     let result = try await Self.runHarness(
-      presentationSurface: host,
+      host: host,
       terminalInputReader: GalleryTabSwitchAwaitedInputReader(
         frameSignal: host.frameSignal,
         stageClock: host.stageClock,
@@ -1281,7 +1281,7 @@ struct GalleryTabSwitchTests {
     let host = GalleryDamageValidatingHost(size: terminalSize)
 
     let result = try await Self.runHarness(
-      presentationSurface: host,
+      host: host,
       terminalInputReader: GalleryTabSwitchAwaitedInputReader(
         frameSignal: host.frameSignal,
         stageClock: host.stageClock,
@@ -1363,7 +1363,7 @@ struct GalleryTabSwitchTests {
       _ = close(pty.slave)
     }
 
-    let host = TerminalHost(
+    let host = POSIXTerminalHost(
       inputFileDescriptor: pty.slave,
       outputFileDescriptor: pty.slave,
       fallbackSize: terminalSize,
@@ -1376,7 +1376,7 @@ struct GalleryTabSwitchTests {
         scene: WindowGroup("Gallery Window") {
           GalleryView()
         },
-        presentationSurface: host,
+        host: host,
         terminalInputReader: inputReader,
         sessionName: "GalleryTabSwitchTests.SceneHostedGalleryDelete"
       )
@@ -1606,7 +1606,7 @@ struct GalleryTabSwitchTests {
     viewBuilder: @escaping () -> V
   ) async throws -> RunLoopResult<Int> {
     try await runHarness(
-      presentationSurface: host,
+      host: host,
       terminalInputReader: GalleryTabSwitchScriptedInput(events: events),
       terminalSize: terminalSize,
       rootIdentity: rootIdentity,
@@ -1617,7 +1617,7 @@ struct GalleryTabSwitchTests {
 
   @MainActor
   private static func runHarness<V: View>(
-    presentationSurface: any PresentationSurface,
+    host: any TerminalHost,
     terminalInputReader: GalleryTabSwitchAwaitedInputReader,
     terminalSize: CellSize,
     rootIdentity: Identity,
@@ -1625,7 +1625,7 @@ struct GalleryTabSwitchTests {
     viewBuilder: @escaping () -> V
   ) async throws -> RunLoopResult<Int> {
     let result = try await runHarness(
-      presentationSurface: presentationSurface,
+      host: host,
       terminalInputReader: terminalInputReader as any TerminalInputReading,
       terminalSize: terminalSize,
       rootIdentity: rootIdentity,
@@ -1638,7 +1638,7 @@ struct GalleryTabSwitchTests {
 
   @MainActor
   private static func runHarness<V: View>(
-    presentationSurface: any PresentationSurface,
+    host: any TerminalHost,
     terminalInputReader: any TerminalInputReading,
     terminalSize: CellSize,
     rootIdentity: Identity,
@@ -1649,7 +1649,7 @@ struct GalleryTabSwitchTests {
     env.terminalSize = terminalSize
     let runLoop = RunLoop(
       rootIdentity: rootIdentity,
-      presentationSurface: presentationSurface,
+      host: host,
       terminalInputReader: terminalInputReader,
       signalReader: GalleryTabSwitchEmptySignals(),
       scheduler: FrameScheduler(),
@@ -1674,7 +1674,7 @@ struct GalleryTabSwitchTests {
   @MainActor
   private static func runSceneHarness<S: Scene>(
     scene: S,
-    presentationSurface: any PresentationSurface,
+    host: any TerminalHost,
     terminalInputReader: any TerminalInputReading,
     sessionName: String
   ) async throws -> RunLoopResult<SceneSessionState> {
@@ -1689,7 +1689,7 @@ struct GalleryTabSwitchTests {
     return try await selection.run(
       sessionName: sessionName,
       resources: .init(
-        presentationSurface: presentationSurface,
+        host: host,
         terminalInputReader: terminalInputReader,
         signalReader: GalleryTabSwitchEmptySignals(),
         scheduler: FrameScheduler(),
@@ -2366,7 +2366,7 @@ private final class GalleryTabSwitchEmptySignals: SignalReading {
   }
 }
 
-private final class GalleryTabSwitchRecordingHost: PresentationSurface {
+private final class GalleryTabSwitchRecordingHost: TerminalHost {
   let surfaceSize: CellSize
   let capabilityProfile: TerminalCapabilityProfile = .previewUnicode
   let appearance: TerminalAppearance = .fallback
@@ -2390,14 +2390,14 @@ private final class GalleryTabSwitchRecordingHost: PresentationSurface {
     surfaceSize = size
   }
 
-  func enableRawMode() throws {}
-  func disableRawMode() throws {}
-  func write(_: String) throws {}
+  func enterSession() throws {}
+  func exitSession() throws {}
+  func writeInvalidatingBaseline(_: String) throws {}
   func clearScreen() throws {}
   func moveCursor(to _: CellPoint) throws {}
 
   @discardableResult
-  func present(_ surface: RasterSurface) throws -> TerminalPresentationMetrics {
+  func present(_ surface: RasterSurface) throws -> HostOutputMetrics {
     surfaces.append(surface)
     if distinctSurfaces.last != surface {
       distinctSurfaces.append(surface)
@@ -2417,8 +2417,7 @@ private final class GalleryTabSwitchRecordingHost: PresentationSurface {
   }
 }
 
-private final class GalleryDamageValidatingHost: PresentationSurface, DamageAwarePresentationSurface
-{
+private final class GalleryDamageValidatingHost: TerminalHost, DamageAwareHost {
   let surfaceSize: CellSize
   let capabilityProfile: TerminalCapabilityProfile = .previewUnicode
   let appearance: TerminalAppearance = .fallback
@@ -2432,7 +2431,7 @@ private final class GalleryDamageValidatingHost: PresentationSurface, DamageAwar
   /// comparisons. The log only ever grows at the end, so one comparison per
   /// frame gives the same answer.
   private(set) var distinctSurfaces: [RasterSurface] = []
-  private(set) var damages: [PresentationDamage?] = []
+  private(set) var damages: [HostDamage?] = []
   private(set) var lastPresentedSurface: RasterSurface?
   private var previousSurface: RasterSurface?
 
@@ -2444,27 +2443,27 @@ private final class GalleryDamageValidatingHost: PresentationSurface, DamageAwar
     surfaceSize = size
   }
 
-  func enableRawMode() throws {}
-  func disableRawMode() throws {}
-  func write(_: String) throws {}
+  func enterSession() throws {}
+  func exitSession() throws {}
+  func writeInvalidatingBaseline(_: String) throws {}
   func clearScreen() throws {}
   func moveCursor(to _: CellPoint) throws {}
 
   @discardableResult
-  func present(_ surface: RasterSurface) throws -> TerminalPresentationMetrics {
+  func present(_ surface: RasterSurface) throws -> HostOutputMetrics {
     try present(surface, damage: nil)
   }
 
   @discardableResult
   func present(
     _ surface: RasterSurface,
-    damage: PresentationDamage?
-  ) throws -> TerminalPresentationMetrics {
+    damage: HostDamage?
+  ) throws -> HostOutputMetrics {
     if let previousSurface {
       let expected = RasterSurfaceDamageDiff.diff(
         previous: previousSurface,
         current: surface
-      )
+      ).map { HostDamage($0) }
       if damage != expected {
         Issue.record(
           """

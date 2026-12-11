@@ -178,7 +178,7 @@ struct KeyBindingHelpRuntimeTests {
   ) async throws -> RunLoopResult<Int> {
     try await RunLoop(
       rootIdentity: rootIdentity,
-      presentationSurface: terminal,
+      host: terminal,
       terminalInputReader: reader,
       signalReader: HelpEmptySignalReader(),
       stateContainer: StateContainer(
@@ -221,7 +221,7 @@ private final class FrameMark {
   }
 }
 
-private final class HelpRecordingTerminalHost: PresentationSurface {
+private final class HelpRecordingTerminalHost: TerminalHost {
   let surfaceSize: CellSize
   let capabilityProfile: TerminalCapabilityProfile = .previewUnicode
   let appearance: TerminalAppearance = .fallback
@@ -237,16 +237,16 @@ private final class HelpRecordingTerminalHost: PresentationSurface {
     self.surfaceSize = surfaceSize
   }
 
-  func enableRawMode() throws {}
-  func disableRawMode() throws {}
+  func enterSession() throws {}
+  func exitSession() throws {}
   func clearScreen() throws {}
   func moveCursor(to _: CellPoint) throws {}
 
   @discardableResult
-  func present(_ surface: RasterSurface) throws -> TerminalPresentationMetrics {
+  func present(_ surface: RasterSurface) throws -> HostOutputMetrics {
     let rendered = TerminalSurfaceRenderer(capabilityProfile: capabilityProfile).render(surface)
     append(rendered)
-    return TerminalPresentationMetrics(
+    return HostOutputMetrics(
       bytesWritten: rendered.utf8.count,
       linesTouched: surface.size.height,
       cellsChanged: surface.size.width * surface.size.height,
@@ -254,7 +254,7 @@ private final class HelpRecordingTerminalHost: PresentationSurface {
     )
   }
 
-  func write(_ output: String) throws {
+  func writeInvalidatingBaseline(_ output: String) throws {
     append(output)
   }
 
