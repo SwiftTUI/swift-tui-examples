@@ -12,7 +12,7 @@ import SwiftTUIRuntime
 #endif
 
 @main
-struct CSVUICommand: SwiftTUI.App {
+struct CSVUICommand: App, SwiftTUICommand {
   nonisolated static let configuration = CommandConfiguration(
     commandName: "csvui",
     abstract: "Inspect and safely edit CSV or TSV files in the terminal.",

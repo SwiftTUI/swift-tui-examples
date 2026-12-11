@@ -6,7 +6,7 @@ import SwiftTUIProfiling
 import SwiftTUIRuntime
 
 @main
-struct MrkdwnCommand: SwiftTUI.App {
+struct MrkdwnCommand: App, SwiftTUICommand {
   nonisolated static let configuration = CommandConfiguration(
     commandName: "mrkdwn",
     abstract: "Read Markdown in a responsive terminal viewer.",

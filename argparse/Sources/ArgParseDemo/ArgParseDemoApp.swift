@@ -1,7 +1,7 @@
 import SwiftTUI
 
 @main
-struct ArgParseDemoApp: App {
+struct ArgParseDemoApp: App, SwiftTUICommand {
   nonisolated static let configuration = CommandConfiguration(
     commandName: "argparse-demo",
     abstract: "Demonstrates consumer flags + SwiftTUI framework flags coexisting.",

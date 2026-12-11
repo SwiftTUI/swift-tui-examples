@@ -2,7 +2,7 @@ import GalleryDemoViews
 import SwiftTUI
 
 @main
-struct GalleryDemoApp: App {
+struct GalleryDemoApp: App, SwiftTUICommand {
   nonisolated static let configuration = CommandConfiguration(
     commandName: "gallery-demo",
     abstract: "Explore SwiftTUI controls and runtime behavior."

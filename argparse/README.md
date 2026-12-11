@@ -17,8 +17,8 @@ swiftly run swift run --package-path argparse argparse-demo --widgets 8 --show-i
 
 ## Demonstrates
 
-- `import SwiftTUI` gives `SwiftTUI.App` command conformance. An app type is also
-  a Swift Argument Parser command without additional code.
+- `App, SwiftTUICommand` makes the app type a Swift Argument Parser command.
+  `import SwiftTUI` supplies both protocols and the entry point for `@main`.
 - App flags such as `--widgets` and `--show-ids` work with the framework
   options. The app keeps its own argument surface.
 - `SwiftTUIOptions` automatically exposes the standard SwiftTUI flags. These
@@ -34,5 +34,5 @@ README describes its source structure.
 
 ## See also
 
-- [Swift Argument Parser](https://github.com/apple/swift-argument-parser): the command/flag engine `SwiftTUI.App` conforms to.
+- [Swift Argument Parser](https://github.com/apple/swift-argument-parser): the command/flag engine that `SwiftTUICommand` builds on.
 - [SwiftTUI DocC reference](https://swifttui.sh/docs/documentation/): `SwiftTUIOptions` and the rest of the public runtime surface.

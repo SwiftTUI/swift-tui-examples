@@ -2,7 +2,7 @@ import Layouts
 import SwiftTUI
 
 @main
-struct LayoutsApp: App {
+struct LayoutsApp: App, SwiftTUICommand {
   @OptionGroup(title: "SwiftTUI Options")
   var swiftTUIOptions: SwiftTUIOptions
 

@@ -1680,7 +1680,7 @@ struct ViewerModelAndRenderTests {
   }
 }
 
-private struct ViewerPresentationTestApp: SwiftTUI.App {
+private struct ViewerPresentationTestApp: App {
   static let sceneID = WindowIdentifier("mrkdwn-presentation-contract")
   @MainActor static var model: ViewerModel?
 
@@ -1693,7 +1693,7 @@ private struct ViewerPresentationTestApp: SwiftTUI.App {
   }
 }
 
-private struct SpacingRegressionPresentationTestApp: SwiftTUI.App {
+private struct SpacingRegressionPresentationTestApp: App {
   static let sceneID = WindowIdentifier("mrkdwn-spacing-regression")
   @MainActor static var model: ViewerModel?
 
@@ -1706,7 +1706,7 @@ private struct SpacingRegressionPresentationTestApp: SwiftTUI.App {
   }
 }
 
-private struct READMERegressionPresentationTestApp: SwiftTUI.App {
+private struct READMERegressionPresentationTestApp: App {
   static let sceneID = WindowIdentifier("mrkdwn-readme-regression")
   @MainActor static var model: ViewerModel?
 

@@ -5,7 +5,7 @@ import SwiftTUICLI
 import SwiftTUIRuntime
 
 @main
-struct SextantCommand: SwiftTUI.App {
+struct SextantCommand: App, SwiftTUICommand {
   nonisolated static let configuration = CommandConfiguration(
     commandName: "sextant",
     abstract: "Inspect files and directories with preview-first terminal navigation.",
