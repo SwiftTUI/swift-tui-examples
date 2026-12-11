@@ -871,7 +871,7 @@ struct GalleryTabSwitchTests {
       terminalInputReader: GalleryTabSwitchScriptedInput(events: []),
       signalReader: GalleryTabSwitchEmptySignals(),
       scheduler: scheduler,
-      stateContainer: StateContainer(
+      sceneStateStore: SceneStateStore(
         initialState: 0,
         invalidationIdentities: [rootIdentity]
       ),
@@ -927,7 +927,7 @@ struct GalleryTabSwitchTests {
       terminalInputReader: GalleryTabSwitchScriptedInput(events: []),
       signalReader: GalleryTabSwitchEmptySignals(),
       scheduler: scheduler,
-      stateContainer: StateContainer(
+      sceneStateStore: SceneStateStore(
         initialState: 0,
         invalidationIdentities: [rootIdentity]
       ),
@@ -988,7 +988,7 @@ struct GalleryTabSwitchTests {
       terminalInputReader: GalleryTabSwitchScriptedInput(events: []),
       signalReader: GalleryTabSwitchEmptySignals(),
       scheduler: scheduler,
-      stateContainer: StateContainer(
+      sceneStateStore: SceneStateStore(
         initialState: 0,
         invalidationIdentities: [rootIdentity]
       ),
@@ -1109,7 +1109,7 @@ struct GalleryTabSwitchTests {
       terminalInputReader: GalleryTabSwitchScriptedInput(events: []),
       signalReader: GalleryTabSwitchEmptySignals(),
       scheduler: scheduler,
-      stateContainer: StateContainer(
+      sceneStateStore: SceneStateStore(
         initialState: 0,
         invalidationIdentities: [rootIdentity]
       ),
@@ -1653,7 +1653,7 @@ struct GalleryTabSwitchTests {
       terminalInputReader: terminalInputReader,
       signalReader: GalleryTabSwitchEmptySignals(),
       scheduler: FrameScheduler(),
-      stateContainer: StateContainer(
+      sceneStateStore: SceneStateStore(
         initialState: 0,
         invalidationIdentities: [rootIdentity]
       ),
@@ -1695,7 +1695,7 @@ struct GalleryTabSwitchTests {
         scheduler: FrameScheduler(),
         renderMode: .sync
       ),
-      stateContainer: StateContainer(
+      sceneStateStore: SceneStateStore(
         initialState: SceneSessionState(),
         invalidationIdentities: [selection.rootIdentity]
       ),

@@ -143,7 +143,7 @@ struct CanvasViewTests {
           .mouse(.init(kind: .up(.primary), location: end)),
         ]
       ),
-      stateContainer: StateContainer(
+      sceneStateStore: SceneStateStore(
         initialState: 0,
         invalidationIdentities: [rootIdentity]
       ),
@@ -464,7 +464,7 @@ private func render(
   width: Int,
   height: Int,
   id: String = "\(#fileID).\(#function)"
-) -> RenderSnapshot {
+) -> RenderResult {
   var env = EnvironmentValues()
   env.terminalSize = CellSize(width: width, height: height)
   return DefaultRenderer().render(

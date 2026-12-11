@@ -33,7 +33,7 @@ struct CounterShellClickRegressionTests {
       terminalInputReader: CounterShellScriptedInput(),
       signalReader: CounterShellEmptySignals(),
       scheduler: scheduler,
-      stateContainer: StateContainer(
+      sceneStateStore: SceneStateStore(
         initialState: 0,
         invalidationIdentities: [rootIdentity]
       ),

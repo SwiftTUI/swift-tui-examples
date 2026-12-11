@@ -299,7 +299,7 @@ enum AnimationRegressionHarness {
       terminalInputReader: inputReader,
       signalReader: AnimationRegressionEmptySignals(),
       scheduler: FrameScheduler(),
-      stateContainer: StateContainer(
+      sceneStateStore: SceneStateStore(
         initialState: 0,
         invalidationIdentities: [rootIdentity]
       ),

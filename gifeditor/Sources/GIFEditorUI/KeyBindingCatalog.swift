@@ -9,7 +9,7 @@
 /// places to forget.
 ///
 /// This file deliberately imports nothing. The chord vocabulary is the
-/// editor's own rather than SwiftTUI's `KeyEvent` / `EventModifiers` so
+/// editor's own rather than SwiftTUI's `Key` / `EventModifiers` so
 /// that the catalog and its Markdown renderer compile standalone, which
 /// is what lets `Scripts/generate-keybindings-doc.sh` emit the doc with
 /// one `swiftc` invocation instead of booting a terminal app. The bridge
@@ -20,7 +20,7 @@
 
 /// A key identity, in the subset the editor actually binds.
 ///
-/// Narrower than SwiftTUI's `KeyEvent` on purpose: the cases that exist
+/// Narrower than SwiftTUI's `Key` on purpose: the cases that exist
 /// here are the ones the editor has a binding for, so a typo names a
 /// case that does not compile rather than a key nothing will ever send.
 enum EditorKey: Hashable, Sendable {

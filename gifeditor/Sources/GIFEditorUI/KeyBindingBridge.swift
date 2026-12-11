@@ -34,7 +34,7 @@ extension EditorKey {
   /// function keys and the rest. Those are keys the editor does not bind,
   /// so refusing to name them is the point: an unbound key falls through
   /// as `.ignored` rather than matching some near-miss case.
-  init?(_ key: KeyEvent) {
+  init?(_ key: Key) {
     switch key {
     case .character(let character): self = .character(character)
     case .space: self = .space
@@ -48,7 +48,7 @@ extension EditorKey {
     }
   }
 
-  var keyEvent: KeyEvent {
+  var swiftTUIKey: Key {
     switch self {
     case .character(let character): .character(character)
     case .space: .space
@@ -69,7 +69,7 @@ extension EditorKeyChord {
   }
 
   var keyPress: KeyPress {
-    KeyPress(key.keyEvent, modifiers: modifiers.eventModifiers)
+    KeyPress(key.swiftTUIKey, modifiers: modifiers.eventModifiers)
   }
 }
 
@@ -133,7 +133,7 @@ extension View where Self: ActionScope & Sendable {
     InstalledKeyCommands.record(command, chord: resolved)
     return keyCommand(
       entry.label,
-      key: resolved.key.keyEvent,
+      key: resolved.key.swiftTUIKey,
       modifiers: resolved.modifiers.eventModifiers,
       action: action
     )
