@@ -42,7 +42,7 @@ generated `jniLibs`. A small JNI shim connects Kotlin to the
 
 The first screen is a Compose `SwiftTUIHostView` with a native Swift host
 handle. The host library polls that handle and decodes the shared SwiftTUI
-`web-surface` wire, the record format that the browser host also reads. A
+host wire, the record format that the browser host also reads. A
 full-frame record carries the whole grid. A delta record replaces whole rows of
 the previous frame. A record contains terminal colors, raster rows, cell
 styles, link targets, damage metadata, and image attachments. It also contains
@@ -118,7 +118,7 @@ The host library that the app consumes provides these capabilities:
 - Rendering into a retained bitmap with damage-row repaints, and a bounded
   cache of decoded image bitmaps. The decoder still rebuilds its cell objects
   for every frame.
-- The converged `web-surface` wire decoder, including delta frames.
+- The converged host wire decoder, including delta frames.
 - Committed-text input from the soft keyboard, hardware keys, touch taps and
   drags, and wheel scrolling.
 - The system clipboard in both directions, within the limits listed under
