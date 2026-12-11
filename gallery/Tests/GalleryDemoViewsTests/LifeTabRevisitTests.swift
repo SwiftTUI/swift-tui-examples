@@ -46,7 +46,7 @@ struct LifeTabRevisitTests {
 
     func render() throws {
       var rendered = 0
-      try runLoop.renderPendingFrames(renderedFrames: &rendered)
+      try runLoop.renderPendingFramesSync(acquiredFrames: &rendered)
     }
 
     func click(_ target: String) throws {
@@ -160,7 +160,7 @@ struct LifeTabRevisitTests {
 
     func render() throws {
       var rendered = 0
-      try runLoop.renderPendingFrames(renderedFrames: &rendered)
+      try runLoop.renderPendingFramesSync(acquiredFrames: &rendered)
     }
     func surfaceText() throws -> String {
       try #require(host.lastPresentedSurface).lines.joined(separator: "\n")

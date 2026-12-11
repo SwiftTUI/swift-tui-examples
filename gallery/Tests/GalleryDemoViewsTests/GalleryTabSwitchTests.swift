@@ -884,7 +884,7 @@ struct GalleryTabSwitchTests {
 
     func render() throws -> String {
       var rendered = 0
-      try runLoop.renderPendingFrames(renderedFrames: &rendered)
+      try runLoop.renderPendingFramesSync(acquiredFrames: &rendered)
       return try #require(host.lastPresentedSurface).lines.joined(separator: "\n")
     }
 
@@ -900,7 +900,7 @@ struct GalleryTabSwitchTests {
     )
     let paletteText = try render()
     #expect(paletteText.contains("Presentation Lab"))
-    let focusRegionIdentities = runLoop.latestSemanticSnapshot.focusRegions.map(\.identity)
+    let focusRegionIdentities = runLoop.routingSemanticSnapshot.focusRegions.map(\.identity)
     #expect(
       focusRegionIdentities.count == 3,
       "expected the palette to remove the redundant footer focus target; regions: \(focusRegionIdentities)"
@@ -940,12 +940,12 @@ struct GalleryTabSwitchTests {
 
     scheduler.requestInvalidation(of: [rootIdentity])
     var rendered = 0
-    try runLoop.renderPendingFrames(renderedFrames: &rendered)
+    try runLoop.renderPendingFramesSync(acquiredFrames: &rendered)
 
     for _ in 0..<3 {
       scheduler.requestInvalidation(of: [rootIdentity])
       var settleFrames = 0
-      try runLoop.renderPendingFrames(renderedFrames: &settleFrames)
+      try runLoop.renderPendingFramesSync(acquiredFrames: &settleFrames)
     }
 
     let openReason = runLoop.handle(
@@ -954,7 +954,7 @@ struct GalleryTabSwitchTests {
     #expect(openReason == nil)
 
     rendered = 0
-    try runLoop.renderPendingFrames(renderedFrames: &rendered)
+    try runLoop.renderPendingFramesSync(acquiredFrames: &rendered)
     let openPaletteText = try #require(host.lastPresentedSurface).lines.joined(separator: "\n")
     #expect(openPaletteText.contains("Presentation Lab"))
 
@@ -964,7 +964,7 @@ struct GalleryTabSwitchTests {
     #expect(typeReason == nil)
 
     rendered = 0
-    try runLoop.renderPendingFrames(renderedFrames: &rendered)
+    try runLoop.renderPendingFramesSync(acquiredFrames: &rendered)
     let paletteText = try #require(host.lastPresentedSurface).lines.joined(separator: "\n")
     #expect(
       paletteText.contains("No matches."),
@@ -1001,7 +1001,7 @@ struct GalleryTabSwitchTests {
 
     func render() throws -> String {
       var rendered = 0
-      try runLoop.renderPendingFrames(renderedFrames: &rendered)
+      try runLoop.renderPendingFramesSync(acquiredFrames: &rendered)
       return try #require(host.lastPresentedSurface).lines.joined(separator: "\n")
     }
 
@@ -1122,7 +1122,7 @@ struct GalleryTabSwitchTests {
 
     func render() throws -> String {
       var rendered = 0
-      try runLoop.renderPendingFrames(renderedFrames: &rendered)
+      try runLoop.renderPendingFramesSync(acquiredFrames: &rendered)
       return try #require(host.lastPresentedSurface).lines.joined(separator: "\n")
     }
 

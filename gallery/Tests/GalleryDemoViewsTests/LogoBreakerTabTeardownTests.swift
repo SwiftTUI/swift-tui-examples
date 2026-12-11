@@ -55,7 +55,7 @@ struct LogoBreakerTabTeardownTests {
 
     func render() throws {
       var rendered = 0
-      try runLoop.renderPendingFrames(renderedFrames: &rendered)
+      try runLoop.renderPendingFramesSync(acquiredFrames: &rendered)
     }
 
     // Settle on the Logo Breaker tab: its geometry-keyed `.task` starts once the
@@ -144,7 +144,7 @@ struct LogoBreakerTabTeardownTests {
 
     func render() throws {
       var rendered = 0
-      try runLoop.renderPendingFrames(renderedFrames: &rendered)
+      try runLoop.renderPendingFramesSync(acquiredFrames: &rendered)
     }
 
     scheduler.requestInvalidation(of: [rootIdentity])

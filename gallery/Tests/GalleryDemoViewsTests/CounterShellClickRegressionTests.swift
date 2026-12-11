@@ -54,7 +54,7 @@ struct CounterShellClickRegressionTests {
       var last: RasterSurface?
       for _ in 0..<maxFrames {
         var rendered = 0
-        try runLoop.renderPendingFrames(renderedFrames: &rendered)
+        try runLoop.renderPendingFramesSync(acquiredFrames: &rendered)
         let surface = host.lastPresentedSurface
         if let surface, let last, Self.lineSignature(surface) == Self.lineSignature(last) {
           return surface
@@ -78,7 +78,8 @@ struct CounterShellClickRegressionTests {
       """
     )
     #expect(
-      runLoop.handle(.input(.mouse(.init(kind: .down(.primary), location: counterTabCenter)))) == nil
+      runLoop.handle(.input(.mouse(.init(kind: .down(.primary), location: counterTabCenter))))
+        == nil
     )
     #expect(
       runLoop.handle(.input(.mouse(.init(kind: .up(.primary), location: counterTabCenter)))) == nil
