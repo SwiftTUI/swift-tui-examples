@@ -245,7 +245,7 @@ struct BracketMenuStyle: MenuStyle {
   func makeBody(configuration: MenuStyleConfiguration) -> some View {
     let theme = configuration.styleEnvironment.theme
     let bracket = theme.color(for: configuration.focusActive ? .tint : .muted)
-    return configuration.portal(presentation: .init(borderStroke: .heavy)) {
+    return configuration.portal(resolvedStyle: .init(borderStroke: .heavy)) {
       configuration.trigger {
         HStack(spacing: 0) {
           Text("[").foregroundStyle(bracket)
@@ -260,8 +260,8 @@ struct BracketMenuStyle: MenuStyle {
 /// A tab strip that parenthesizes the selected title. Every item is wrapped
 /// in `item.route`, so a click selects it; the arrow keys stay with TabView.
 struct PillTabViewStyle: TabViewStyle {
-  func presentation(for configuration: TabViewStyleConfiguration) -> TabViewStylePresentation {
-    TabViewStylePresentation(
+  func resolveStyle(for configuration: TabViewStyleConfiguration) -> ResolvedTabViewStyle {
+    ResolvedTabViewStyle(
       stripHeight: 1,
       visibleOptionIndices: Array(configuration.options.indices),
       overflowMenu: nil
@@ -314,12 +314,12 @@ struct ListPaletteStyle: PaletteStyle {
   }
 }
 
-// MARK: - Presentation-value families
+// MARK: - Resolved-style families
 
 /// Links in the info tone, bold while focused, with no underline.
 struct InfoLinkStyle: LinkStyle {
-  func resolvePresentation(for configuration: LinkStyleConfiguration) -> LinkStylePresentation {
-    LinkStylePresentation(
+  func resolveStyle(for configuration: LinkStyleConfiguration) -> ResolvedLinkStyle {
+    ResolvedLinkStyle(
       foregroundStyle: .semantic(.info),
       emphasis: configuration.focusActive ? [.bold] : [],
       underline: .hidden
@@ -329,10 +329,10 @@ struct InfoLinkStyle: LinkStyle {
 
 /// A three-frame dot spinner; one static dot under reduced motion.
 struct DotsSpinnerStyle: SpinnerStyle {
-  func resolvePresentation(
+  func resolveStyle(
     for configuration: SpinnerStyleConfiguration
-  ) -> SpinnerStylePresentation {
-    SpinnerStylePresentation(
+  ) -> ResolvedSpinnerStyle {
+    ResolvedSpinnerStyle(
       activeFrames: configuration.accessibilityReduceMotion
         ? ["•  "]
         : ["•  ", " • ", "  •"],
@@ -343,10 +343,10 @@ struct DotsSpinnerStyle: SpinnerStyle {
 
 /// A scroll view whose indicators use heavy line glyphs in the warning tone.
 struct HeavyScrollViewStyle: ScrollViewStyle {
-  func resolvePresentation(
+  func resolveStyle(
     for configuration: ScrollViewStyleConfiguration
-  ) -> ScrollViewStylePresentation {
-    ScrollViewStylePresentation(
+  ) -> ResolvedScrollViewStyle {
+    ResolvedScrollViewStyle(
       snapshotLabel: "HeavyScrollViewStyle",
       verticalIndicatorGlyph: "┃",
       horizontalIndicatorGlyph: "━",
@@ -360,102 +360,102 @@ struct HeavyScrollViewStyle: ScrollViewStyle {
 /// A sheet three quarters of the terminal wide, with a success-toned header.
 /// It transforms the declaration's baseline instead of restating it.
 struct WideSheetStyle: SheetStyle {
-  func resolvePresentation(
+  func resolveStyle(
     for configuration: SheetStyleConfiguration
-  ) -> SheetSurfaceStylePresentation {
-    var presentation = configuration.defaultPresentation
-    presentation.minimumWidth = max(
-      presentation.minimumWidth,
+  ) -> ResolvedSheetSurfaceStyle {
+    var style = configuration.defaultResolvedStyle
+    style.minimumWidth = max(
+      style.minimumWidth,
       configuration.terminalSize.width * 3 / 4
     )
-    presentation.headerTone = .success
-    return presentation
+    style.headerTone = .success
+    return style
   }
 }
 
 /// A narrow prompt with a warning-toned header and a double border. Serves
 /// alerts and confirmation dialogs alike.
 struct CompactPromptStyle: PromptStyle {
-  func resolvePresentation(
+  func resolveStyle(
     for configuration: PromptStyleConfiguration
-  ) -> PromptSurfaceStylePresentation {
-    var presentation = configuration.defaultPresentation
-    presentation.maximumWidth = 36
-    presentation.headerTone = .warning
-    presentation.borderStroke = .double
-    return presentation
+  ) -> ResolvedPromptSurfaceStyle {
+    var style = configuration.defaultResolvedStyle
+    style.maximumWidth = 36
+    style.headerTone = .warning
+    style.borderStroke = .double
+    return style
   }
 }
 
 /// A popover with a double border painted in the info tone and wider insets.
 struct DoubleBorderPopoverStyle: PopoverStyle {
-  func resolvePresentation(
+  func resolveStyle(
     for configuration: PopoverStyleConfiguration
-  ) -> AnchoredSurfaceStylePresentation {
-    var presentation = configuration.defaultPresentation
-    presentation.borderStroke = .double
-    presentation.borderStyle = .semantic(.info)
-    presentation.contentInsets = EdgeInsets(horizontal: 2, vertical: 1)
-    return presentation
+  ) -> ResolvedAnchoredSurfaceStyle {
+    var style = configuration.defaultResolvedStyle
+    style.borderStroke = .double
+    style.borderStyle = .semantic(.info)
+    style.contentInsets = EdgeInsets(horizontal: 2, vertical: 1)
+    return style
   }
 }
 
 /// A full-screen cover inset by two cells on every side.
 struct InsetCoverStyle: FullScreenCoverStyle {
-  func resolvePresentation(
+  func resolveStyle(
     for configuration: FullScreenCoverStyleConfiguration
-  ) -> FullScreenSurfaceStylePresentation {
-    var presentation = configuration.defaultPresentation
-    presentation.contentInsets = EdgeInsets(all: 2)
-    return presentation
+  ) -> ResolvedFullScreenSurfaceStyle {
+    var style = configuration.defaultResolvedStyle
+    style.contentInsets = EdgeInsets(all: 2)
+    return style
   }
 }
 
 /// A toast with a diamond icon in the tint tone and a wider maximum width.
 struct PinnedToastStyle: ToastStyle {
-  func resolvePresentation(
+  func resolveStyle(
     for configuration: ToastStyleConfiguration
-  ) -> ToastStylePresentation {
-    ToastStylePresentation(icon: "◆", iconStyle: .semantic(.tint), maxWidth: 40)
+  ) -> ResolvedToastStyle {
+    ResolvedToastStyle(icon: "◆", iconStyle: .semantic(.tint), maxWidth: 40)
   }
 }
 
-// MARK: - Collection presentations
+// MARK: - Collection styles
 
 /// A plain list that keeps its row separators and adds one cell of inset.
 struct RuledListStyle: ListStyle {
-  func resolvePresentation(for configuration: ListStyleConfiguration) -> ListStylePresentation {
-    var presentation = ListStylePresentation.plain
-    presentation.snapshotLabel = "RuledListStyle"
-    presentation.contentInsets = EdgeInsets(horizontal: 1, vertical: 0)
-    presentation.showsRowSeparators = true
-    return presentation
+  func resolveStyle(for configuration: ListStyleConfiguration) -> ResolvedListStyle {
+    var style = ResolvedListStyle.plain
+    style.snapshotLabel = "RuledListStyle"
+    style.contentInsets = EdgeInsets(horizontal: 1, vertical: 0)
+    style.showsRowSeparators = true
+    return style
   }
 }
 
 /// A table with a heavy frame in the warning tone and a tinted header row.
 struct HeavyTableStyle: TableStyle {
-  func resolvePresentation(for configuration: TableStyleConfiguration) -> TableStylePresentation {
-    var presentation = TableStylePresentation.bordered
-    presentation.snapshotLabel = "HeavyTableStyle"
-    presentation.borderGlyphs = TableBorderGlyphs(
+  func resolveStyle(for configuration: TableStyleConfiguration) -> ResolvedTableStyle {
+    var style = ResolvedTableStyle.bordered
+    style.snapshotLabel = "HeavyTableStyle"
+    style.borderGlyphs = TableBorderGlyphs(
       topLeft: "┏", top: "━", topJoin: "┳", topRight: "┓",
       left: "┃", columnJoin: "┃", right: "┃",
       middleLeft: "┣", middle: "━", middleJoin: "╋", middleRight: "┫",
       bottomLeft: "┗", bottom: "━", bottomJoin: "┻", bottomRight: "┛"
     )
-    presentation.borderStyle = .semantic(.warning)
-    presentation.headerForegroundStyle = .semantic(.tint)
-    return presentation
+    style.borderStyle = .semantic(.warning)
+    style.headerForegroundStyle = .semantic(.tint)
+    return style
   }
 }
 
 /// An outline whose guides are dotted and whose leaves end in a bullet.
 struct DottedOutlineStyle: OutlineStyle {
-  func resolvePresentation(
+  func resolveStyle(
     for configuration: OutlineStyleConfiguration
-  ) -> OutlineStylePresentation {
-    OutlineStylePresentation(
+  ) -> ResolvedOutlineStyle {
+    ResolvedOutlineStyle(
       snapshotLabel: "DottedOutlineStyle",
       continuingIndenter: "┆ ",
       emptyIndenter: "  ",
