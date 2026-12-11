@@ -106,7 +106,7 @@ internal class GalleryJourneyDriver(
           (node.textValue?.let { ":<${it.printable()}>" } ?: "")
       }
     return "Frame ${current.sequence} ${current.gridWidth}x${current.gridHeight} " +
-      "prefersTextInput=${current.focusPresentation.prefersTextInput} nodes=[$nodes]"
+      "prefersTextInput=${current.focusIndicator.prefersTextInput} nodes=[$nodes]"
   }
 
   // Waiting
@@ -250,7 +250,7 @@ internal class GalleryJourneyDriver(
    */
   fun waitForImeSinkFocused() {
     waitUntil("the invisible IME sink to own focus") {
-      frame?.focusPresentation?.prefersTextInput == true &&
+      frame?.focusIndicator?.prefersTextInput == true &&
         compose.onAllNodes(hasSetTextAction() and isFocused(), useUnmergedTree = true)
           .fetchSemanticsNodes().size == 1
     }
