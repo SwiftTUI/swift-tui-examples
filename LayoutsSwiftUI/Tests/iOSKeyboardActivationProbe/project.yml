@@ -1,0 +1,58 @@
+# XcodeGen spec for the iOS half of SwiftUI reference experiment 8 (plan item
+# B2): a one-button SwiftUI app and a UI test that sends it hardware-keyboard
+# events in an iOS Simulator.
+#
+# The project is generated into `LayoutsSwiftUI/.build` and is not committed.
+# `run.sh` beside this file generates it, makes a simulator, runs the UI test
+# and deletes the simulator. The macOS half of the experiment is
+# `../LayoutsSwiftUITests/SwiftUIReferenceActivationExperiments.swift`.
+
+name: KeyboardActivationProbe
+
+options:
+  minimumXcodeGenVersion: "2.45.0"
+  xcodeVersion: "27.0"
+  deploymentTarget:
+    iOS: "18.0"
+
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    CODE_SIGNING_ALLOWED: NO
+    GENERATE_INFOPLIST_FILE: YES
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+
+targets:
+  KeyboardActivationProbe:
+    type: application
+    platform: iOS
+    sources:
+      - App
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.swifttui.reference.KeyboardActivationProbe
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        TARGETED_DEVICE_FAMILY: "1,2"
+
+  KeyboardActivationProbeUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - UITests
+    dependencies:
+      - target: KeyboardActivationProbe
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.swifttui.reference.KeyboardActivationProbeUITests
+        TEST_TARGET_NAME: KeyboardActivationProbe
+
+schemes:
+  KeyboardActivationProbe:
+    build:
+      targets:
+        KeyboardActivationProbe: all
+        KeyboardActivationProbeUITests: [test]
+    test:
+      targets:
+        - KeyboardActivationProbeUITests
