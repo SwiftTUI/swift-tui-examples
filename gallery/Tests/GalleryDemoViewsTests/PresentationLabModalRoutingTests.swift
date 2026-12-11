@@ -38,7 +38,7 @@ struct PresentationLabModalRoutingTests {
     let focusTracker = FocusTracker(invalidationIdentities: [rootIdentity])
     let runLoop = RunLoop(
       rootIdentity: rootIdentity,
-      presentationSurface: host,
+      host: host,
       terminalInputReader: ModalRoutingScriptedInput(),
       signalReader: ModalRoutingEmptySignals(),
       scheduler: scheduler,
@@ -138,7 +138,7 @@ private final class ModalRoutingEmptySignals: SignalReading {
   func events() -> AsyncStream<String> { AsyncStream { $0.finish() } }
 }
 
-private final class ModalRoutingRecordingHost: PresentationSurface {
+private final class ModalRoutingRecordingHost: TerminalHost {
   let surfaceSize: CellSize
   let capabilityProfile: TerminalCapabilityProfile = .previewUnicode
   let appearance: TerminalAppearance = .fallback
@@ -146,14 +146,14 @@ private final class ModalRoutingRecordingHost: PresentationSurface {
 
   init(size: CellSize) { self.surfaceSize = size }
 
-  func enableRawMode() throws {}
-  func disableRawMode() throws {}
-  func write(_: String) throws {}
+  func enterSession() throws {}
+  func exitSession() throws {}
+  func writeInvalidatingBaseline(_: String) throws {}
   func clearScreen() throws {}
   func moveCursor(to _: CellPoint) throws {}
 
   @discardableResult
-  func present(_ surface: RasterSurface) throws -> TerminalPresentationMetrics {
+  func present(_ surface: RasterSurface) throws -> HostOutputMetrics {
     lastPresentedSurface = surface
     return .init(bytesWritten: 0, linesTouched: 0, cellsChanged: 0, strategy: .fullRepaint)
   }

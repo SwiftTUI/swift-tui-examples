@@ -272,7 +272,7 @@ struct AnimationRegressionTests {
     return try await selection.run(
       sessionName: "AnimationRegressionTests.\(sceneID)",
       resources: SceneSessionResources(
-        presentationSurface: host,
+        host: host,
         terminalInputReader: inputReader,
         signalReader: AnimationRegressionEmptySignals(),
         scheduler: FrameScheduler(),

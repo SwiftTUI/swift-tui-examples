@@ -73,7 +73,7 @@ struct MeshGradientGalleryTests {
     focusTracker.clearFocus()
     let runLoop = RunLoop(
       rootIdentity: rootIdentity,
-      presentationSurface: host,
+      host: host,
       terminalInputReader: MeshCrafterScriptedInput(events: events),
       signalReader: MeshCrafterEmptySignals(),
       scheduler: FrameScheduler(),
@@ -124,8 +124,8 @@ struct MeshGradientGalleryTests {
 }
 
 private final class MeshCrafterClipboardHost:
-  PresentationSurface,
-  ClipboardWritingPresentationSurface
+  TerminalHost,
+  ClipboardWritingHost
 {
   let surfaceSize: CellSize
   let capabilityProfile: TerminalCapabilityProfile = .previewUnicode
@@ -138,14 +138,14 @@ private final class MeshCrafterClipboardHost:
     surfaceSize = size
   }
 
-  func enableRawMode() throws {}
-  func disableRawMode() throws {}
+  func enterSession() throws {}
+  func exitSession() throws {}
   func clearScreen() throws {}
   func moveCursor(to _: CellPoint) throws {}
-  func write(_: String) throws {}
+  func writeInvalidatingBaseline(_: String) throws {}
 
   @discardableResult
-  func present(_ surface: RasterSurface) throws -> TerminalPresentationMetrics {
+  func present(_ surface: RasterSurface) throws -> HostOutputMetrics {
     lastSurface = surface
     onPresent?(surface)
     return .init(

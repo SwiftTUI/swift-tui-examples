@@ -135,7 +135,7 @@ struct CanvasViewTests {
 
     let result = try await RunLoop(
       rootIdentity: rootIdentity,
-      presentationSurface: host,
+      host: host,
       terminalInputReader: ScriptedCanvasInput(
         events: [
           .mouse(.init(kind: .down(.primary), location: start)),
@@ -432,7 +432,7 @@ private final class ScriptedCanvasInput: TerminalInputReading {
   }
 }
 
-private final class RecordingCanvasTerminalHost: PresentationSurface {
+private final class RecordingCanvasTerminalHost: TerminalHost {
   let surfaceSize: CellSize
   let capabilityProfile: TerminalCapabilityProfile = .previewUnicode
   let appearance: TerminalAppearance = .fallback
@@ -446,14 +446,14 @@ private final class RecordingCanvasTerminalHost: PresentationSurface {
     self.pointerInputCapabilities = pointerInputCapabilities
   }
 
-  func enableRawMode() throws {}
-  func disableRawMode() throws {}
-  func write(_: String) throws {}
+  func enterSession() throws {}
+  func exitSession() throws {}
+  func writeInvalidatingBaseline(_: String) throws {}
   func clearScreen() throws {}
   func moveCursor(to _: CellPoint) throws {}
 
   @discardableResult
-  func present(_: RasterSurface) throws -> TerminalPresentationMetrics {
+  func present(_: RasterSurface) throws -> HostOutputMetrics {
     .init(bytesWritten: 0, linesTouched: 0, cellsChanged: 0, strategy: .fullRepaint)
   }
 }

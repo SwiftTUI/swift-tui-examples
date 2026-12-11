@@ -43,7 +43,7 @@ struct PresentationRuntimeTests {
 
     let result = try await RunLoop(
       rootIdentity: rootIdentity,
-      presentationSurface: terminal,
+      host: terminal,
       terminalInputReader: inputReader,
       signalReader: GIFEditorPresentationEmptySignalReader(),
       stateContainer: StateContainer(
@@ -92,7 +92,7 @@ struct PresentationRuntimeTests {
 
     let result = try await RunLoop(
       rootIdentity: rootIdentity,
-      presentationSurface: terminal,
+      host: terminal,
       terminalInputReader: inputReader,
       signalReader: GIFEditorPresentationEmptySignalReader(),
       stateContainer: StateContainer(
@@ -138,7 +138,7 @@ struct PresentationRuntimeTests {
 
     let result = try await RunLoop(
       rootIdentity: rootIdentity,
-      presentationSurface: terminal,
+      host: terminal,
       terminalInputReader: inputReader,
       signalReader: GIFEditorPresentationEmptySignalReader(),
       stateContainer: StateContainer(
@@ -190,7 +190,7 @@ struct PresentationRuntimeTests {
 
     let result = try await RunLoop(
       rootIdentity: rootIdentity,
-      presentationSurface: terminal,
+      host: terminal,
       terminalInputReader: inputReader,
       signalReader: GIFEditorPresentationEmptySignalReader(),
       stateContainer: StateContainer(
@@ -247,7 +247,7 @@ struct PresentationRuntimeTests {
 
     let result = try await RunLoop(
       rootIdentity: rootIdentity,
-      presentationSurface: terminal,
+      host: terminal,
       terminalInputReader: inputReader,
       signalReader: GIFEditorPresentationEmptySignalReader(),
       stateContainer: StateContainer(
@@ -308,7 +308,7 @@ struct PresentationRuntimeTests {
 
     let result = try await RunLoop(
       rootIdentity: rootIdentity,
-      presentationSurface: terminal,
+      host: terminal,
       terminalInputReader: inputReader,
       signalReader: GIFEditorPresentationEmptySignalReader(),
       stateContainer: StateContainer(
@@ -359,7 +359,7 @@ struct PresentationRuntimeTests {
 
     let result = try await RunLoop(
       rootIdentity: rootIdentity,
-      presentationSurface: terminal,
+      host: terminal,
       terminalInputReader: inputReader,
       signalReader: GIFEditorPresentationEmptySignalReader(),
       stateContainer: StateContainer(
@@ -404,7 +404,7 @@ struct PresentationRuntimeTests {
 
     let result = try await RunLoop(
       rootIdentity: rootIdentity,
-      presentationSurface: terminal,
+      host: terminal,
       terminalInputReader: inputReader,
       signalReader: GIFEditorPresentationEmptySignalReader(),
       stateContainer: StateContainer(
@@ -506,7 +506,7 @@ struct PresentationRuntimeTests {
 
     let result = try await RunLoop(
       rootIdentity: rootIdentity,
-      presentationSurface: terminal,
+      host: terminal,
       terminalInputReader: inputReader,
       signalReader: GIFEditorPresentationEmptySignalReader(),
       stateContainer: StateContainer(
@@ -574,7 +574,7 @@ struct PresentationRuntimeTests {
 
     let result = try await RunLoop(
       rootIdentity: rootIdentity,
-      presentationSurface: terminal,
+      host: terminal,
       terminalInputReader: inputReader,
       signalReader: GIFEditorPresentationEmptySignalReader(),
       stateContainer: StateContainer(
@@ -620,7 +620,7 @@ struct PresentationRuntimeTests {
 
     let result = try await RunLoop(
       rootIdentity: rootIdentity,
-      presentationSurface: terminal,
+      host: terminal,
       terminalInputReader: inputReader,
       signalReader: GIFEditorPresentationEmptySignalReader(),
       stateContainer: StateContainer(
@@ -668,7 +668,7 @@ struct PresentationRuntimeTests {
 
     let result = try await RunLoop(
       rootIdentity: rootIdentity,
-      presentationSurface: terminal,
+      host: terminal,
       terminalInputReader: inputReader,
       signalReader: GIFEditorPresentationEmptySignalReader(),
       stateContainer: StateContainer(
@@ -725,7 +725,7 @@ struct PresentationRuntimeTests {
 
     let result = try await RunLoop(
       rootIdentity: rootIdentity,
-      presentationSurface: terminal,
+      host: terminal,
       terminalInputReader: inputReader,
       signalReader: GIFEditorPresentationEmptySignalReader(),
       stateContainer: StateContainer(
@@ -777,7 +777,7 @@ struct PresentationRuntimeTests {
 
     let result = try await RunLoop(
       rootIdentity: rootIdentity,
-      presentationSurface: terminal,
+      host: terminal,
       terminalInputReader: inputReader,
       signalReader: GIFEditorPresentationEmptySignalReader(),
       stateContainer: StateContainer(
@@ -824,7 +824,7 @@ struct PresentationRuntimeTests {
 
     let result = try await RunLoop(
       rootIdentity: rootIdentity,
-      presentationSurface: terminal,
+      host: terminal,
       terminalInputReader: inputReader,
       signalReader: GIFEditorPresentationEmptySignalReader(),
       stateContainer: StateContainer(
@@ -892,7 +892,7 @@ struct PresentationRuntimeTests {
 
     let result = try await RunLoop(
       rootIdentity: rootIdentity,
-      presentationSurface: terminal,
+      host: terminal,
       terminalInputReader: inputReader,
       signalReader: GIFEditorPresentationEmptySignalReader(),
       stateContainer: StateContainer(
@@ -952,7 +952,7 @@ struct PresentationRuntimeTests {
       )
       _ = try await RunLoop(
         rootIdentity: rootIdentity,
-        presentationSurface: terminal,
+        host: terminal,
         terminalInputReader: inputReader,
         signalReader: GIFEditorPresentationEmptySignalReader(),
         stateContainer: StateContainer(
@@ -1150,7 +1150,7 @@ private func playbackDocument() -> GIFDocument {
   return GIFDocument(size: size, frames: [first, second])
 }
 
-private final class GIFEditorPresentationRecordingTerminalHost: PresentationSurface {
+private final class GIFEditorPresentationRecordingTerminalHost: TerminalHost {
   let surfaceSize: CellSize
   let capabilityProfile: TerminalCapabilityProfile
   let appearance: TerminalAppearance
@@ -1182,20 +1182,20 @@ private final class GIFEditorPresentationRecordingTerminalHost: PresentationSurf
     self.appearance = appearance
   }
 
-  func enableRawMode() throws {}
-  func disableRawMode() throws {}
+  func enterSession() throws {}
+  func exitSession() throws {}
   func clearScreen() throws {}
   func moveCursor(to _: CellPoint) throws {}
 
   @discardableResult
-  func present(_ surface: RasterSurface) throws -> TerminalPresentationMetrics {
+  func present(_ surface: RasterSurface) throws -> HostOutputMetrics {
     let rendered = TerminalSurfaceRenderer(
       capabilityProfile: capabilityProfile
     ).render(surface)
     latestSurface = surface
     frames.append(rendered.replacingOccurrences(of: "\r\n", with: "\n"))
     notifyFrameObservers()
-    return TerminalPresentationMetrics(
+    return HostOutputMetrics(
       bytesWritten: rendered.utf8.count,
       linesTouched: surface.size.height,
       cellsChanged: surface.size.width * surface.size.height,
@@ -1203,7 +1203,7 @@ private final class GIFEditorPresentationRecordingTerminalHost: PresentationSurf
     )
   }
 
-  func write(_ output: String) throws {
+  func writeInvalidatingBaseline(_ output: String) throws {
     frames.append(output.replacingOccurrences(of: "\r\n", with: "\n"))
     notifyFrameObservers()
   }

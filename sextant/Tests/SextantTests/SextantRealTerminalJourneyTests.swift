@@ -84,7 +84,7 @@ struct SextantRealTerminalJourneyTests {
         }
       )
     )
-    let host = TerminalHost(
+    let host = POSIXTerminalHost(
       inputFileDescriptor: pty.slave,
       outputFileDescriptor: pty.slave,
       fallbackSize: size,
@@ -94,7 +94,7 @@ struct SextantRealTerminalJourneyTests {
       do {
         reportEditorJourneyMilestone("runtime start")
         let result = try await Self.runHarness(
-          presentationSurface: host,
+          host: host,
           terminalInputReader: InputReader(fileDescriptor: pty.slave),
           signalReader: InProcessSignalReader(),
           terminalSize: size,
@@ -278,7 +278,7 @@ struct SextantRealTerminalJourneyTests {
     let pty = try RealTerminalPTYPair.open(size: initialSize)
     defer { pty.close() }
 
-    let host = TerminalHost(
+    let host = POSIXTerminalHost(
       inputFileDescriptor: pty.slave,
       outputFileDescriptor: pty.slave,
       fallbackSize: initialSize,
@@ -291,7 +291,7 @@ struct SextantRealTerminalJourneyTests {
     let runTask = Task {
       do {
         let result = try await Self.runHarness(
-          presentationSurface: host,
+          host: host,
           terminalInputReader: inputReader,
           signalReader: signalReader,
           terminalSize: initialSize,
@@ -518,7 +518,7 @@ struct SextantRealTerminalJourneyTests {
   }
 
   private static func runHarness<V: View>(
-    presentationSurface: any PresentationSurface,
+    host: any TerminalHost,
     terminalInputReader: any TerminalInputReading,
     signalReader: any SignalReading,
     terminalSize: CellSize,
@@ -529,7 +529,7 @@ struct SextantRealTerminalJourneyTests {
     environment.terminalSize = terminalSize
     let runLoop = RunLoop(
       rootIdentity: rootIdentity,
-      presentationSurface: presentationSurface,
+      host: host,
       terminalInputReader: terminalInputReader,
       signalReader: signalReader,
       scheduler: FrameScheduler(),

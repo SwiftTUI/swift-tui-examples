@@ -96,7 +96,7 @@ struct CalculatorTabClickTests {
     env.terminalSize = terminalSize
     let runLoop = RunLoop(
       rootIdentity: rootIdentity,
-      presentationSurface: host,
+      host: host,
       terminalInputReader: ScriptedInput(events: events),
       signalReader: EmptySignals(),
       scheduler: FrameScheduler(),
@@ -145,7 +145,7 @@ private final class EmptySignals: SignalReading {
   }
 }
 
-private final class RecordingHost: PresentationSurface {
+private final class RecordingHost: TerminalHost {
   let surfaceSize: CellSize
   let capabilityProfile: TerminalCapabilityProfile = .previewUnicode
   let appearance: TerminalAppearance = .fallback
@@ -153,14 +153,14 @@ private final class RecordingHost: PresentationSurface {
 
   init(size: CellSize) { self.surfaceSize = size }
 
-  func enableRawMode() throws {}
-  func disableRawMode() throws {}
-  func write(_: String) throws {}
+  func enterSession() throws {}
+  func exitSession() throws {}
+  func writeInvalidatingBaseline(_: String) throws {}
   func clearScreen() throws {}
   func moveCursor(to _: CellPoint) throws {}
 
   @discardableResult
-  func present(_ surface: RasterSurface) throws -> TerminalPresentationMetrics {
+  func present(_ surface: RasterSurface) throws -> HostOutputMetrics {
     lastPresentedSurface = surface
     return .init(bytesWritten: 0, linesTouched: 0, cellsChanged: 0, strategy: .fullRepaint)
   }

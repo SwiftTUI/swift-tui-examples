@@ -6,7 +6,7 @@ import Testing
 
 // Shared harness pieces for the Animations tab's runtime tests
 // (`AnimationRegressionTests`, `AnimationSectionRuntimeTests`): a recording
-// presentation surface, an awaited-input reader whose steps re-check their
+// terminal host, an awaited-input reader whose steps re-check their
 // predicates only when a frame lands (under the gallery wait ceiling), and
 // the static-render helpers that locate a control before the run loop starts.
 
@@ -153,7 +153,7 @@ final class AnimationRegressionEmptySignals: SignalReading {
   }
 }
 
-final class AnimationRegressionRecordingHost: PresentationSurface {
+final class AnimationRegressionRecordingHost: TerminalHost {
   let surfaceSize: CellSize
   let capabilityProfile: TerminalCapabilityProfile = .previewUnicode
   let appearance: TerminalAppearance = .fallback
@@ -171,14 +171,14 @@ final class AnimationRegressionRecordingHost: PresentationSurface {
     surfaceSize = size
   }
 
-  func enableRawMode() throws {}
-  func disableRawMode() throws {}
-  func write(_: String) throws {}
+  func enterSession() throws {}
+  func exitSession() throws {}
+  func writeInvalidatingBaseline(_: String) throws {}
   func clearScreen() throws {}
   func moveCursor(to _: CellPoint) throws {}
 
   @discardableResult
-  func present(_ surface: RasterSurface) throws -> TerminalPresentationMetrics {
+  func present(_ surface: RasterSurface) throws -> HostOutputMetrics {
     surfaces.append(surface)
     presentedAt.append(epoch.duration(to: .now()))
     // The run loop only ever presents on the MainActor; `assumeIsolated`
@@ -295,7 +295,7 @@ enum AnimationRegressionHarness {
     env.terminalSize = terminalSize
     let runLoop = RunLoop(
       rootIdentity: rootIdentity,
-      presentationSurface: host,
+      host: host,
       terminalInputReader: inputReader,
       signalReader: AnimationRegressionEmptySignals(),
       scheduler: FrameScheduler(),

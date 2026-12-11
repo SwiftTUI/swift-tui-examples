@@ -65,7 +65,7 @@ struct BordersAndShapesTabTests {
     let inputReader = GalleryGateInputReader(gate: quitGate)
     let runLoop = RunLoop(
       rootIdentity: rootIdentity,
-      presentationSurface: host,
+      host: host,
       terminalInputReader: inputReader,
       signalReader: nil,
       scheduler: FrameScheduler(),
@@ -107,7 +107,7 @@ struct BordersAndShapesTabTests {
   }
 }
 
-private final class GalleryCountingTerminalHost: PresentationSurface {
+private final class GalleryCountingTerminalHost: TerminalHost {
   let surfaceSize: CellSize
   let capabilityProfile: TerminalCapabilityProfile = .previewUnicode
   let appearance: TerminalAppearance = .fallback
@@ -122,13 +122,13 @@ private final class GalleryCountingTerminalHost: PresentationSurface {
     self.presentObserver = presentObserver
   }
 
-  func enableRawMode() throws {}
-  func disableRawMode() throws {}
+  func enterSession() throws {}
+  func exitSession() throws {}
   func clearScreen() throws {}
   func moveCursor(to _: CellPoint) throws {}
 
   @discardableResult
-  func present(_ surface: RasterSurface) throws -> TerminalPresentationMetrics {
+  func present(_ surface: RasterSurface) throws -> HostOutputMetrics {
     presentCount += 1
     presentObserver(presentCount)
     return .init(
@@ -139,7 +139,7 @@ private final class GalleryCountingTerminalHost: PresentationSurface {
     )
   }
 
-  func write(_: String) throws {}
+  func writeInvalidatingBaseline(_: String) throws {}
 }
 
 private final class GalleryGateInputReader: TerminalInputReading {

@@ -242,7 +242,7 @@ struct TerminalFitRuntimeTests {
     let rootIdentity = Identity(components: [identity])
     return try await RunLoop(
       rootIdentity: rootIdentity,
-      presentationSurface: terminal,
+      host: terminal,
       terminalInputReader: FitInputReader(
         frameSignal: terminal.frameSignal,
         until: predicate
@@ -271,7 +271,7 @@ private let fitStateDirectory: URL = {
   return directory
 }()
 
-private final class FitRecordingTerminalHost: PresentationSurface {
+private final class FitRecordingTerminalHost: TerminalHost {
   let surfaceSize: CellSize
   let capabilityProfile: TerminalCapabilityProfile = .previewUnicode
   let appearance: TerminalAppearance = .fallback
@@ -293,17 +293,17 @@ private final class FitRecordingTerminalHost: PresentationSurface {
     self.surfaceSize = surfaceSize
   }
 
-  func enableRawMode() throws {}
-  func disableRawMode() throws {}
+  func enterSession() throws {}
+  func exitSession() throws {}
   func clearScreen() throws {}
   func moveCursor(to _: CellPoint) throws {}
 
   @discardableResult
-  func present(_ surface: RasterSurface) throws -> TerminalPresentationMetrics {
+  func present(_ surface: RasterSurface) throws -> HostOutputMetrics {
     surfaces.append(surface)
     let rendered = TerminalSurfaceRenderer(capabilityProfile: capabilityProfile).render(surface)
     append(rendered)
-    return TerminalPresentationMetrics(
+    return HostOutputMetrics(
       bytesWritten: rendered.utf8.count,
       linesTouched: surface.size.height,
       cellsChanged: surface.size.width * surface.size.height,
@@ -311,7 +311,7 @@ private final class FitRecordingTerminalHost: PresentationSurface {
     )
   }
 
-  func write(_ output: String) throws {
+  func writeInvalidatingBaseline(_ output: String) throws {
     append(output)
   }
 

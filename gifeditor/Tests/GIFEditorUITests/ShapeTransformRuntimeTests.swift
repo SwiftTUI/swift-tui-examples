@@ -99,7 +99,7 @@ struct ShapeTransformRuntimeTests {
     let document = twoFrameDocument()
     return try await RunLoop(
       rootIdentity: rootIdentity,
-      presentationSurface: terminal,
+      host: terminal,
       terminalInputReader: inputReader,
       signalReader: ShapeRuntimeEmptySignalReader(),
       stateContainer: StateContainer(
@@ -141,7 +141,7 @@ private let shapeRuntimeStateDirectory: URL = {
   return directory
 }()
 
-private final class ShapeRuntimeTerminalHost: PresentationSurface {
+private final class ShapeRuntimeTerminalHost: TerminalHost {
   let surfaceSize: CellSize
   let capabilityProfile: TerminalCapabilityProfile = .previewUnicode
   let appearance: TerminalAppearance = .fallback
@@ -158,16 +158,16 @@ private final class ShapeRuntimeTerminalHost: PresentationSurface {
     self.surfaceSize = surfaceSize
   }
 
-  func enableRawMode() throws {}
-  func disableRawMode() throws {}
+  func enterSession() throws {}
+  func exitSession() throws {}
   func clearScreen() throws {}
   func moveCursor(to _: CellPoint) throws {}
 
   @discardableResult
-  func present(_ surface: RasterSurface) throws -> TerminalPresentationMetrics {
+  func present(_ surface: RasterSurface) throws -> HostOutputMetrics {
     let rendered = TerminalSurfaceRenderer(capabilityProfile: capabilityProfile).render(surface)
     append(rendered)
-    return TerminalPresentationMetrics(
+    return HostOutputMetrics(
       bytesWritten: rendered.utf8.count,
       linesTouched: surface.size.height,
       cellsChanged: surface.size.width * surface.size.height,
@@ -175,7 +175,7 @@ private final class ShapeRuntimeTerminalHost: PresentationSurface {
     )
   }
 
-  func write(_ output: String) throws {
+  func writeInvalidatingBaseline(_ output: String) throws {
     append(output)
   }
 
