@@ -55,7 +55,7 @@ struct PresentationLabModalRoutingTests {
 
     func render() throws -> String {
       var rendered = 0
-      try runLoop.renderPendingFrames(renderedFrames: &rendered)
+      try runLoop.renderPendingFramesSync(acquiredFrames: &rendered)
       return host.lastPresentedSurface?.lines.joined(separator: "\n") ?? ""
     }
 
