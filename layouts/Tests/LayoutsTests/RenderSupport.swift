@@ -15,7 +15,7 @@ func render(
   width: Int,
   height: Int,
   id: String = "\(#fileID).\(#function)"
-) -> RenderSnapshot {
+) -> RenderResult {
   var env = EnvironmentValues()
   env.terminalSize = CellSize(width: width, height: height)
   return DefaultRenderer().render(
@@ -34,7 +34,7 @@ func renderAsync(
   width: Int,
   height: Int,
   id: String = "\(#fileID).\(#function)"
-) async -> RenderSnapshot {
+) async -> RenderResult {
   var env = EnvironmentValues()
   env.terminalSize = CellSize(width: width, height: height)
   return await DefaultRenderer().renderAsync(

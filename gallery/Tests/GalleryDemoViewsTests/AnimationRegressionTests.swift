@@ -279,7 +279,7 @@ struct AnimationRegressionTests {
         frameSink: frameSink,
         renderMode: .sync
       ),
-      stateContainer: StateContainer(
+      sceneStateStore: SceneStateStore(
         initialState: SceneSessionState(),
         invalidationIdentities: [selection.rootIdentity]
       ),

@@ -158,7 +158,7 @@ struct LifeTabRealTerminalTests {
       terminalInputReader: terminalInputReader,
       signalReader: LifeRealTerminalEmptySignals(),
       scheduler: FrameScheduler(),
-      stateContainer: StateContainer(
+      sceneStateStore: SceneStateStore(
         initialState: 0,
         invalidationIdentities: [rootIdentity]
       ),

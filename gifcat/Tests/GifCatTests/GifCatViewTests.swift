@@ -133,7 +133,7 @@ struct GifCatViewTests {
       inputReader: inputReader,
       signalReader: nil,
       scheduler: FrameScheduler(),
-      stateContainer: StateContainer(
+      sceneStateStore: SceneStateStore(
         initialState: 0,
         invalidationIdentities: [rootIdentity]
       ),
@@ -156,7 +156,7 @@ struct GifCatViewTests {
     for expectedReference in expectedSecondFrameReferences {
       #expect(host.observedReferences.contains(expectedReference))
     }
-    #expect(result.renderedFrames >= 2)
+    #expect(result.acquiredFrames >= 2)
   }
 
   @Test("a failed GIF displays its filename alongside succeeding images")
@@ -233,7 +233,7 @@ private func render(
   _ view: some View,
   width: Int,
   height: Int
-) -> RenderSnapshot {
+) -> RenderResult {
   var env = EnvironmentValues()
   env.terminalSize = CellSize(width: width, height: height)
   return DefaultRenderer().render(

@@ -533,7 +533,7 @@ struct LogoBreakerGestureTests {
     try await inputReader.requireNoWaitFailure()
 
     #expect(result.exitReason == .userExit(KeyPress(.character("c"), modifiers: .ctrl)))
-    #expect(result.renderedFrames >= 2)
+    #expect(result.acquiredFrames >= 2)
 
     let uniqueSurfaces = host.distinctSurfaces
     #expect(uniqueSurfaces.count >= 2)
@@ -1038,7 +1038,7 @@ private func runHarness<V: View>(
     terminalInputReader: terminalInputReader,
     signalReader: nil,
     scheduler: FrameScheduler(),
-    stateContainer: StateContainer(
+    sceneStateStore: SceneStateStore(
       initialState: 0,
       invalidationIdentities: [rootIdentity]
     ),

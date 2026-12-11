@@ -122,7 +122,7 @@ struct KeyBindingHelpView: View {
   /// no re-read.
   private static func scrolled(
     from position: ScrollCellOffset,
-    by key: KeyEvent
+    by key: Key
   ) -> ScrollCellOffset? {
     let delta: Int
     switch key {

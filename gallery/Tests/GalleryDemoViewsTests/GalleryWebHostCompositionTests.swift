@@ -23,7 +23,7 @@ struct GalleryWebHostCompositionTests {
     #expect(source.contains("var swiftTUIOptions: SwiftTUIOptions"))
     #expect(source.contains("CommandConfiguration("))
     #expect(!source.contains("import SwiftTUIWebHostCLI"))
-    #expect(!source.contains("WebHostCLIRunner.run("))
+    #expect(!source.contains("SwiftTUILauncher.run("))
     #expect(!source.contains("struct GalleryDemoOptions"))
     #expect(!source.contains("import SwiftTUICLI"))
 

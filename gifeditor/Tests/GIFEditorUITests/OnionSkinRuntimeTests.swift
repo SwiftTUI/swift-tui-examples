@@ -129,7 +129,7 @@ struct OnionSkinRuntimeTests {
       host: terminal,
       terminalInputReader: inputReader,
       signalReader: OnionSkinEmptySignalReader(),
-      stateContainer: StateContainer(
+      sceneStateStore: SceneStateStore(
         initialState: 0,
         invalidationIdentities: [rootIdentity]
       ),

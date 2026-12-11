@@ -12,7 +12,7 @@ struct WebHostExampleTests {
     let source = try String(contentsOf: sourceURL, encoding: .utf8)
 
     #expect(source.contains("import SwiftTUI\n"))
-    #expect(!source.contains("WebHostCLIRunner.run"))
+    #expect(!source.contains("SwiftTUILauncher.run"))
     #expect(!source.contains("import SwiftTUIWebHostCLI"))
     #expect(!source.contains("import SwiftTUICLI"))
   }

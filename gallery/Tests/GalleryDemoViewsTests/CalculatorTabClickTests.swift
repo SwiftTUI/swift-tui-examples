@@ -100,7 +100,7 @@ struct CalculatorTabClickTests {
       terminalInputReader: ScriptedInput(events: events),
       signalReader: EmptySignals(),
       scheduler: FrameScheduler(),
-      stateContainer: StateContainer(
+      sceneStateStore: SceneStateStore(
         initialState: 0,
         invalidationIdentities: [rootIdentity]
       ),

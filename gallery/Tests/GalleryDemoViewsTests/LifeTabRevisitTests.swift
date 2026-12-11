@@ -33,7 +33,7 @@ struct LifeTabRevisitTests {
       terminalInputReader: LifeRevisitScriptedInput(),
       signalReader: LifeRevisitEmptySignals(),
       scheduler: scheduler,
-      stateContainer: StateContainer(
+      sceneStateStore: SceneStateStore(
         initialState: 0,
         invalidationIdentities: [rootIdentity]
       ),
@@ -144,7 +144,7 @@ struct LifeTabRevisitTests {
       terminalInputReader: LifeRevisitScriptedInput(),
       signalReader: LifeRevisitEmptySignals(),
       scheduler: scheduler,
-      stateContainer: StateContainer(
+      sceneStateStore: SceneStateStore(
         initialState: 0,
         invalidationIdentities: [rootIdentity]
       ),

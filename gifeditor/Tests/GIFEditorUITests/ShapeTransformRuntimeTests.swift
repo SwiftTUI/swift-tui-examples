@@ -102,7 +102,7 @@ struct ShapeTransformRuntimeTests {
       host: terminal,
       terminalInputReader: inputReader,
       signalReader: ShapeRuntimeEmptySignalReader(),
-      stateContainer: StateContainer(
+      sceneStateStore: SceneStateStore(
         initialState: 0,
         invalidationIdentities: [rootIdentity]
       ),

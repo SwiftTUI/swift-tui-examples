@@ -600,7 +600,7 @@ enum KeyChordParser {
       }
     }
 
-    let key: KeyEvent
+    let key: Key
     switch keySource.lowercased() {
     case "up", "arrowup":
       key = .arrowUp

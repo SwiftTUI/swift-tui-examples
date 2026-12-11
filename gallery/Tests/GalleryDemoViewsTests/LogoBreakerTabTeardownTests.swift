@@ -42,7 +42,7 @@ struct LogoBreakerTabTeardownTests {
       terminalInputReader: LogoTeardownScriptedInput(),
       signalReader: LogoTeardownEmptySignals(),
       scheduler: scheduler,
-      stateContainer: StateContainer(
+      sceneStateStore: SceneStateStore(
         initialState: 0,
         invalidationIdentities: [rootIdentity]
       ),
@@ -128,7 +128,7 @@ struct LogoBreakerTabTeardownTests {
       terminalInputReader: LogoTeardownScriptedInput(),
       signalReader: LogoTeardownEmptySignals(),
       scheduler: scheduler,
-      stateContainer: StateContainer(
+      sceneStateStore: SceneStateStore(
         initialState: 0,
         invalidationIdentities: [rootIdentity]
       ),

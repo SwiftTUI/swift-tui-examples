@@ -208,7 +208,7 @@ struct SextantPerformanceTests {
     renderer: DefaultRenderer,
     identity: Identity,
     proposal: ProposedSize
-  ) throws -> RenderSnapshot {
+  ) throws -> RenderResult {
     let directory = try #require(model.state.activeDirectory)
     let snapshot = try #require(directory.directory.snapshot)
     let query = model.state.filter.query

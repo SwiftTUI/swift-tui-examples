@@ -248,7 +248,7 @@ struct TerminalFitRuntimeTests {
         until: predicate
       ),
       signalReader: FitEmptySignalReader(),
-      stateContainer: StateContainer(
+      sceneStateStore: SceneStateStore(
         initialState: 0,
         invalidationIdentities: [rootIdentity]
       ),

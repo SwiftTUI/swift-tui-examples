@@ -46,7 +46,7 @@ struct PresentationRuntimeTests {
       host: terminal,
       terminalInputReader: inputReader,
       signalReader: GIFEditorPresentationEmptySignalReader(),
-      stateContainer: StateContainer(
+      sceneStateStore: SceneStateStore(
         initialState: 0,
         invalidationIdentities: [rootIdentity]
       ),
@@ -95,7 +95,7 @@ struct PresentationRuntimeTests {
       host: terminal,
       terminalInputReader: inputReader,
       signalReader: GIFEditorPresentationEmptySignalReader(),
-      stateContainer: StateContainer(
+      sceneStateStore: SceneStateStore(
         initialState: 0,
         invalidationIdentities: [rootIdentity]
       ),
@@ -141,7 +141,7 @@ struct PresentationRuntimeTests {
       host: terminal,
       terminalInputReader: inputReader,
       signalReader: GIFEditorPresentationEmptySignalReader(),
-      stateContainer: StateContainer(
+      sceneStateStore: SceneStateStore(
         initialState: 0,
         invalidationIdentities: [rootIdentity]
       ),
@@ -193,7 +193,7 @@ struct PresentationRuntimeTests {
       host: terminal,
       terminalInputReader: inputReader,
       signalReader: GIFEditorPresentationEmptySignalReader(),
-      stateContainer: StateContainer(
+      sceneStateStore: SceneStateStore(
         initialState: 0,
         invalidationIdentities: [rootIdentity]
       ),
@@ -250,7 +250,7 @@ struct PresentationRuntimeTests {
       host: terminal,
       terminalInputReader: inputReader,
       signalReader: GIFEditorPresentationEmptySignalReader(),
-      stateContainer: StateContainer(
+      sceneStateStore: SceneStateStore(
         initialState: 0,
         invalidationIdentities: [rootIdentity]
       ),
@@ -311,7 +311,7 @@ struct PresentationRuntimeTests {
       host: terminal,
       terminalInputReader: inputReader,
       signalReader: GIFEditorPresentationEmptySignalReader(),
-      stateContainer: StateContainer(
+      sceneStateStore: SceneStateStore(
         initialState: 0,
         invalidationIdentities: [rootIdentity]
       ),
@@ -362,7 +362,7 @@ struct PresentationRuntimeTests {
       host: terminal,
       terminalInputReader: inputReader,
       signalReader: GIFEditorPresentationEmptySignalReader(),
-      stateContainer: StateContainer(
+      sceneStateStore: SceneStateStore(
         initialState: 0,
         invalidationIdentities: [rootIdentity]
       ),
@@ -407,7 +407,7 @@ struct PresentationRuntimeTests {
       host: terminal,
       terminalInputReader: inputReader,
       signalReader: GIFEditorPresentationEmptySignalReader(),
-      stateContainer: StateContainer(
+      sceneStateStore: SceneStateStore(
         initialState: 0,
         invalidationIdentities: [rootIdentity]
       ),
@@ -509,7 +509,7 @@ struct PresentationRuntimeTests {
       host: terminal,
       terminalInputReader: inputReader,
       signalReader: GIFEditorPresentationEmptySignalReader(),
-      stateContainer: StateContainer(
+      sceneStateStore: SceneStateStore(
         initialState: 0,
         invalidationIdentities: [rootIdentity]
       ),
@@ -577,7 +577,7 @@ struct PresentationRuntimeTests {
       host: terminal,
       terminalInputReader: inputReader,
       signalReader: GIFEditorPresentationEmptySignalReader(),
-      stateContainer: StateContainer(
+      sceneStateStore: SceneStateStore(
         initialState: 0,
         invalidationIdentities: [rootIdentity]
       ),
@@ -623,7 +623,7 @@ struct PresentationRuntimeTests {
       host: terminal,
       terminalInputReader: inputReader,
       signalReader: GIFEditorPresentationEmptySignalReader(),
-      stateContainer: StateContainer(
+      sceneStateStore: SceneStateStore(
         initialState: 0,
         invalidationIdentities: [rootIdentity]
       ),
@@ -671,7 +671,7 @@ struct PresentationRuntimeTests {
       host: terminal,
       terminalInputReader: inputReader,
       signalReader: GIFEditorPresentationEmptySignalReader(),
-      stateContainer: StateContainer(
+      sceneStateStore: SceneStateStore(
         initialState: 0,
         invalidationIdentities: [rootIdentity]
       ),
@@ -728,7 +728,7 @@ struct PresentationRuntimeTests {
       host: terminal,
       terminalInputReader: inputReader,
       signalReader: GIFEditorPresentationEmptySignalReader(),
-      stateContainer: StateContainer(
+      sceneStateStore: SceneStateStore(
         initialState: 0,
         invalidationIdentities: [rootIdentity]
       ),
@@ -780,7 +780,7 @@ struct PresentationRuntimeTests {
       host: terminal,
       terminalInputReader: inputReader,
       signalReader: GIFEditorPresentationEmptySignalReader(),
-      stateContainer: StateContainer(
+      sceneStateStore: SceneStateStore(
         initialState: 0,
         invalidationIdentities: [rootIdentity]
       ),
@@ -827,7 +827,7 @@ struct PresentationRuntimeTests {
       host: terminal,
       terminalInputReader: inputReader,
       signalReader: GIFEditorPresentationEmptySignalReader(),
-      stateContainer: StateContainer(
+      sceneStateStore: SceneStateStore(
         initialState: 0,
         invalidationIdentities: [rootIdentity]
       ),
@@ -895,7 +895,7 @@ struct PresentationRuntimeTests {
       host: terminal,
       terminalInputReader: inputReader,
       signalReader: GIFEditorPresentationEmptySignalReader(),
-      stateContainer: StateContainer(
+      sceneStateStore: SceneStateStore(
         initialState: 0,
         invalidationIdentities: [rootIdentity]
       ),
@@ -955,7 +955,7 @@ struct PresentationRuntimeTests {
         host: terminal,
         terminalInputReader: inputReader,
         signalReader: GIFEditorPresentationEmptySignalReader(),
-        stateContainer: StateContainer(
+        sceneStateStore: SceneStateStore(
           initialState: 0,
           invalidationIdentities: [rootIdentity]
         ),

@@ -42,7 +42,7 @@ struct PresentationLabModalRoutingTests {
       terminalInputReader: ModalRoutingScriptedInput(),
       signalReader: ModalRoutingEmptySignals(),
       scheduler: scheduler,
-      stateContainer: StateContainer(
+      sceneStateStore: SceneStateStore(
         initialState: 0,
         invalidationIdentities: [rootIdentity]
       ),

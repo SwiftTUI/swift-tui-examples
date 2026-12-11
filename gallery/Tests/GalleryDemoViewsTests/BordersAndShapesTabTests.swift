@@ -69,7 +69,7 @@ struct BordersAndShapesTabTests {
       terminalInputReader: inputReader,
       signalReader: nil,
       scheduler: FrameScheduler(),
-      stateContainer: StateContainer(
+      sceneStateStore: SceneStateStore(
         initialState: 0,
         invalidationIdentities: [rootIdentity]
       ),
@@ -97,8 +97,8 @@ struct BordersAndShapesTabTests {
 
     #expect(result.exitReason == .userExit(KeyPress(.character("c"), modifiers: .ctrl)))
     #expect(
-      result.renderedFrames >= 3,
-      "expected the real BordersAndShapesTab to keep scheduling animation ticks; renderedFrames=\(result.renderedFrames)"
+      result.acquiredFrames >= 3,
+      "expected the real BordersAndShapesTab to keep scheduling animation ticks; acquiredFrames=\(result.acquiredFrames)"
     )
     #expect(
       host.presentCount >= 3,

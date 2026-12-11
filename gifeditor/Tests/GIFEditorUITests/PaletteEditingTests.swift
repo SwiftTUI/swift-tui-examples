@@ -417,7 +417,7 @@ struct PaletteEditingTests {
     width: Int,
     height: Int,
     id: String = "\(#function)"
-  ) -> RenderSnapshot {
+  ) -> RenderResult {
     var env = EnvironmentValues()
     env.terminalSize = CellSize(width: width, height: height)
     return DefaultRenderer().render(
