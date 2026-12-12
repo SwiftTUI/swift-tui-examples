@@ -6,10 +6,11 @@
   import Testing
 
   // Shared harness for the SwiftUI reference experiments (plan items V13, V14
-  // and B2). The experiments are in the `SwiftUIReference*Experiments.swift`
+  // and B2, and STUI-1646). They are in the `SwiftUIReference*Experiments.swift`
   // files beside this one. They measure what Apple's SwiftUI does, so that
-  // SwiftTUI's `List`, lazy stacks and keyboard activation can be compared with
-  // it. Each assertion pins a value that was observed by running the test.
+  // SwiftTUI's `List`, lazy stacks, keyboard activation and dismiss action can
+  // be compared with it. Each assertion pins a value that was observed by
+  // running the test.
   //
   // Run all of them (from the repository root):
   //
@@ -23,8 +24,8 @@
   // `[swiftui-reference]`.
   //
   // Exit status 0 is not proof of a complete run. A run is complete only if it
-  // prints the line "Test run with 42 tests in 9 suites passed". Of the four
-  // full runs on record, two were complete and passed, and two stopped early
+  // prints the line "Test run with 55 tests in 10 suites passed". Of the five
+  // full runs on record, three were complete and passed, and two stopped early
   // with exit status 0 and without that line. The cause was not found.
   // `ProbeRunGuard` was added after the first early stop, and it printed
   // nothing in the second.

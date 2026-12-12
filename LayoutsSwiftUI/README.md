@@ -47,7 +47,7 @@ package. That package has the public `DefaultRenderer` and `RasterSurface`
 APIs. This SwiftUI port cannot use those APIs.
 
 The target also has reference experiments that measure what Apple's SwiftUI
-does with `List`, lazy stacks and keyboard activation (the
+does with `List`, lazy stacks, keyboard activation and the dismiss action (the
 `SwiftUIReference*Experiments.swift` files). They open windows on screen and
 take keyboard focus, so they run only on request:
 
@@ -57,7 +57,7 @@ SWIFTUI_REFERENCE_EXPERIMENTS=1 swiftly run swift test \
 ```
 
 Exit status 0 is not proof of a complete run. A run is complete only if it
-prints the line `Test run with 42 tests in 9 suites passed`. Some runs stopped
+prints the line `Test run with 55 tests in 10 suites passed`. Some runs stopped
 early with exit status 0 and without that line.
 
 The iOS part of the keyboard experiment runs in an iOS Simulator with
