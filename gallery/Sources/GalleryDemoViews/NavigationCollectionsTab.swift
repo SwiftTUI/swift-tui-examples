@@ -70,7 +70,7 @@ struct NavigationCollectionsTab: View {
         LazyHStack(spacing: 1) {
           ForEach(0..<8, id: \.self) { index in
             Text("H\(index)")
-              .padding(.horizontal, 1)
+              .padding(1)
               .border(set: .single)
           }
         }
