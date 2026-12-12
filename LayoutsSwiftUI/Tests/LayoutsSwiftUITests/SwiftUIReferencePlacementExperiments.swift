@@ -77,6 +77,30 @@
         }
       }
 
+      @Test("A List and a Table have no ideal width either")
+      func collectionsWithNoWidth() {
+        let list = measureInstantiation("exp11", "HStack { list.fixedSize(horizontal); Text }") {
+          recorder in
+          HStack(spacing: 0) {
+            ProbePlacedList(recorder: recorder, count: 5)
+              .fixedSize(horizontal: true, vertical: false)
+            Text("After")
+          }
+        }
+        let table = measureInstantiation("exp11", "HStack { table.fixedSize(horizontal); Text }") {
+          recorder in
+          HStack(spacing: 0) {
+            ProbeTable(recorder: recorder, count: 5)
+              .fixedSize(horizontal: true, vertical: false)
+            Text("After")
+          }
+        }
+        for measurement in [list, table] {
+          #expect(measurement.frame?.size == CGSize(width: 0, height: 300))
+          #expect(measurement.counts.bodies == 0)
+        }
+      }
+
       @Test("A List of three rows takes all the height that its siblings leave")
       func listInAVStack() {
         let text = measureInstantiation("exp11", "VStack { list of 3; Text }") { recorder in

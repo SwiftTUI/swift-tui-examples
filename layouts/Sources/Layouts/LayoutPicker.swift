@@ -23,15 +23,13 @@ public struct LayoutPicker: View {
     VStack(alignment: .leading, spacing: 0) {
       header
       Divider()
-      ScrollView {
-        List(selection: $selection, onActivate: activate) {
-          ForEach(LayoutEntry.Category.allCases, id: \.rawValue) { category in
-            let entries = LayoutCatalog.all.filter { $0.category == category }
-            if !entries.isEmpty {
-              Section(category.rawValue) {
-                ForEach(entries, id: \.id) { entry in
-                  row(entry)
-                }
+      List(selection: $selection, onActivate: activate) {
+        ForEach(LayoutEntry.Category.allCases, id: \.rawValue) { category in
+          let entries = LayoutCatalog.all.filter { $0.category == category }
+          if !entries.isEmpty {
+            Section(category.rawValue) {
+              ForEach(entries, id: \.id) { entry in
+                row(entry)
               }
             }
           }

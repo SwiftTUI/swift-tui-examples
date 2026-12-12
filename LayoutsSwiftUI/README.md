@@ -57,7 +57,7 @@ SWIFTUI_REFERENCE_EXPERIMENTS=1 swiftly run swift test \
 ```
 
 Exit status 0 is not proof of a complete run. A run is complete only if it
-prints the line `Test run with 59 tests in 12 suites passed`. Some runs stopped
+prints the line `Test run with 60 tests in 12 suites passed`. Some runs stopped
 early with exit status 0 and without that line.
 
 The iOS part of the keyboard experiment runs in an iOS Simulator with
