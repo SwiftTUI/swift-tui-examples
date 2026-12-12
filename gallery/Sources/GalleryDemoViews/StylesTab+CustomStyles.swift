@@ -17,7 +17,9 @@ import SwiftTUIRuntime
 struct BadgeButtonStyle: ButtonStyle {
   func makeBody(configuration: ButtonStyleConfiguration) -> some View {
     let theme = configuration.styleEnvironment.theme
-    let badge = configuration.isPressed ? "◆" : (configuration.focusActive ? "▶" : "·")
+    let badge =
+      configuration.isPressed
+      ? "◆" : (configuration.isFocused && configuration.showsFocusEffect ? "▶" : "·")
     let badgeColor = theme.color(for: configuration.role == .destructive ? .danger : .tint)
     return HStack(spacing: 1) {
       Text(badge).foregroundStyle(badgeColor)
@@ -35,7 +37,7 @@ struct RailToggleStyle: ToggleStyle {
       Text(configuration.isOn ? "●━━" : "━━○")
         .foregroundStyle(theme.color(for: configuration.isOn ? .success : .muted))
       configuration.label
-      if configuration.focusActive {
+      if configuration.isFocused && configuration.showsFocusEffect {
         Text("◂").foregroundStyle(theme.color(for: .tint))
       }
     }
@@ -48,6 +50,7 @@ struct RailToggleStyle: ToggleStyle {
 struct UnderlinedTextFieldStyle: TextFieldStyle {
   func makeBody(configuration: TextFieldStyleConfiguration) -> some View {
     let theme = configuration.styleEnvironment.theme
+    let showsFocus = configuration.isFocused && configuration.showsFocusEffect
     return VStack(alignment: .leading, spacing: 0) {
       HStack(spacing: 1) {
         if configuration.showsLabel {
@@ -55,8 +58,8 @@ struct UnderlinedTextFieldStyle: TextFieldStyle {
         }
         configuration.fieldContent
       }
-      Text(String(repeating: configuration.focusActive ? "━" : "─", count: 24))
-        .foregroundStyle(theme.color(for: configuration.focusActive ? .tint : .muted))
+      Text(String(repeating: showsFocus ? "━" : "─", count: 24))
+        .foregroundStyle(theme.color(for: showsFocus ? .tint : .muted))
     }
   }
 }
@@ -103,7 +106,9 @@ struct BlockSliderStyle: SliderStyle {
       configuration.label
       configuration.track {
         Text(String(repeating: "█", count: filled) + String(repeating: "░", count: cells - filled))
-          .foregroundStyle(theme.color(for: configuration.focusActive ? .tint : .foreground))
+          .foregroundStyle(
+            theme.color(
+              for: configuration.isFocused && configuration.showsFocusEffect ? .tint : .foreground))
       }
       configuration.valueLabel
     }
@@ -160,7 +165,8 @@ struct BlockProgressViewStyle: ProgressViewStyle {
 struct RuledTextEditorStyle: TextEditorStyle {
   func makeBody(configuration: TextEditorStyleConfiguration) -> some View {
     let theme = configuration.styleEnvironment.theme
-    let rule = theme.color(for: configuration.focusActive ? .tint : .muted)
+    let rule = theme.color(
+      for: configuration.isFocused && configuration.showsFocusEffect ? .tint : .muted)
     return VStack(alignment: .leading, spacing: 0) {
       Text(String(repeating: "┄", count: 24)).foregroundStyle(rule)
       configuration.editorContent
@@ -207,7 +213,9 @@ struct ArrowDisclosureGroupStyle: DisclosureGroupStyle {
       configuration.trigger {
         HStack(spacing: 1) {
           Text(configuration.isExpanded ? "▾" : "▸")
-            .foregroundStyle(theme.color(for: configuration.focusActive ? .tint : .muted))
+            .foregroundStyle(
+              theme.color(
+                for: configuration.isFocused && configuration.showsFocusEffect ? .tint : .muted))
           configuration.label
         }
       }
@@ -244,7 +252,8 @@ struct BannerControlGroupStyle: ControlGroupStyle {
 struct BracketMenuStyle: MenuStyle {
   func makeBody(configuration: MenuStyleConfiguration) -> some View {
     let theme = configuration.styleEnvironment.theme
-    let bracket = theme.color(for: configuration.focusActive ? .tint : .muted)
+    let bracket = theme.color(
+      for: configuration.isFocused && configuration.showsFocusEffect ? .tint : .muted)
     return configuration.portal(resolvedStyle: .init(borderStroke: .heavy)) {
       configuration.trigger {
         HStack(spacing: 0) {
@@ -321,7 +330,7 @@ struct InfoLinkStyle: LinkStyle {
   func resolveStyle(for configuration: LinkStyleConfiguration) -> ResolvedLinkStyle {
     ResolvedLinkStyle(
       foregroundStyle: .semantic(.info),
-      emphasis: configuration.focusActive ? [.bold] : [],
+      emphasis: configuration.isFocused && configuration.showsFocusEffect ? [.bold] : [],
       underline: .hidden
     )
   }
