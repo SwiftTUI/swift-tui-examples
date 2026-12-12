@@ -10,11 +10,15 @@ import SwiftTUIRuntime
 // Two rules every conformance here obeys, because the framework enforces
 // them: a style is a value type, and it never takes over what the primitive
 // owns (focus, bindings, keyboard commands, dismissal, accessibility).
+//
+// Every conformance is also `Equatable`. SwiftTUI compares a style to decide
+// whether it can reuse the views below it, and reports a style that it cannot
+// compare.
 
 // MARK: - Body-producing families
 
 /// A button whose leading badge tracks press, focus, and role.
-struct BadgeButtonStyle: ButtonStyle {
+struct BadgeButtonStyle: ButtonStyle, Equatable {
   func makeBody(configuration: ButtonStyleConfiguration) -> some View {
     let theme = configuration.styleEnvironment.theme
     let badge =
@@ -30,7 +34,7 @@ struct BadgeButtonStyle: ButtonStyle {
 }
 
 /// A toggle drawn as a two-cell rail with the knob at the active end.
-struct RailToggleStyle: ToggleStyle {
+struct RailToggleStyle: ToggleStyle, Equatable {
   func makeBody(configuration: ToggleStyleConfiguration) -> some View {
     let theme = configuration.styleEnvironment.theme
     return HStack(spacing: 1) {
@@ -47,7 +51,7 @@ struct RailToggleStyle: ToggleStyle {
 /// A text field with the editing content on one line and a rule beneath it
 /// that brightens while the field is focused. The rule is chrome; the
 /// protected `fieldContent` slot keeps editing, caret, and paste behaviour.
-struct UnderlinedTextFieldStyle: TextFieldStyle {
+struct UnderlinedTextFieldStyle: TextFieldStyle, Equatable {
   func makeBody(configuration: TextFieldStyleConfiguration) -> some View {
     let theme = configuration.styleEnvironment.theme
     let showsFocus = configuration.isFocused && configuration.showsFocusEffect
@@ -67,7 +71,7 @@ struct UnderlinedTextFieldStyle: TextFieldStyle {
 /// A picker that lists every option on its own row, bracketing the selected
 /// one. Each row is wrapped in `option.route`, so a click selects by
 /// occurrence; the arrow keys keep working because the picker owns them.
-struct CompactPickerStyle: PickerStyle {
+struct CompactPickerStyle: PickerStyle, Equatable {
   func makeBody(configuration: PickerStyleConfiguration) -> some View {
     let theme = configuration.styleEnvironment.theme
     return VStack(alignment: .leading, spacing: 0) {
@@ -85,7 +89,7 @@ struct CompactPickerStyle: PickerStyle {
 }
 
 /// A label that stacks the icon above a muted title.
-struct CaptionLabelStyle: LabelStyle {
+struct CaptionLabelStyle: LabelStyle, Equatable {
   func makeBody(configuration: LabelStyleConfiguration) -> some View {
     VStack(alignment: .leading, spacing: 0) {
       configuration.icon
@@ -96,7 +100,7 @@ struct CaptionLabelStyle: LabelStyle {
 
 /// A slider whose track is a block bar. The bar sits inside `track`, so the
 /// primitive maps pointer presses and drags onto it.
-struct BlockSliderStyle: SliderStyle {
+struct BlockSliderStyle: SliderStyle, Equatable {
   func makeBody(configuration: SliderStyleConfiguration) -> some View {
     let theme = configuration.styleEnvironment.theme
     let cells = max(configuration.trackCellCount, 4)
@@ -118,7 +122,7 @@ struct BlockSliderStyle: SliderStyle {
 /// A stepper with bracketed action targets. Each bracket is a route, so a
 /// press at a bound still lands on its own disabled target instead of
 /// falling through to the other action.
-struct BracketStepperStyle: StepperStyle {
+struct BracketStepperStyle: StepperStyle, Equatable {
   func makeBody(configuration: StepperStyleConfiguration) -> some View {
     let theme = configuration.styleEnvironment.theme
     return HStack(spacing: 1) {
@@ -136,7 +140,7 @@ struct BracketStepperStyle: StepperStyle {
 
 /// A progress bar drawn with block glyphs. Indeterminate progress sweeps one
 /// lit cell along the bar on the phase the primitive advances.
-struct BlockProgressViewStyle: ProgressViewStyle {
+struct BlockProgressViewStyle: ProgressViewStyle, Equatable {
   func makeBody(configuration: ProgressViewStyleConfiguration) -> some View {
     let theme = configuration.styleEnvironment.theme
     let width = max(configuration.barWidth, 4)
@@ -162,7 +166,7 @@ struct BlockProgressViewStyle: ProgressViewStyle {
 
 /// A text editor ruled above and below; the rules brighten with focus while
 /// the protected `editorContent` slot keeps editing and caret movement.
-struct RuledTextEditorStyle: TextEditorStyle {
+struct RuledTextEditorStyle: TextEditorStyle, Equatable {
   func makeBody(configuration: TextEditorStyleConfiguration) -> some View {
     let theme = configuration.styleEnvironment.theme
     let rule = theme.color(
@@ -176,7 +180,7 @@ struct RuledTextEditorStyle: TextEditorStyle {
 }
 
 /// A group box with a tinted title rule instead of a border.
-struct TitledGroupBoxStyle: GroupBoxStyle {
+struct TitledGroupBoxStyle: GroupBoxStyle, Equatable {
   func makeBody(configuration: GroupBoxStyleConfiguration) -> some View {
     let theme = configuration.styleEnvironment.theme
     return VStack(alignment: .leading, spacing: 0) {
@@ -192,7 +196,7 @@ struct TitledGroupBoxStyle: GroupBoxStyle {
 }
 
 /// Labeled content joined by a dotted leader.
-struct LeaderLabeledContentStyle: LabeledContentStyle {
+struct LeaderLabeledContentStyle: LabeledContentStyle, Equatable {
   func makeBody(configuration: LabeledContentStyleConfiguration) -> some View {
     HStack(spacing: 1) {
       configuration.label
@@ -206,7 +210,7 @@ struct LeaderLabeledContentStyle: LabeledContentStyle {
 ///
 /// The trigger wraps only the label row, so pointer and keyboard activation
 /// toggle the group while interactions with expanded content stay independent.
-struct ArrowDisclosureGroupStyle: DisclosureGroupStyle {
+struct ArrowDisclosureGroupStyle: DisclosureGroupStyle, Equatable {
   func makeBody(configuration: DisclosureGroupStyleConfiguration) -> some View {
     let theme = configuration.styleEnvironment.theme
     return VStack(alignment: .leading, spacing: 0) {
@@ -228,7 +232,7 @@ struct ArrowDisclosureGroupStyle: DisclosureGroupStyle {
 
 /// A control group whose label sits as a bold banner above a double-bordered
 /// row of the captured controls.
-struct BannerControlGroupStyle: ControlGroupStyle {
+struct BannerControlGroupStyle: ControlGroupStyle, Equatable {
   func makeBody(configuration: ControlGroupStyleConfiguration) -> some View {
     VStack(alignment: .leading, spacing: 0) {
       if let label = configuration.label {
@@ -249,7 +253,7 @@ struct BannerControlGroupStyle: ControlGroupStyle {
 /// A menu with a bracketed trigger whose floating content wears a heavy
 /// border. The trigger is wrapped in `trigger`, the inline anchor in
 /// `portal`; Menu keeps activation, Escape, and the captured content.
-struct BracketMenuStyle: MenuStyle {
+struct BracketMenuStyle: MenuStyle, Equatable {
   func makeBody(configuration: MenuStyleConfiguration) -> some View {
     let theme = configuration.styleEnvironment.theme
     let bracket = theme.color(
@@ -268,7 +272,7 @@ struct BracketMenuStyle: MenuStyle {
 
 /// A tab strip that parenthesizes the selected title. Every item is wrapped
 /// in `item.route`, so a click selects it; the arrow keys stay with TabView.
-struct PillTabViewStyle: TabViewStyle {
+struct PillTabViewStyle: TabViewStyle, Equatable {
   func resolveStyle(for configuration: TabViewStyleConfiguration) -> ResolvedTabViewStyle {
     ResolvedTabViewStyle(
       stripHeight: 1,
@@ -296,7 +300,7 @@ struct PillTabViewStyle: TabViewStyle {
 /// A palette that lists every command as a plain button row under a bold
 /// title. `command.perform()` is the keyboard affordance; the declaration
 /// still owns placement, Escape, and dismissal.
-struct ListPaletteStyle: PaletteStyle {
+struct ListPaletteStyle: PaletteStyle, Equatable {
   func makeBody(configuration: PaletteStyleConfiguration) -> some View {
     let theme = configuration.styleEnvironment.theme
     return VStack(alignment: .leading, spacing: 0) {
@@ -326,7 +330,7 @@ struct ListPaletteStyle: PaletteStyle {
 // MARK: - Resolved-style families
 
 /// Links in the info tone, bold while focused, with no underline.
-struct InfoLinkStyle: LinkStyle {
+struct InfoLinkStyle: LinkStyle, Equatable {
   func resolveStyle(for configuration: LinkStyleConfiguration) -> ResolvedLinkStyle {
     ResolvedLinkStyle(
       foregroundStyle: .semantic(.info),
@@ -337,7 +341,7 @@ struct InfoLinkStyle: LinkStyle {
 }
 
 /// A three-frame dot spinner; one static dot under reduced motion.
-struct DotsSpinnerStyle: SpinnerStyle {
+struct DotsSpinnerStyle: SpinnerStyle, Equatable {
   func resolveStyle(
     for configuration: SpinnerStyleConfiguration
   ) -> ResolvedSpinnerStyle {
@@ -351,7 +355,7 @@ struct DotsSpinnerStyle: SpinnerStyle {
 }
 
 /// A scroll view whose indicators use heavy line glyphs in the warning tone.
-struct HeavyScrollViewStyle: ScrollViewStyle {
+struct HeavyScrollViewStyle: ScrollViewStyle, Equatable {
   func resolveStyle(
     for configuration: ScrollViewStyleConfiguration
   ) -> ResolvedScrollViewStyle {
@@ -368,7 +372,7 @@ struct HeavyScrollViewStyle: ScrollViewStyle {
 
 /// A sheet three quarters of the terminal wide, with a success-toned header.
 /// It transforms the declaration's baseline instead of restating it.
-struct WideSheetStyle: SheetStyle {
+struct WideSheetStyle: SheetStyle, Equatable {
   func resolveStyle(
     for configuration: SheetStyleConfiguration
   ) -> ResolvedSheetSurfaceStyle {
@@ -384,7 +388,7 @@ struct WideSheetStyle: SheetStyle {
 
 /// A narrow prompt with a warning-toned header and a double border. Serves
 /// alerts and confirmation dialogs alike.
-struct CompactPromptStyle: PromptStyle {
+struct CompactPromptStyle: PromptStyle, Equatable {
   func resolveStyle(
     for configuration: PromptStyleConfiguration
   ) -> ResolvedPromptSurfaceStyle {
@@ -397,7 +401,7 @@ struct CompactPromptStyle: PromptStyle {
 }
 
 /// A popover with a double border painted in the info tone and wider insets.
-struct DoubleBorderPopoverStyle: PopoverStyle {
+struct DoubleBorderPopoverStyle: PopoverStyle, Equatable {
   func resolveStyle(
     for configuration: PopoverStyleConfiguration
   ) -> ResolvedAnchoredSurfaceStyle {
@@ -410,7 +414,7 @@ struct DoubleBorderPopoverStyle: PopoverStyle {
 }
 
 /// A full-screen cover inset by two cells on every side.
-struct InsetCoverStyle: FullScreenCoverStyle {
+struct InsetCoverStyle: FullScreenCoverStyle, Equatable {
   func resolveStyle(
     for configuration: FullScreenCoverStyleConfiguration
   ) -> ResolvedFullScreenSurfaceStyle {
@@ -421,7 +425,7 @@ struct InsetCoverStyle: FullScreenCoverStyle {
 }
 
 /// A toast with a diamond icon in the tint tone and a wider maximum width.
-struct PinnedToastStyle: ToastStyle {
+struct PinnedToastStyle: ToastStyle, Equatable {
   func resolveStyle(
     for configuration: ToastStyleConfiguration
   ) -> ResolvedToastStyle {
@@ -432,7 +436,7 @@ struct PinnedToastStyle: ToastStyle {
 // MARK: - Collection styles
 
 /// A plain list that keeps its row separators and adds one cell of inset.
-struct RuledListStyle: ListStyle {
+struct RuledListStyle: ListStyle, Equatable {
   func resolveStyle(for configuration: ListStyleConfiguration) -> ResolvedListStyle {
     var style = ResolvedListStyle.plain
     style.snapshotLabel = "RuledListStyle"
@@ -443,7 +447,7 @@ struct RuledListStyle: ListStyle {
 }
 
 /// A table with a heavy frame in the warning tone and a tinted header row.
-struct HeavyTableStyle: TableStyle {
+struct HeavyTableStyle: TableStyle, Equatable {
   func resolveStyle(for configuration: TableStyleConfiguration) -> ResolvedTableStyle {
     var style = ResolvedTableStyle.bordered
     style.snapshotLabel = "HeavyTableStyle"
@@ -460,7 +464,7 @@ struct HeavyTableStyle: TableStyle {
 }
 
 /// An outline whose guides are dotted and whose leaves end in a bullet.
-struct DottedOutlineStyle: OutlineStyle {
+struct DottedOutlineStyle: OutlineStyle, Equatable {
   func resolveStyle(
     for configuration: OutlineStyleConfiguration
   ) -> ResolvedOutlineStyle {

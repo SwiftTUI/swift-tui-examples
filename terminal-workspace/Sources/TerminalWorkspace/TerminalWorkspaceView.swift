@@ -397,7 +397,7 @@ private struct TerminalWorkspacePaneView: View {
 // `TerminalWorkspaceSplitLayout` — the two-pane split layout — lives in
 // `TerminalWorkspaceSplitLayout.swift`.
 
-struct TerminalWorkspacePaletteStyle: PaletteStyle {
+struct TerminalWorkspacePaletteStyle: PaletteStyle, Equatable {
   func makeBody(configuration: PaletteStyleConfiguration) -> some View {
     TerminalWorkspaceCommandPalette(configuration: configuration)
   }
