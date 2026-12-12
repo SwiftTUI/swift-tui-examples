@@ -1,4 +1,4 @@
-@_spi(Runners) @_spi(Testing) import SwiftTUI
+@_spi(Testing) import SwiftTUI
 import Testing
 
 @testable import GalleryDemoViews

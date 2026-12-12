@@ -1,5 +1,5 @@
 import Dispatch
-@_spi(Runners) @_spi(Testing) import SwiftTUI
+@_spi(Testing) import SwiftTUI
 @_spi(Testing) import SwiftTUITestSupport
 import Testing
 

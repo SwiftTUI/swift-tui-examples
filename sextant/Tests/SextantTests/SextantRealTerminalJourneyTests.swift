@@ -1,6 +1,6 @@
 import Dispatch
 import Foundation
-@_spi(Runners) @_spi(Testing) import SwiftTUI
+@_spi(Testing) import SwiftTUI
 import SwiftTUITerminalView
 @_spi(Testing) import SwiftTUITestSupport
 import Synchronization

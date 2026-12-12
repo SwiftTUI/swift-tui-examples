@@ -1,6 +1,6 @@
 import Foundation
 @_spi(Testing) import SwiftTUI
-@_spi(Runners) import SwiftTUIRuntime
+import SwiftTUIRuntime
 @_spi(Testing) import SwiftTUITestSupport
 import Testing
 

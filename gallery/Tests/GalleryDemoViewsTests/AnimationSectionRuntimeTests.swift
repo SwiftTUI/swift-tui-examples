@@ -1,6 +1,6 @@
 import Foundation
 @_spi(Testing) import SwiftTUI
-@_spi(Runners) import SwiftTUIRuntime
+import SwiftTUIRuntime
 @_spi(Testing) import SwiftTUITestSupport
 import Testing
 
@@ -242,7 +242,7 @@ struct AnimationSectionRuntimeTests {
             return false
           }
           return adoptedAtLeft.origin.y < home.origin.y
-        },
+        }
       ] + Step.click(at["move card"]!) + [
         // The move's completion closure is the settle authority (see the
         // section 18 tests); the badge must have followed the card right.
@@ -253,7 +253,7 @@ struct AnimationSectionRuntimeTests {
           adoptedAtRight = Self.latestBounds(of: "NEW", in: host, section: 13)
           guard let adoptedAtRight, let adoptedAtLeft else { return false }
           return adoptedAtRight.origin.x >= adoptedAtLeft.origin.x + 8
-        },
+        }
       ] + Step.click(at["detach card"]!) + [
         // With no source on screen the badge owns its layout slot again: same
         // row as the "badge home:" label.
@@ -265,7 +265,7 @@ struct AnimationSectionRuntimeTests {
           guard let homeAfterDetach, let home = Self.latestBounds(of: "badge home:", in: host)
           else { return false }
           return homeAfterDetach.origin.y == home.origin.y
-        },
+        }
       ] + Step.click(at["detach card"]!) + [
         // Re-attach at the third slot: the badge adopts the new source's
         // rect, further right than either of the first two slots.
@@ -277,7 +277,7 @@ struct AnimationSectionRuntimeTests {
             let adoptedAtRight
           else { return false }
           return bounds.origin.y < home.origin.y && bounds.origin.x > adoptedAtRight.origin.x
-        },
+        }
       ]
     }
 
@@ -314,7 +314,7 @@ struct AnimationSectionRuntimeTests {
         .awaitCondition {
           Self.latestState(host, needle).contains("count=68")
             && Self.counterText(in: host) == "▶ 68"
-        },
+        }
       ]
     }
 

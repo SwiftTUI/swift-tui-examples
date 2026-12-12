@@ -162,6 +162,6 @@ independent dependency adoption, and experimental interfaces.
 
 Example manifests allow compatible Swift sibling releases; committed lockfiles
 record the tested versions. Test/inspection tooling that imports unratified
-`Runners` SPI or private engine APIs remains experimental. Run its tests when
+SPI or private engine APIs remains experimental. Run its tests when
 updating locks; the manifest range does not extend the compatibility promise to
 those interfaces. Application views use supported authoring APIs.
