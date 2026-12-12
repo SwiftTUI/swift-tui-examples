@@ -24,8 +24,8 @@
   // `[swiftui-reference]`.
   //
   // Exit status 0 is not proof of a complete run. A run is complete only if it
-  // prints the line "Test run with 55 tests in 10 suites passed". Of the five
-  // full runs on record, three were complete and passed, and two stopped early
+  // prints the line "Test run with 73 tests in 13 suites passed". Of the ten
+  // full runs on record, six were complete and passed, and four stopped early
   // with exit status 0 and without that line. The cause was not found.
   // `ProbeRunGuard` was added after the first early stop, and it printed
   // nothing in the second.
