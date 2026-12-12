@@ -3,7 +3,7 @@
   import SwiftUI
   import Testing
 
-  // SwiftUI reference experiment 9 (STUI-1646): what `@Environment(\.dismiss)`
+  // SwiftUI reference experiment 12 (STUI-1646): what `@Environment(\.dismiss)`
   // and `@Environment(\.isPresented)` do in a sheet, a popover, a nested sheet,
   // a navigation destination, an alert and a menu, and with nothing presented.
   //
