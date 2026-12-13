@@ -513,16 +513,16 @@
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/SwiftTUI/swift-tui.git";
 			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 0.21.0;
+				branch = "1.0.0-dev";
+				kind = branch;
 			};
 		};
 		4CF7B89AAF3BD3525777216E /* XCRemoteSwiftPackageReference "swift-tui-swiftui" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/SwiftTUI/swift-tui-swiftui.git";
 			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 0.21.0;
+				branch = "1.0.0-dev";
+				kind = branch;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */

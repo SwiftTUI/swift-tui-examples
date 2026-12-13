@@ -7,6 +7,5 @@ Sextant is a read-only, preview-first terminal inspector.
 - `BrowserModel.send` is the semantic interface. Views render state and send
   actions. They do not own filesystem, preview, search, or handoff effects.
 - Keep filesystem work typed, bounded, cancellable, and generation-safe.
-- Public dependencies use tagged HTTPS URLs. Untagged cross-repo integration
-  belongs in the SwiftTUI coordination root.
+- Require the `1.0.0-dev` branches of SwiftTUI siblings over HTTPS.
 - `docs/` describes `HEAD`. Future plans live in the coordination root.

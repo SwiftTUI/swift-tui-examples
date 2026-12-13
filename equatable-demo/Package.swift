@@ -8,7 +8,7 @@ let package = Package(
     .macOS(.v15)
   ],
   dependencies: [
-    .package(url: "https://github.com/SwiftTUI/swift-tui.git", .upToNextMajor(from: "0.21.0"))
+    .package(url: "https://github.com/SwiftTUI/swift-tui.git", branch: "1.0.0-dev")
   ],
   targets: [
     .executableTarget(

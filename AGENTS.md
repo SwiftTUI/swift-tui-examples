@@ -14,13 +14,10 @@ use the `SwiftTUICharts` product from the separate
 `SwiftTUITerminalView` from `swift-tui-terminal-view`. Use the README roster for the run and test commands
 of each example.
 
-This repository is a public beta. Default manifests must use tagged HTTPS
-SwiftPM dependencies and released package artifacts. They must not use sibling
-source checkouts. Do not add coordination-only pin files. Pre-tag integration
-belongs in `swift-tui-org`, with one sanctioned exception: the scheduled
-`Framework HEAD seam` workflow runs `Scripts/localize_siblings.sh`, which
-rewrites a throwaway *copy* of this repository against sibling `main`
-checkouts at run time. Committed manifests stay tagged.
+On `1.0.0-dev`, require SwiftTUI siblings over HTTPS with `branch: "1.0.0-dev"`
+and commit the tested lock files. Third parties keep their release requirements.
+`Scripts/localize_siblings.sh` rewrites a disposable copy for integration tests.
+Keep local sibling paths out of the committed manifests.
 
 ## Toolchains
 

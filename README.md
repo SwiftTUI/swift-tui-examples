@@ -13,12 +13,10 @@ Pick by what you want to see, then run one command:
 
 - **The most in one window**: run [`gallery`](gallery) for tabs, controls,
   charts, images, animated GIFs, popovers, and physics in a single terminal app.
-- **One source on every host**: clone
-  [`swift-tui-counter-demo`](https://github.com/SwiftTUI/swift-tui-counter-demo)
-  to run the same shared `CounterView` in a terminal, an embedded native
-  SwiftUI window, the browser as a static WASI bundle, and an Android app —
-  each host declares its own `App` over that one view (the browser build also
-  powers the live demo on [swifttui.sh](https://swifttui.sh)).
+- **One source on every host**: clone the `1.0.0-dev` branch of
+  [the counter demo](https://github.com/SwiftTUI/swift-tui-counter-demo/tree/1.0.0-dev)
+  to run the same `CounterView` in a terminal, a native SwiftUI window or
+  the browser. The released Android demo is on `main`.
 - **The smallest possible start**: read [`minimal`](minimal), one
   `RenderOnce.print(...)` with no app runtime and no argument parser.
 - **A polished document reader**: run [`mrkdwn`](mrkdwn) for complete GFM
@@ -45,29 +43,32 @@ Run from the repo root unless a local README says otherwise.
 ## Quick start
 
 ```bash
-git clone https://github.com/SwiftTUI/swift-tui-examples.git
+git clone -b 1.0.0-dev https://github.com/SwiftTUI/swift-tui-examples.git
 cd swift-tui-examples
 swiftly run swift run --package-path gallery gallery-demo   # the full workbench
 swiftly run swift run --package-path minimal minimal        # the smallest path
 ```
 
-Each example builds from a fresh clone with tagged HTTPS dependencies. Each
-example accepts compatible Swift sibling releases up to the next major. Gallery selects
-framework and Charts independently; identical version numbers are not required. `mrkdwn` uses the independent
-`swift-markdown` release range. No sibling source checkout is necessary.
+This is the unreleased `1.0.0-dev` line. The Swift packages and Xcode project
+use the same branch of their SwiftTUI dependencies over HTTPS. The committed
+locks select the tested revisions. No other checkout is needed. Third-party
+dependencies such as `swift-markdown` retain their release requirements.
+
+[AndroidGallery](AndroidGallery) requires the released app on `main`. The
+Android artifacts cannot read the wire version used on this branch.
 
 ## Roster
 
 | Example | Host | What it proves | Run |
 | --- | --- | --- | --- |
 | [minimal](minimal) | CLI | Smallest `RenderOnce.print(...)` path for report-like CLI output, with no app runtime or argument parser | `swiftly run swift run --package-path minimal minimal` |
-| [hot-reload](hot-reload) | Terminal | Codable integer/reference counter with a guarded compiled-reload export and lifecycle probe; current tag supports normal execution | `swiftly run swift run --package-path hot-reload HotReloadDemo` |
+| [hot-reload](hot-reload) | Terminal | Codable integer/reference counter with a guarded compiled-reload export and lifecycle probe | `swiftly run swift run --package-path hot-reload HotReloadDemo` |
 | [equatable-demo](equatable-demo) | Terminal | Smallest `View.equatable()` usage: a stable panel is memoized (reused across frames) while a counter updates | `swiftly run swift run --package-path equatable-demo EquatableDemo` |
 | [argparse](argparse) | Terminal | `SwiftTUICommand` conformance, consumer flags, standard SwiftTUI flags, and completions in one app type | `swiftly run swift run --package-path argparse argparse-demo --help` |
 | [gallery](gallery) | Terminal+Web | Primary component workbench: tabs, controls, the style system (all 28 open style families, built-ins beside custom conformances), palette, text input, scroll commands, charts, images, animated GIFs, file drop, popovers, and logo-breaker physics | `swiftly run swift run --package-path gallery gallery-demo` |
 | [layouts](layouts) | Terminal | SwiftTUI layout catalog with behavior tests for stacks, frames, geometry, scrolling, overlays, shapes, matched geometry, and custom layouts | `swiftly run swift run --package-path layouts layouts-demo` |
 | [LayoutsSwiftUI](LayoutsSwiftUI) | Native SwiftUI | Native SwiftUI layout catalog beside the embedded SwiftTUI catalog through `SwiftUIHost` | `swiftly run swift run --package-path LayoutsSwiftUI layouts-swiftui-demo` |
-| [AndroidGallery](AndroidGallery) | Android | Compose host app embedding the SwiftTUI gallery through `SwiftTUIAndroidHost` and the Swift Android SDK | `(cd AndroidGallery && ./gradlew :app:assembleDebug)` |
+| [AndroidGallery](AndroidGallery) | Android | Compose host app embedding the SwiftTUI gallery through `SwiftTUIAndroidHost` and the Swift Android SDK | Use [the app on `main`](https://github.com/SwiftTUI/swift-tui-examples/tree/main/AndroidGallery) |
 | [sextant](sextant) | Terminal | Miller-column browser and file previews through `SwiftTUITerminalView` / `TerminalProcessSession` | `swiftly run swift run --package-path sextant sextant` |
 | [terminal-workspace](terminal-workspace) | Terminal | Terminal multiplexer built on `SwiftTUITerminalView`, with an example-owned workspace layer: tabs, splits, retained sessions, command-palette actions, and persisted layout metadata | `swiftly run swift run --package-path terminal-workspace terminal-workspace` |
 | [mrkdwn](mrkdwn) | Terminal | Responsive CommonMark/GFM reader with outline, search, local-document history, XDG TOML themes, and bounded images | `swiftly run swift run --package-path mrkdwn mrkdwn README.md` |
@@ -76,7 +77,7 @@ framework and Charts independently; identical version numbers are not required. 
 | [gifcat](gifcat) | Terminal | `SwiftTUIAnimatedImage` playback, source GIF delays, regular-size image attachments, and row-major tiling of multiple GIFs | `swiftly run swift run --package-path gifcat gifcat gifeditor/nyan.gif` |
 | [gifeditor](gifeditor) | Terminal+Web | Full GIF editor: half-cell canvas, palette, tools, layers, timeline, pointer input, undo/redo, and GIF import/export | `swiftly run swift run --package-path gifeditor gifeditor` |
 | [SwiftUIExample](SwiftUIExample) | Native SwiftUI | SwiftUI host app embedding reusable SwiftTUI scenes through `SwiftUIHost` | `open SwiftUIExample/SwiftUIExample.xcodeproj` |
-| [swift-tui-counter-demo](https://github.com/SwiftTUI/swift-tui-counter-demo) | Multi-host | Own repo: one shared `CounterView` runs in the terminal, embeds in a native SwiftUI window via `SwiftUIHost`, ships as a static WASI browser bundle (the swifttui.sh live demo), and runs on Android | `git clone https://github.com/SwiftTUI/swift-tui-counter-demo.git` |
+| [swift-tui-counter-demo](https://github.com/SwiftTUI/swift-tui-counter-demo) | Multi-host | Own repo: one shared `CounterView` runs in the terminal, embeds in a native SwiftUI window via `SwiftUIHost`, ships as a static WASI browser bundle (the swifttui.sh live demo), and has an Android app on `main` | `git clone -b 1.0.0-dev https://github.com/SwiftTUI/swift-tui-counter-demo.git` |
 | [WebHostExample](WebHostExample) | Terminal+Web | Smallest `SwiftTUI` convenience app: terminal by default, localhost browser host with `--web` | `swiftly run swift run --package-path WebHostExample WebHostExample --web` |
 
 ## By product
@@ -111,7 +112,7 @@ host).
 
 ## Tests
 
-CI runs three lanes (`.github/workflows/`) and has one dispatch-only lane:
+Run checks locally on `1.0.0-dev`. The CI schedules below apply to `main`.
 
 - **Framework seam** (`bun run check:linux`, every push and pull request):
   builds every package in debug and runs the suites that exercise SwiftTUI
@@ -125,10 +126,11 @@ CI runs three lanes (`.github/workflows/`) and has one dispatch-only lane:
   when their package changes, on dispatch, and on release tags.
 - **Framework HEAD seam** (`.github/workflows/framework-head.yml`, every six
   hours, skipped when nothing landed): the framework-seam lane against the
-  `main` branches of swift-tui and swift-tui-charts.
+  current sibling sources. On this branch, the script selects `1.0.0-dev`
+  for SwiftTUI, Charts, TerminalView and the SwiftUI host.
   `Scripts/localize_siblings.sh` clones the siblings, copies this repository
   into a throwaway directory, rewrites the copy's manifests to local paths,
-  and runs the gate there; the committed manifests keep their tags.
+  and runs the gate there. Committed manifests stay unchanged.
 - **Android journey** (`.github/workflows/android-journey.yml`, dispatch
   only): `Scripts/android_connected_journey.sh` boots a clean emulator, builds
   [AndroidGallery](AndroidGallery) against its tagged artifacts, runs the
@@ -157,11 +159,7 @@ MIT. See [LICENSE](LICENSE).
 
 ## Version compatibility
 
-See the [compatibility policy](docs/COMPATIBILITY.md) for supported major lines,
-independent dependency adoption, and experimental interfaces.
-
-Example manifests allow compatible Swift sibling releases; committed lockfiles
-record the tested versions. Test/inspection tooling that imports unratified
+See the [compatibility policy](docs/COMPATIBILITY.md) for supported releases.
+Development lock files record the tested commits. Test/inspection tooling that imports unratified
 SPI or private engine APIs remains experimental. Run its tests when
-updating locks; the manifest range does not extend the compatibility promise to
-those interfaces. Application views use supported authoring APIs.
+updating locks. Application views use supported authoring APIs.

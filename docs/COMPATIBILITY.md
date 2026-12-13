@@ -1,5 +1,8 @@
 # Compatibility policy
 
+On the unreleased `1.0.0-dev` branch, SwiftTUI dependencies use the same
+branch over HTTPS. The policy below applies to releases.
+
 This repository versions independently. From 0.21.0 onward, supported contracts
 remain source- and behavior-compatible until the next major version. Compatible
 fixes use patch releases; compatible features use minor releases. A breaking

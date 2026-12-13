@@ -47,15 +47,15 @@ configs:
 packages:
   # Referenced at the project level but not linked by the app target: the
   # scenes come in through TerminalApp, which depends on swift-tui itself.
-  # The reference bounds the compatible versions for the project graph, and
+  # The reference keeps both packages on the same development branch, and
   # the pre-tag overlay REQUIRES it to be present — materialize_pretag_overlay.sh
   # fails with "missing local swift-tui package reference" without it.
   swift-tui:
     url: https://github.com/SwiftTUI/swift-tui.git
-    from: 0.21.0
+    branch: 1.0.0-dev
   swift-tui-swiftui:
     url: https://github.com/SwiftTUI/swift-tui-swiftui.git
-    from: 0.21.0
+    branch: 1.0.0-dev
   # Local package holding the reusable SwiftTUI scenes shared with other hosts.
   TerminalApp:
     path: TerminalApp

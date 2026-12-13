@@ -1,5 +1,10 @@
 # Android Gallery
 
+> **Android on `1.0.0-dev`**
+> A clone of this branch cannot run the Android app. The Swift code uses wire
+> version 4, while the released 0.22.1 plugin and AAR support through version 3.
+> Use [the released app on `main`](https://github.com/SwiftTUI/swift-tui-examples/tree/main/AndroidGallery) for the instructions below.
+
 This example embeds the SwiftTUI gallery in an Android Compose host. The same
 app runs on a native Jetpack Compose surface through `SwiftTUIAndroidHost`.
 
