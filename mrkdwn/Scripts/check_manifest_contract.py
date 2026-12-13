@@ -48,7 +48,7 @@ def up_to_next_minor(lower: str) -> str:
 SWIFT_TUI_REMOTE_DEPENDENCY_PATTERN = re.compile(
     r"""\.package\(
         \s*url:\s*"%s"\s*,
-        \s*\.upToNextMajor\(from:\s*"%s"\)\s*
+        \s*(?:\.upToNextMajor\(from:\s*"%s"\)|branch:\s*"1\.0\.0-dev")\s*
     \)"""
     % (
         re.escape(PUBLIC_DEPENDENCIES["swift-tui"]["url"]),
@@ -165,6 +165,8 @@ def validate_dump(
             remote_url(record, identity) == contract["url"],
             f"{identity} must use {contract['url']}",
         )
+        if identity == "swift-tui" and record.get("requirement") == {"branch": ["1.0.0-dev"]}:
+            continue
         validate_range(
             record,
             identity,
@@ -195,7 +197,7 @@ def validate_swifttui_version(value: Any, lower: str) -> None:
     require(floor <= selected < (floor[0] + 1, 0, 0), "swift-tui resolved version is outside its major-compatible range")
 
 
-def validate_lock(package_root: pathlib.Path) -> None:
+def validate_lock(package_root: pathlib.Path, development: bool = False) -> None:
     lock_path = package_root / "Package.resolved"
     require(lock_path.is_file(), "real checkout must commit mrkdwn/Package.resolved")
     lock = json.loads(lock_path.read_text(encoding="utf-8"))
@@ -216,8 +218,12 @@ def validate_lock(package_root: pathlib.Path) -> None:
         )
         state = pin.get("state")
         require(isinstance(state, dict), f"{identity} must have resolved state")
-        require(isinstance(state.get("version"), str), f"{identity} must resolve a version")
-        require("branch" not in state, f"{identity} must not resolve a branch")
+        if development and identity == "swift-tui":
+            require(set(state) == {"branch", "revision"} and state["branch"] == "1.0.0-dev",
+                    "swift-tui must resolve the declared 1.0.0-dev branch")
+        else:
+            require(isinstance(state.get("version"), str), f"{identity} must resolve a version")
+            require("branch" not in state, f"{identity} must not resolve a branch")
         revision = state.get("revision")
         require(isinstance(revision, str), f"{identity} must resolve a revision")
         require(
@@ -234,7 +240,8 @@ def validate_lock(package_root: pathlib.Path) -> None:
         pin = pins_by_identity[identity]
         require(pin.get("location") == contract["url"], f"{identity} lock URL changed")
         if identity == "swift-tui":
-            validate_swifttui_version(pin["state"].get("version"), contract["lower"])
+            if not development:
+                validate_swifttui_version(pin["state"].get("version"), contract["lower"])
             continue
         require(
             pin["state"].get("version") == contract["resolved"],
@@ -335,7 +342,8 @@ def run_contract_command(arguments: list[str]) -> int:
         require(isinstance(package, dict), "dump-package root must be an object")
         validate_dump(package, overlay_checkout)
         if overlay_checkout is None:
-            validate_lock(package_root)
+            remote, _ = collect_dependency_records(package["dependencies"])
+            validate_lock(package_root, "branch" in remote["swift-tui"]["requirement"])
     except (
         ContractError,
         OSError,

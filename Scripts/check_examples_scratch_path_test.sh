@@ -50,7 +50,7 @@ for identity, contract in contract_module["PUBLIC_DEPENDENCIES"].items():
         "location": {"remote": [{"urlString": contract["url"]}]},
         "requirement": {"range": [{
             "lowerBound": contract["lower"],
-            "upperBound": contract_module["up_to_next_minor"](contract["lower"]),
+            "upperBound": contract_module["up_to_next_major" if identity == "swift-tui" else "up_to_next_minor"](contract["lower"]),
         }]},
     }]})
 with open(sys.argv[2], "w", encoding="utf-8") as handle:
@@ -95,7 +95,7 @@ contracts = runpy.run_path(sys.argv[1])["PUBLIC_DEPENDENCIES"]
 revision_override = sys.argv[3]
 pins = []
 for identity, contract in contracts.items():
-    revision = contract["revision"]
+    revision = contract.get("revision", "a" * 40)
     if identity == "swift-tui" and revision_override != "current":
         revision = revision_override
     pins.append(
@@ -105,7 +105,7 @@ for identity, contract in contracts.items():
             "location": contract["url"],
             "state": {
                 "revision": revision,
-                "version": contract["resolved"],
+                "version": contract.get("resolved", contract["lower"]),
             },
         }
     )
@@ -157,9 +157,9 @@ expect_contract_failure \
   "empty direct-dependency revision" \
   "$public_dump" "$semantic_package"
 
-write_semantic_lock 0000000000000000000000000000000000000000
+write_semantic_lock invalid-revision
 expect_contract_failure \
-  "mismatched direct-dependency revision" \
+  "malformed direct-dependency revision" \
   "$public_dump" "$semantic_package"
 
 printf '[]\n' >"$semantic_package/Package.resolved"

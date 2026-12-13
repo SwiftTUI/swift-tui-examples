@@ -25,7 +25,7 @@ GIT_OID_PATTERN = re.compile(r"[0-9a-f]{40}")
 REMOTE_DEPENDENCY_PATTERN = re.compile(
     r"""\.package\(
         \s*url:\s*"%s"\s*,
-        \s*\.upToNextMajor\(from:\s*"%s"\)\s*
+        \s*(?:\.upToNextMajor\(from:\s*"%s"\)|branch:\s*"1\.0\.0-dev")\s*
     \)"""
     % (re.escape(PUBLIC_URL), re.escape(LOWER_VERSION)),
     re.VERBOSE,
@@ -87,6 +87,8 @@ def validate_dump(package: dict[str, Any], overlay: pathlib.Path | None) -> None
         require(remote.get("urlString") == PUBLIC_URL, f"swift-tui must use {PUBLIC_URL}")
         requirement = record.get("requirement")
         require(isinstance(requirement, dict), "swift-tui must have a version requirement")
+        if requirement == {"branch": ["1.0.0-dev"]}:
+            return
         require(set(requirement) == {"range"}, "swift-tui must use only a released range")
         version_range = single_record(requirement["range"], "swift-tui version range")
         require(
@@ -117,7 +119,7 @@ def validate_swifttui_version(value: Any, lower: str) -> None:
     require(floor <= selected < (floor[0] + 1, 0, 0), "swift-tui resolved version is outside its major-compatible range")
 
 
-def validate_lock(package_root: pathlib.Path) -> None:
+def validate_lock(package_root: pathlib.Path, development: bool = False) -> None:
     lock_path = package_root / "Package.resolved"
     require(lock_path.is_file(), "real checkout must commit csvui/Package.resolved")
     lock = json.loads(lock_path.read_text(encoding="utf-8"))
@@ -132,8 +134,12 @@ def validate_lock(package_root: pathlib.Path) -> None:
     require(pin.get("location") == PUBLIC_URL, "swift-tui lock URL changed")
     state = pin.get("state")
     require(isinstance(state, dict), "swift-tui must have resolved state")
-    require("branch" not in state, "swift-tui must not resolve a branch")
-    validate_swifttui_version(state.get("version"), LOWER_VERSION)
+    if development:
+        require(set(state) == {"branch", "revision"} and state["branch"] == "1.0.0-dev",
+                "swift-tui must resolve the declared 1.0.0-dev branch")
+    else:
+        require("branch" not in state, "swift-tui must not resolve a branch")
+        validate_swifttui_version(state.get("version"), LOWER_VERSION)
     revision = state.get("revision")
     require(isinstance(revision, str), "swift-tui must resolve a revision")
     require(GIT_OID_PATTERN.fullmatch(revision) is not None, "swift-tui revision must be a full Git OID")
@@ -201,7 +207,8 @@ def run_contract(arguments: list[str]) -> int:
         require(isinstance(package, dict), "dump-package root must be an object")
         validate_dump(package, overlay)
         if overlay is None:
-            validate_lock(pathlib.Path(arguments[1]).resolve())
+            record = package["dependencies"][0]["sourceControl"][0]
+            validate_lock(pathlib.Path(arguments[1]).resolve(), "branch" in record["requirement"])
     except (ContractError, OSError, UnicodeError, json.JSONDecodeError) as error:
         print(f"csvui dependency contract failed: {error}", file=sys.stderr)
         return 1
