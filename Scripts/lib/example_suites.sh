@@ -23,7 +23,7 @@ mrkdwn_framework_suites='MrkdwnTests\.(ViewContractTests|ViewerModelAndRenderTes
 # PTY journeys complete in seconds when hosted alone (E3/F3, 5/5). Splitting
 # them means the healthy suites still deliver a verdict and only the
 # parking pair pays the watchdog's bound. Root cause: open thread
-# (swift-tui-org report 2026-08-25-001 §3.4).
+# (the coordination repo's report 2026-08-25-001 §3.4).
 mrkdwn_lease_perf_suites='MrkdwnTests\.(TerminalInputLeaseTests|PerformanceEnvelopeTests)'
 mrkdwn_journey_suites='MrkdwnTests\.MrkdwnRealTerminalJourneyTests'
 mrkdwn_view_suites='MrkdwnTests\.(ViewContractTests|ViewerModelAndRenderTests)'

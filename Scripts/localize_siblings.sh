@@ -7,7 +7,7 @@ set -euo pipefail
 # swift-tui and swift-tui-charts instead of their released tags. This is the
 # seam where a framework change first meets real consumer code, and the one
 # place the identity-churn bug class historically surfaced (org survey F22).
-# It used to run in the private coordination root, where it completed on 29%
+# It used to run in the coordination repo, where it completed on 29%
 # of pushes; here it runs on free minutes, on a schedule that skips itself
 # when nothing landed.
 #

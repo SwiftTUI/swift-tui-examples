@@ -1,9 +1,9 @@
 name: Framework HEAD seam
 
 # Builds and tests the examples against the `main` branches of swift-tui and
-# swift-tui-charts (swift-tui-org plan 2026-08-25-001 Stage 3e). This seam —
+# swift-tui-charts (the coordination repo's plan 2026-08-25-001 Stage 3e). This seam —
 # examples vs framework HEAD — is where a framework change first meets real
-# consumer code; it used to run in the private coordination root on every
+# consumer code; it used to run in the coordination repo on every
 # root push, where it completed on 29% of runs. Here it runs on free minutes
 # every six hours and skips itself in under a minute when none of its three
 # inputs (this repo's main, swift-tui main, swift-tui-charts main) has moved

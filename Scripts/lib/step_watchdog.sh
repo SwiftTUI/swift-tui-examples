@@ -7,7 +7,7 @@
 # deterministically in seconds instead of only on a loaded CI runner.
 #
 # Ported verbatim from swift-tui's Scripts/lib/step_watchdog.sh (plan
-# 2026-08-25-001 Stage 3c); the coordination root's //:step_watchdog_sync gate
+# 2026-08-25-001 Stage 3c); the coordination repo's //:step_watchdog_sync gate
 # compares the two, so the only sanctioned differences are this header and the
 # knob prefix. It bounds SILENCE, not wall clock: a step that keeps printing is
 # left alone however long it runs; a step that goes quiet for the idle bound is

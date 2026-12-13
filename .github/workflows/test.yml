@@ -1,6 +1,6 @@
 name: Test
 
-# Lane shape (swift-tui-org plan 2026-08-25-001 Stage 3):
+# Lane shape (the coordination repo's plan 2026-08-25-001 Stage 3):
 #
 #   linux-examples  framework seam — every push/PR. Builds every package
 #                   (debug) and runs the suites that exercise SwiftTUI

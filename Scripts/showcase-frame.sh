@@ -13,7 +13,7 @@
 #     860 46 '#5a2f63' '#c2562f'
 #
 # Requires ImageMagick 7 (`magick`). See docs/plans/2026-06-23-001-showcase-media-capture-plan.md
-# in the swift-tui-org coordination root for the full capture playbook.
+# in the coordination repo for the full capture playbook.
 set -euo pipefail
 
 IN="${1:?usage: showcase-frame.sh <raw.png> <out.png> [scaleW] [yOff] [top] [bot]}"
