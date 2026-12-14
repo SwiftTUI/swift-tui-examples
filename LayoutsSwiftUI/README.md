@@ -52,13 +52,14 @@ does with `List`, lazy stacks, keyboard activation and the dismiss action (the
 take keyboard focus, so they run only on request:
 
 ```bash
-SWIFTUI_REFERENCE_EXPERIMENTS=1 swiftly run swift test \
-  --package-path LayoutsSwiftUI --filter SwiftUIReferenceExperiments -j 6
+Scripts/check_swiftui_reference.sh
 ```
 
-Exit status 0 is not proof of a complete run. A run is complete only if it
-prints the line `Test run with 73 tests in 13 suites passed`. Some runs stopped
-early with exit status 0 and without that line.
+The script discovers the experiments and checks that the test runner reports
+that many passing tests. It fails if the process exits without a summary,
+even when the process returns zero. A normal exit during the suite also
+prints a stack trace and the number of open windows. To check the summary
+parser without opening windows, run `Scripts/check_swiftui_reference.sh --self-test`.
 
 The iOS part of the keyboard experiment runs in an iOS Simulator with
 `Tests/iOSKeyboardActivationProbe/run.sh`.

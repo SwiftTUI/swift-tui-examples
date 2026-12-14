@@ -1,5 +1,6 @@
 #if canImport(AppKit)
   import AppKit
+  import Darwin
   import Foundation
   import SwiftUI
   import Synchronization
@@ -14,8 +15,7 @@
   //
   // Run all of them (from the repository root):
   //
-  //   SWIFTUI_REFERENCE_EXPERIMENTS=1 swiftly run swift test \
-  //     --package-path LayoutsSwiftUI --filter SwiftUIReferenceExperiments -j 6
+  //   Scripts/check_swiftui_reference.sh
   //
   // Without `SWIFTUI_REFERENCE_EXPERIMENTS` the suite is skipped: the experiments
   // open windows on screen, make the test process the active application for
@@ -23,12 +23,8 @@
   // Every run prints its raw measurements on lines that start with
   // `[swiftui-reference]`.
   //
-  // Exit status 0 is not proof of a complete run. A run is complete only if it
-  // prints the line "Test run with 73 tests in 13 suites passed". Of the ten
-  // full runs on record, six were complete and passed, and four stopped early
-  // with exit status 0 and without that line. The cause was not found.
-  // `ProbeRunGuard` was added after the first early stop, and it printed
-  // nothing in the second.
+  // The script checks the final summary against the discovered test count.
+  // A suite scope also detects a normal process exit between experiments.
   //
   // Measured on macOS 27.2.1 (26B131), arm64, with Xcode 27.2 (27B52), the
   // macOS 27.2 SDK and Swift 6.4.3, in a logged-in session with two displays
@@ -61,6 +57,7 @@
   @MainActor
   @Suite(
     "SwiftUI reference experiments",
+    ExperimentRunScope(),
     .serialized,
     .timeLimit(.minutes(10)),
     .enabled(
@@ -185,14 +182,38 @@
     }
   }
 
-  /// Keeps a run from ending early without a trace.
-  ///
-  /// The experiments make the test process an active application. An active
-  /// application can be asked to quit from outside (a quit Apple event, for
-  /// example), and AppKit answers by calling `exit(0)`: the run stops with a
-  /// success status and no summary. The guard refuses such a request and
-  /// records an issue. If the process exits for another reason while an
-  /// experiment window is open, an exit hook prints the call stack.
+  /// The test runner can exit between windows. Track the scope of the
+  /// suite, including filtered runs, independently of AppKit's main actor.
+  private struct ExperimentRunScope: SuiteTrait, TestScoping {
+    static let active = Atomic<Bool>(false)
+
+    func provideScope(
+      for test: Test,
+      testCase _: Test.Case?,
+      performing function: @concurrent @Sendable () async throws -> Void
+    ) async throws {
+      guard atexit(checkExperimentExit) == 0 else {
+        Issue.record("Could not install the SwiftUI reference completion check.")
+        return
+      }
+      Self.active.store(true, ordering: .releasing)
+      defer { Self.active.store(false, ordering: .releasing) }
+      try await function()
+    }
+  }
+
+  // An exit callback can run on any thread. Avoid actor-isolated callbacks
+  // and write directly to stderr before terminating without further hooks.
+  private func checkExperimentExit() {
+    guard ExperimentRunScope.active.load(ordering: .acquiring) else { return }
+    let open = ProbeRunGuard.openWindows.load(ordering: .relaxed)
+    let stack = Thread.callStackSymbols.prefix(24).joined(separator: "\n")
+    let message = "[swiftui-reference] Incomplete run with \(open) open windows.\n\(stack)\n"
+    FileHandle.standardError.write(Data(message.utf8))
+    _exit(EXIT_FAILURE)
+  }
+
+  /// Refuse external requests to quit while the experiments own the window.
   @MainActor
   final class ProbeRunGuard: NSObject, NSApplicationDelegate {
     static let shared = ProbeRunGuard()
@@ -205,16 +226,6 @@
       isInstalled = true
       if NSApp.delegate == nil {
         NSApp.delegate = self
-      }
-      atexit {
-        let open = ProbeRunGuard.openWindows.load(ordering: .relaxed)
-        guard open > 0 else { return }
-        print(
-          "[swiftui-reference] harness: the test process is exiting while \(open) experiment "
-            + "window(s) are open. The run is incomplete.")
-        for symbol in Thread.callStackSymbols.prefix(24) {
-          print("[swiftui-reference] harness:   \(symbol)")
-        }
       }
     }
 
