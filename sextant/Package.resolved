@@ -52,7 +52,7 @@
       "location" : "https://github.com/SwiftTUI/swift-tui.git",
       "state" : {
         "branch" : "1.0.0-dev",
-        "revision" : "604ba740e3fc7e8dadd55ba69a30c3222764e916"
+        "revision" : "ebb4e965e6a411801d179133b391f9814806a73c"
       }
     },
     {
@@ -61,7 +61,7 @@
       "location" : "https://github.com/SwiftTUI/swift-tui-terminal-view.git",
       "state" : {
         "branch" : "1.0.0-dev",
-        "revision" : "083a07f8f8a01a528c9c98e59154d59579c4c0b7"
+        "revision" : "e2b733c8c22f1c0ad7e1dbabe307414b3fdbaeb9"
       }
     },
     {
