@@ -16,10 +16,10 @@ Host, Testing and StyleFixtures where provided. It preserves signature-reachable
 types, actor/Sendable and generic requirements, default witnesses, documented
 behavior, and platform/toolchain minimums. Swift contracts cover source rebuilt
 with the supported toolchain/platform set, not a cross-toolchain precompiled ABI.
-Wire, WASM and Android C/JNI profiles remain separately named contracts; a package
-minor must preserve existing clients of its supported profiles. Adding an optional
-capability is compatible; removing a required operation or changing its meaning is
-not. Matching repository version numbers never establish compatibility.
+Wire and WASM profiles remain separately named contracts. A minor release
+must preserve existing clients of its supported profiles. Adding an optional
+capability is compatible. Removing a required operation or changing its meaning
+is a breaking change. Matching repository versions never establish compatibility.
 
 Unratified implementation SPI, private engine inspection and explicitly experimental
 tooling remain outside this promise. Their tests use the exact versions recorded
@@ -31,9 +31,9 @@ Supported Swift sibling dependencies use `.upToNextMajor(from: "0.21.0")` (or a
 later qualified floor): 0.21.0 inclusive through 1.0.0 exclusive. Each consumer
 owns its minimum version and lockfile. Compatible provider releases require no
 consumer release, synchronized version bump, or website update. Frozen release
-fixtures, bundled distribution bytes, Maven/plugin selections and curated site
-inputs may retain exact identities for reproducibility; they do not impose
-lockstep releases. The site curates its own deployment tuple.
+fixtures, bundled distribution bytes and curated site inputs may retain exact
+identities for reproducibility. They do not impose lockstep releases. The site
+curates its own deployment tuple.
 
 ## Historical 0.21.0 release
 

@@ -1,19 +1,16 @@
 #!/usr/bin/env bash
 #
-# Wrap a raw device screenshot (iOS simctl / Android adb / terminal) into the
-# swifttui.sh/showcase "device composite": a framed, rounded, shadowed screen
-# bleeding off the bottom of a 1000x1000 warm-gradient canvas — matching the
-# band tiles on the Showcase page.
+# Frame a screenshot from the iOS simulator or terminal for a showcase tile.
+# The rounded screen and shadow extend below a 1000x1000 gradient canvas.
 #
 # Usage:
 #   Scripts/showcase-frame.sh <raw.png> <out.png> [scaleWidth] [yOffset] [topColor] [botColor]
 #
-# Example (Android Logo Breaker capture -> band tile):
-#   Scripts/showcase-frame.sh /tmp/host-android-raw.png public/showcase/host-android.png \
+# Example for a Logo Breaker capture from the iOS simulator
+#   Scripts/showcase-frame.sh /tmp/host-ios-raw.png /tmp/host-ios.png \
 #     860 46 '#5a2f63' '#c2562f'
 #
-# Requires ImageMagick 7 (`magick`). See docs/plans/2026-06-23-001-showcase-media-capture-plan.md
-# in the coordination repo for the full capture playbook.
+# Requires ImageMagick 7 (`magick`).
 set -euo pipefail
 
 IN="${1:?usage: showcase-frame.sh <raw.png> <out.png> [scaleW] [yOff] [top] [bot]}"

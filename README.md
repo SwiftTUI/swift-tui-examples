@@ -16,7 +16,7 @@ Pick by what you want to see, then run one command:
 - **One source on every host**: clone the `1.0.0-dev` branch of
   [the counter demo](https://github.com/SwiftTUI/swift-tui-counter-demo/tree/1.0.0-dev)
   to run the same `CounterView` in a terminal, a native SwiftUI window or
-  the browser. The released Android demo is on `main`.
+  the browser.
 - **The smallest possible start**: read [`minimal`](minimal), one
   `RenderOnce.print(...)` with no app runtime and no argument parser.
 - **A polished document reader**: run [`mrkdwn`](mrkdwn) for complete GFM
@@ -54,9 +54,6 @@ use the same branch of their SwiftTUI dependencies over HTTPS. The committed
 locks select the tested revisions. No other checkout is needed. Third-party
 dependencies such as `swift-markdown` retain their release requirements.
 
-[AndroidGallery](AndroidGallery) requires the released app on `main`. The
-Android artifacts cannot read the wire version used on this branch.
-
 ## Roster
 
 | Example | Host | What it proves | Run |
@@ -68,7 +65,6 @@ Android artifacts cannot read the wire version used on this branch.
 | [gallery](gallery) | Terminal+Web | Primary component workbench: tabs, controls, the style system (all 28 open style families, built-ins beside custom conformances), palette, text input, scroll commands, charts, images, animated GIFs, file drop, popovers, and logo-breaker physics | `swiftly run swift run --package-path gallery gallery-demo` |
 | [layouts](layouts) | Terminal | SwiftTUI layout catalog with behavior tests for stacks, frames, geometry, scrolling, overlays, shapes, matched geometry, and custom layouts | `swiftly run swift run --package-path layouts layouts-demo` |
 | [LayoutsSwiftUI](LayoutsSwiftUI) | Native SwiftUI | Native SwiftUI layout catalog beside the embedded SwiftTUI catalog through `SwiftUIHost` | `swiftly run swift run --package-path LayoutsSwiftUI layouts-swiftui-demo` |
-| [AndroidGallery](AndroidGallery) | Android | Compose host app embedding the SwiftTUI gallery through `SwiftTUIAndroidHost` and the Swift Android SDK | Use [the app on `main`](https://github.com/SwiftTUI/swift-tui-examples/tree/main/AndroidGallery) |
 | [sextant](sextant) | Terminal | Miller-column browser and file previews through `SwiftTUITerminalView` / `TerminalProcessSession` | `swiftly run swift run --package-path sextant sextant` |
 | [terminal-workspace](terminal-workspace) | Terminal | Terminal multiplexer built on `SwiftTUITerminalView`, with an example-owned workspace layer: tabs, splits, retained sessions, command-palette actions, and persisted layout metadata | `swiftly run swift run --package-path terminal-workspace terminal-workspace` |
 | [mrkdwn](mrkdwn) | Terminal | Responsive CommonMark/GFM reader with outline, search, local-document history, XDG TOML themes, and bounded images | `swiftly run swift run --package-path mrkdwn mrkdwn README.md` |
@@ -77,7 +73,7 @@ Android artifacts cannot read the wire version used on this branch.
 | [gifcat](gifcat) | Terminal | `SwiftTUIAnimatedImage` playback, source GIF delays, regular-size image attachments, and row-major tiling of multiple GIFs | `swiftly run swift run --package-path gifcat gifcat gifeditor/nyan.gif` |
 | [gifeditor](gifeditor) | Terminal+Web | Full GIF editor: half-cell canvas, palette, tools, layers, timeline, pointer input, undo/redo, and GIF import/export | `swiftly run swift run --package-path gifeditor gifeditor` |
 | [SwiftUIExample](SwiftUIExample) | Native SwiftUI | SwiftUI host app embedding reusable SwiftTUI scenes through `SwiftUIHost` | `open SwiftUIExample/SwiftUIExample.xcodeproj` |
-| [swift-tui-counter-demo](https://github.com/SwiftTUI/swift-tui-counter-demo) | Multi-host | Own repo: one shared `CounterView` runs in the terminal, embeds in a native SwiftUI window via `SwiftUIHost`, ships as a static WASI browser bundle (the swifttui.sh live demo), and has an Android app on `main` | `git clone -b 1.0.0-dev https://github.com/SwiftTUI/swift-tui-counter-demo.git` |
+| [swift-tui-counter-demo](https://github.com/SwiftTUI/swift-tui-counter-demo) | Multi-host | One shared `CounterView` runs in the terminal, embeds in a native SwiftUI window via `SwiftUIHost`, and ships as a static WASI browser bundle (the swifttui.sh live demo) | `git clone -b 1.0.0-dev https://github.com/SwiftTUI/swift-tui-counter-demo.git` |
 | [WebHostExample](WebHostExample) | Terminal+Web | Smallest `SwiftTUI` convenience app: terminal by default, localhost browser host with `--web` | `swiftly run swift run --package-path WebHostExample WebHostExample --web` |
 
 ## By product
@@ -94,21 +90,16 @@ Already know the package you need? Jump straight to an example that uses it.
 | `SwiftTUIAnimatedImage` | Included by `SwiftTUI`. Used directly by [gifcat](gifcat) and [gallery](gallery) |
 | `SwiftTUITerminalView` | [sextant](sextant), [terminal-workspace](terminal-workspace) |
 | `SwiftUIHost` | [SwiftUIExample](SwiftUIExample), [swift-tui-counter-demo](https://github.com/SwiftTUI/swift-tui-counter-demo) |
-| `SwiftTUIAndroidHost` | [AndroidGallery](AndroidGallery) |
 | `SwiftTUIWebHostCLI` | Included by `SwiftTUI`. Used directly by [gifeditor](gifeditor) |
 | `SwiftTUIWASI`, `@swifttui/web`, `@swifttui/build` | [swift-tui-counter-demo](https://github.com/SwiftTUI/swift-tui-counter-demo) (own repo, the swifttui.sh live demo) |
 
 The [coverage document](docs/EXAMPLE-COVERAGE.md) contains the full matrix,
-category definitions, gate contract, and new-example checklist. For the APIs
-behind these demos, read the
-[DocC reference](https://swifttui.sh/docs/documentation/), and see the
-[showcase](https://swifttui.sh/showcase/) for these examples running on every
-host. The host halves live in the sibling repositories
-[`swift-tui-swiftui`](https://github.com/SwiftTUI/swift-tui-swiftui) (native
-SwiftUI host), [`swift-tui-web`](https://github.com/SwiftTUI/swift-tui-web)
-(browser packages), and
-[`swift-tui-android`](https://github.com/SwiftTUI/swift-tui-android) (Android
-host).
+category definitions, gate contract, and new-example checklist. Read the
+[DocC reference](https://swifttui.sh/docs/documentation/) for the APIs behind
+these demos. The native SwiftUI host lives in
+[`swift-tui-swiftui`](https://github.com/SwiftTUI/swift-tui-swiftui) and the
+browser packages live in
+[`swift-tui-web`](https://github.com/SwiftTUI/swift-tui-web).
 
 ## Tests
 
@@ -131,12 +122,6 @@ Run checks locally on `1.0.0-dev`. The CI schedules below apply to `main`.
   `Scripts/localize_siblings.sh` clones the siblings, copies this repository
   into a throwaway directory, rewrites the copy's manifests to local paths,
   and runs the gate there. Committed manifests stay unchanged.
-- **Android journey** (`.github/workflows/android-journey.yml`, dispatch
-  only): `Scripts/android_connected_journey.sh` boots a clean emulator, builds
-  [AndroidGallery](AndroidGallery) against its tagged artifacts, runs the
-  connected journey, and keeps the test XML, screenshots and logcat. It is not
-  a push or pull-request gate. See the
-  [AndroidGallery README](AndroidGallery/README.md#test).
 
 To test one example, run `swiftly run swift test --package-path <example>`.
 Release-configuration builds (`bun run check:release`) run on tags and explicit
