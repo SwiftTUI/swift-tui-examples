@@ -31,7 +31,7 @@ target. Every other SwiftTUI product resolves from `swift-tui`.
 | [argparse](../argparse) | Copyable tutorial | `SwiftTUI` | `SwiftTUICommand` conformance, app flags, standard SwiftTUI flags, completions | Terminal CLI app | Linux framework-seam gate builds debug (release on tags) |
 | [gallery](../gallery) | Focused product sample and stress/regression sample | `SwiftTUI`, `SwiftTUIRuntime`, `SwiftTUIAnimatedImage`, `SwiftTUICharts` | Batteries-included terminal/WebHost launch and component workbench for tabs, controls, containers, presentation, navigation, collections, palette, input, focus context, pointer gestures, accessibility metadata, scrolling, charts, images, GIFs, file drop, popovers, a paged style-system workbench (all 28 open style families: built-ins beside a custom conformance each, plus scoping), a paged animation workbench (basics, transitions, matched geometry, keyframes, transactions), and logo-breaker physics | Terminal app plus optional localhost WebHost | Linux framework-seam gate builds debug (release on tags), runs stack-safety smoke checks, and runs the gallery suite. |
 | [layouts](../layouts) | Focused product sample and stress/regression sample | `SwiftTUI`, `SwiftTUIRuntime`, `SwiftTUICharts` | Layout catalog for stacks, frames, geometry, scrolling, overlays, shapes, matched geometry, and custom layouts | Terminal app | Linux framework-seam gate builds debug (release on tags). The complete `LayoutsTests` suite runs in the default Linux/macOS gate, including behavior/raster, catalog markers and `LayoutComparisonBoundsTests`. |
-| [LayoutsSwiftUI](../LayoutsSwiftUI) | Host/build configuration sample | `SwiftTUIRuntime`, `SwiftUIHost`, `Layouts` | Native SwiftUI comparison app for the `layouts` catalog | Native Apple app via SwiftPM executable | macOS native gate builds the package |
+| [LayoutsSwiftUI](../LayoutsSwiftUI) | Regression sample | `SwiftUILayouts`, `Layouts` (tests) | Apple SwiftUI reference catalog with the same IDs as `layouts` | macOS SwiftPM executable | The macOS gate builds the app and compares catalog counts, IDs, order and markers. |
 | [sextant](../sextant) | Focused product sample | `SwiftTUI`, `SwiftTUITerminal` | Miller-column browser and embedded terminal process previews | Terminal app plus child processes | Linux framework-seam gate builds debug (release on tags). App-logic suite runs in `check:focused` when the package changes and on tags. |
 | [terminal-workspace](../terminal-workspace) | Focused product sample | `SwiftTUI`, `SwiftTUITerminal` (through the example-owned `TerminalWorkspace` module) | Tabs, splits, retained sessions, command palette actions, persisted workspace metadata | Terminal workspace app | Linux framework-seam gate builds debug (release on tags). App-logic suite runs in `check:focused` when the package changes and on tags. |
 | [mrkdwn](../mrkdwn) | Advanced app and focused product sample | `SwiftTUI`, `Markdown`, vendored `MrkdwnMermaid` | Complete CommonMark/GFM compilation, responsive outline/search/navigation, XDG TOML theming, bounded images, and Unicode semantic-cell Mermaid rendering | Terminal app on macOS and Linux | Linux and macOS gates build debug (release on tags) and run the framework suites (view contracts, viewer model, PTY journeys); the compiler/links/theme/watcher suites run in `check:focused`. |
@@ -39,12 +39,10 @@ target. Every other SwiftTUI product resolves from `swift-tui`.
 | [git-viz](../git-viz) | Copyable tutorial and focused product sample | `SwiftTUI`, `SwiftTUICLI`, `SwiftTUICharts` | Non-interactive git reporting and chart primitives | Terminal CLI report generator | Linux framework-seam gate builds debug (release on tags). App-logic suite runs in `check:focused` when the package changes and on tags. |
 | [gifcat](../gifcat) | Copyable tutorial and focused product sample | `SwiftTUI`, `SwiftTUIAnimatedImage` | GIF playback, source delays, image attachments, row-major tiling | Terminal app | Linux framework-seam gate builds debug (release on tags) and runs the gifcat suite. |
 | [gifeditor](../gifeditor) | Advanced app and stress/regression sample | `SwiftTUI`, `SwiftTUIWebHostCLI`, `GIFEditorCore`, `GIFEditorUI` | Half-cell canvas, palette, tools, layers, timeline, pointer input, undo/redo, GIF import/export | Terminal app plus optional localhost WebHost | Linux framework-seam gate builds debug (release on tags). App-logic suite runs in `check:focused` when the package changes and on tags. |
-| [SwiftUIExample](../SwiftUIExample) | Host/build configuration sample | `SwiftUIHost`, `SwiftTUI`, `GalleryDemoViews` | Native SwiftUI app embedding reusable SwiftTUI scenes | Xcode macOS app plus terminal package | Linux native gate builds the terminal package. The macOS native gate builds the terminal package and Xcode app. |
+| [preview-readiness](../preview-readiness) | Regression sample | `SwiftTUIRuntime`, `SwiftTUICLI`, `SwiftTUITestSupport` | Terminal editing, pointer input, tab state, animation completion and Kitty image opacity | Terminal executable | Linux and macOS gates build the package. Run `Scripts/preview_readiness_terminal_journey.sh` for the real PTY test. |
 | [WebHostExample](../WebHostExample) | Copyable tutorial and host/build configuration sample | `SwiftTUI` convenience host | Smallest app that runs in the terminal by default and localhost browser host with `--web` | Terminal app plus localhost WebHost | Linux framework-seam gate builds the package and runs its suite. |
 
-`SharedHostScenes` is a support package, not a runnable example. It contains the
-host-details scene UI that `SwiftUIExample` uses. The multi-host counter demo
-(terminal + native SwiftUI + browser/WASI) lives in its own repo:
+The terminal and browser/WASI counter lives in a separate repository,
 [`swift-tui-counter-demo`](https://github.com/SwiftTUI/swift-tui-counter-demo).
 
 ## Gate Contract
@@ -53,7 +51,7 @@ host-details scene UI that `SwiftUIExample` uses. The multi-host counter demo
   local macOS checkout. It delegates to the Linux-compatible SwiftPM lane and
   the macOS native lane.
 - `bun run check:linux` is the Linux framework-seam gate and the push/PR CI
-  lane. It builds every CLI, terminal, shared-scene, and localhost WebHost
+  lane. It builds every CLI, terminal and localhost WebHost
   package in debug and runs the suites that exercise SwiftTUI behaviour:
   `WebHostExample`, `mrkdwn` (terminal lease and performance envelope, PTY
   journeys, and — last, because it parks at the 0.19.5 pin and pays the
@@ -61,27 +59,25 @@ host-details scene UI that `SwiftUIExample` uses. The multi-host counter demo
   `csvui` (view contracts, PTY journeys), `gallery`, and `gifcat`. Pass
   `--release-builds` (`bun run check:release`) for the release configuration
   and the release stack-safety run; CI does that on release tags.
-- `bun run check:macos` is the native Apple host gate (dispatch and tags in
-  CI). It builds the SwiftUI terminal package, the `LayoutsSwiftUI` comparison
-  package, and the Xcode macOS app with code signing disabled for CI.
+- `bun run check:macos` builds the terminal readiness app and the Apple
+  SwiftUI layout reference, compares both layout catalogs and runs the
+  `mrkdwn`, `csvui` and gallery framework suites.
 - `bun run check:focused` is the app-logic lane: the examples' own domain
   suites — `gifeditor`, `sextant`, `git-viz`, `terminal-workspace`, and the
   `mrkdwn`/`csvui` suites the framework-seam gate does not run. CI runs one
   matrix job per package when that package changes, on dispatch, and on tags
   (`--package <name>` selects one). The two lanes read one suite partition,
   `Scripts/lib/example_suites.sh`.
-- The six-hourly `Framework HEAD seam` workflow runs `check:linux` against the
-  `main` branches of swift-tui and swift-tui-charts through
-  `Scripts/localize_siblings.sh`, skipping itself when none of its inputs
-  moved since the last green run.
+- The six-hourly `Framework HEAD seam` workflow runs `check:linux` against
+  SwiftTUI, Charts and TerminalView through `Scripts/localize_siblings.sh`.
+  On this branch, the script selects `1.0.0-dev`.
 - Every gate step runs under `Scripts/lib/step_watchdog.sh`: a step silent
   for the bound (600 s builds, 300 s tests; 600 s on the slower macOS lane)
   is dumped and killed; the gate records it and continues, and aborts on a
   second one.
 - The gates share sequential SwiftPM scratch state through
-  `SWIFTTUI_EXAMPLES_SWIFTPM_SCRATCH`, and the macOS lane isolates Xcode
-  derived data through `SWIFTTUI_EXAMPLES_XCODE_DERIVED_DATA`. Both default to
-  in-repo scratch paths; override them only to relocate scratch storage.
+  `SWIFTTUI_EXAMPLES_SWIFTPM_SCRATCH`. Each concurrent run needs its own
+  scratch directory.
 
 ## New Example Checklist
 

@@ -1,36 +1,31 @@
-import Layouts
 import Splash
 import SwiftUI
-import SwiftUIHost
 import SwiftUILayouts
 
-private typealias NativeLayoutCatalog = SwiftUILayouts.LayoutCatalog
-private typealias NativeLayoutEntry = SwiftUILayouts.LayoutEntry
-
 @main
-struct LayoutsApp: SwiftUI::App {
-  var body: some SwiftUI::Scene {
-    SwiftUI.WindowGroup {
+struct LayoutsApp: App {
+  var body: some Scene {
+    WindowGroup {
       LayoutsRoot()
     }
   }
 }
 
-struct LayoutsRoot: SwiftUI::View {
-  @SwiftUI::State private var selectedID = NativeLayoutCatalog.all.first?.id
-  @SwiftUI.FocusState private var receivesLayoutNavigation: Bool
+struct LayoutsRoot: View {
+  @State private var selectedID = LayoutCatalog.all.first?.id
+  @FocusState private var receivesLayoutNavigation: Bool
 
-  var body: some SwiftUI::View {
-    SwiftUI.HStack(alignment: .top, spacing: 0) {
+  var body: some View {
+    HStack(alignment: .top, spacing: 0) {
       LayoutSidebar(selectedID: $selectedID)
         .frame(minWidth: 260, idealWidth: 320, maxWidth: 360)
 
-      SwiftUI.Divider()
+      Divider()
 
       if let selectedEntry {
-        LayoutComparisonDetail(entry: selectedEntry)
+        LayoutDetail(entry: selectedEntry)
       } else {
-        SwiftUI.ContentUnavailableView("No Layout", systemImage: "rectangle.split.2x1")
+        ContentUnavailableView("No Layout", systemImage: "rectangle.split.2x1")
           .frame(maxWidth: .infinity, maxHeight: .infinity)
       }
     }
@@ -50,57 +45,57 @@ struct LayoutsRoot: SwiftUI::View {
     }
   }
 
-  private var selectedEntry: NativeLayoutEntry? {
+  private var selectedEntry: LayoutEntry? {
     guard let selectedID else {
       return nil
     }
 
-    return NativeLayoutCatalog.entry(id: selectedID)
+    return LayoutCatalog.entry(id: selectedID)
   }
 
   private func moveSelection(by offset: Int) {
-    guard !NativeLayoutCatalog.all.isEmpty else {
+    guard !LayoutCatalog.all.isEmpty else {
       selectedID = nil
       return
     }
 
     guard
       let selectedID,
-      let currentIndex = NativeLayoutCatalog.all.firstIndex(where: { $0.id == selectedID })
+      let currentIndex = LayoutCatalog.all.firstIndex(where: { $0.id == selectedID })
     else {
-      selectedID = NativeLayoutCatalog.all.first?.id
+      selectedID = LayoutCatalog.all.first?.id
       return
     }
 
     let nextIndex = min(
-      max(currentIndex + offset, NativeLayoutCatalog.all.startIndex),
-      NativeLayoutCatalog.all.index(before: NativeLayoutCatalog.all.endIndex)
+      max(currentIndex + offset, LayoutCatalog.all.startIndex),
+      LayoutCatalog.all.index(before: LayoutCatalog.all.endIndex)
     )
-    self.selectedID = NativeLayoutCatalog.all[nextIndex].id
+    self.selectedID = LayoutCatalog.all[nextIndex].id
   }
 }
 
-private struct LayoutSidebar: SwiftUI::View {
-  @SwiftUI::Binding var selectedID: NativeLayoutEntry.ID?
+private struct LayoutSidebar: View {
+  @Binding var selectedID: LayoutEntry.ID?
 
-  var body: some SwiftUI::View {
-    SwiftUI.VStack(alignment: .leading, spacing: 0) {
-      SwiftUI.VStack(alignment: .leading, spacing: 4) {
-        SwiftUI.Text("Layouts")
+  var body: some View {
+    VStack(alignment: .leading, spacing: 0) {
+      VStack(alignment: .leading, spacing: 4) {
+        Text("Layouts")
           .font(.title2.weight(.semibold))
-        SwiftUI.Text("\(NativeLayoutCatalog.all.count) examples")
+        Text("\(LayoutCatalog.all.count) examples")
           .font(.caption)
           .foregroundStyle(.secondary)
       }
       .padding()
 
-      SwiftUI.Divider()
+      Divider()
 
-      SwiftUI.ScrollViewReader { proxy in
-        SwiftUI.ScrollView {
-          SwiftUI.LazyVStack(alignment: .leading, spacing: 14) {
-            SwiftUI.ForEach(NativeLayoutEntry.Category.allCases, id: \.rawValue) { category in
-              let entries = NativeLayoutCatalog.all.filter { $0.category == category }
+      ScrollViewReader { proxy in
+        ScrollView {
+          LazyVStack(alignment: .leading, spacing: 14) {
+            ForEach(LayoutEntry.Category.allCases, id: \.rawValue) { category in
+              let entries = LayoutCatalog.all.filter { $0.category == category }
               if !entries.isEmpty {
                 LayoutSidebarSection(
                   category: category,
@@ -127,22 +122,22 @@ private struct LayoutSidebar: SwiftUI::View {
   }
 }
 
-private struct LayoutSidebarSection: SwiftUI::View {
-  let category: NativeLayoutEntry.Category
-  let entries: [NativeLayoutEntry]
-  @SwiftUI::Binding var selectedID: NativeLayoutEntry.ID?
+private struct LayoutSidebarSection: View {
+  let category: LayoutEntry.Category
+  let entries: [LayoutEntry]
+  @Binding var selectedID: LayoutEntry.ID?
 
-  var body: some SwiftUI::View {
-    SwiftUI.VStack(alignment: .leading, spacing: 4) {
-      SwiftUI.Text(category.rawValue)
+  var body: some View {
+    VStack(alignment: .leading, spacing: 4) {
+      Text(category.rawValue)
         .font(.caption.weight(.semibold))
         .foregroundStyle(.secondary)
         .textCase(.uppercase)
         .padding(.horizontal, 6)
 
-      SwiftUI.VStack(alignment: .leading, spacing: 2) {
-        SwiftUI.ForEach(entries) { entry in
-          SwiftUI.Button {
+      VStack(alignment: .leading, spacing: 2) {
+        ForEach(entries) { entry in
+          Button {
             selectedID = entry.id
           } label: {
             LayoutSidebarRow(
@@ -158,17 +153,17 @@ private struct LayoutSidebarSection: SwiftUI::View {
   }
 }
 
-private struct LayoutSidebarRow: SwiftUI::View {
-  let entry: NativeLayoutEntry
+private struct LayoutSidebarRow: View {
+  let entry: LayoutEntry
   let isSelected: Bool
 
-  var body: some SwiftUI::View {
-    SwiftUI.VStack(alignment: .leading, spacing: 2) {
-      SwiftUI.Text(entry.title)
+  var body: some View {
+    VStack(alignment: .leading, spacing: 2) {
+      Text(entry.title)
         .font(.callout.weight(isSelected ? .semibold : .regular))
         .foregroundStyle(.primary)
         .lineLimit(1)
-      SwiftUI.Text(entry.blurb)
+      Text(entry.blurb)
         .font(.caption)
         .foregroundStyle(.secondary)
         .lineLimit(2)
@@ -177,67 +172,55 @@ private struct LayoutSidebarRow: SwiftUI::View {
     .padding(.horizontal, 8)
     .padding(.vertical, 6)
     .background {
-      SwiftUI.RoundedRectangle(cornerRadius: 6)
+      RoundedRectangle(cornerRadius: 6)
         .fill(isSelected ? SwiftUI.Color.accentColor.opacity(0.14) : SwiftUI.Color.clear)
     }
-    .contentShape(SwiftUI.Rectangle())
+    .contentShape(Rectangle())
   }
 }
 
-private struct LayoutComparisonDetail: SwiftUI::View {
-  let entry: NativeLayoutEntry
+private struct LayoutDetail: View {
+  let entry: LayoutEntry
 
-  @SwiftUI::State private var codeSectionHeight: CGFloat = Self.defaultCodeSectionHeight
+  @State private var codeSectionHeight: CGFloat = Self.defaultCodeSectionHeight
 
   private static let defaultCodeSectionHeight: CGFloat = 260
   private static let minimumCodeSectionHeight: CGFloat = 160
   private static let minimumPreviewHeight: CGFloat = 220
 
-  init(entry: NativeLayoutEntry) {
-    self.entry = entry
-  }
-
-  var body: some SwiftUI::View {
-    SwiftUI.VStack(alignment: .leading, spacing: 0) {
-      SwiftUI.VStack(alignment: .leading, spacing: 4) {
-        SwiftUI.Text(entry.title)
+  var body: some View {
+    VStack(alignment: .leading, spacing: 0) {
+      VStack(alignment: .leading, spacing: 4) {
+        Text(entry.title)
           .font(.title2.weight(.semibold))
-        SwiftUI.Text(entry.blurb)
+        Text(entry.blurb)
           .font(.subheadline)
           .foregroundStyle(.secondary)
       }
       .padding()
 
-      SwiftUI.Divider()
+      Divider()
 
-      SwiftUI.GeometryReader { proxy in
+      GeometryReader { proxy in
         let maximumCodeSectionHeight = Self.maximumCodeSectionHeight(in: proxy.size)
 
-        SwiftUI.HStack(alignment: .top, spacing: 2) {
-          Rectangle().fill(.clear).overlay(alignment: .topLeading) {
-            LayoutComparisonPane(
-              title: "SwiftUI",
-              source: SwiftUILayouts.LayoutSourceSnippets.byID[entry.id],
-              codeSectionHeight: codeSectionHeightBinding(maximum: maximumCodeSectionHeight),
-              minimumCodeSectionHeight: Self.minimumCodeSectionHeight,
-              maximumCodeSectionHeight: maximumCodeSectionHeight
-            ) {
-              entry.makeView()
-                .border(.red, width: 4)
-            }
-          }
-          Rectangle().fill(.clear).overlay(alignment: .topLeading) {
-            LayoutComparisonPane(
-              title: "SwiftTUI",
-              source: Layouts.LayoutSourceSnippets.byID[entry.id],
-              codeSectionHeight: codeSectionHeightBinding(maximum: maximumCodeSectionHeight),
-              minimumCodeSectionHeight: Self.minimumCodeSectionHeight,
-              maximumCodeSectionHeight: maximumCodeSectionHeight
-            ) {
-              EmbeddedTUILayoutSurface(entryID: entry.id)
-                .border(.red, width: 4)
-            }
-          }
+        let height = codeSectionHeightBinding(maximum: maximumCodeSectionHeight)
+
+        VStack(alignment: .leading, spacing: 0) {
+          entry.makeView()
+            .border(.red, width: 4)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .layoutPriority(1)
+            .clipped()
+
+          CodeSectionResizeHandle(
+            codeSectionHeight: height,
+            minimumHeight: Self.minimumCodeSectionHeight,
+            maximumHeight: maximumCodeSectionHeight
+          )
+
+          LayoutSourceCodeView(source: LayoutSourceSnippets.byID[entry.id])
+            .frame(height: height.wrappedValue)
         }
       }
     }
@@ -252,8 +235,8 @@ private struct LayoutComparisonDetail: SwiftUI::View {
     )
   }
 
-  private func codeSectionHeightBinding(maximum: CGFloat) -> SwiftUI.Binding<CGFloat> {
-    SwiftUI.Binding(
+  private func codeSectionHeightBinding(maximum: CGFloat) -> Binding<CGFloat> {
+    Binding(
       get: {
         clampedCodeSectionHeight(codeSectionHeight, maximum: maximum)
       },
@@ -271,56 +254,20 @@ private struct LayoutComparisonDetail: SwiftUI::View {
   }
 }
 
-private struct LayoutComparisonPane<Content: SwiftUI::View>: SwiftUI::View {
-  let title: String
-  let source: String?
-  @SwiftUI::Binding var codeSectionHeight: CGFloat
-  let minimumCodeSectionHeight: CGFloat
-  let maximumCodeSectionHeight: CGFloat
-  @SwiftUI::ViewBuilder var content: () -> Content
-
-  var body: some SwiftUI::View {
-    SwiftUI.VStack(alignment: .leading, spacing: 0) {
-      SwiftUI.Text(title)
-        .font(.headline)
-        .padding(.horizontal, 12)
-        .padding(.vertical, 10)
-
-      SwiftUI.Divider()
-
-      SwiftUI.VStack(alignment: .leading, spacing: 0) {
-        content()
-          .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-          .layoutPriority(1)
-          .clipped()
-
-        CodeSectionResizeHandle(
-          codeSectionHeight: $codeSectionHeight,
-          minimumHeight: minimumCodeSectionHeight,
-          maximumHeight: maximumCodeSectionHeight
-        )
-
-        LayoutSourceCodeView(source: source)
-          .frame(height: codeSectionHeight)
-      }
-    }
-  }
-}
-
-private struct LayoutSourceCodeView: SwiftUI::View {
+private struct LayoutSourceCodeView: View {
   private let sourceText: String
 
-  @SwiftUI::State private var highlightedSource: AttributedString
+  @State private var highlightedSource: AttributedString
 
   init(source: String?) {
     let sourceText = source ?? "Source unavailable"
     self.sourceText = sourceText
-    _highlightedSource = SwiftUI.State(initialValue: CodeHighlighter.highlight(sourceText))
+    _highlightedSource = State(initialValue: CodeHighlighter.highlight(sourceText))
   }
 
-  var body: some SwiftUI::View {
-    SwiftUI.ScrollView([.vertical, .horizontal]) {
-      SwiftUI.Text(highlightedSource)
+  var body: some View {
+    ScrollView([.vertical, .horizontal]) {
+      Text(highlightedSource)
         .textSelection(.enabled)
         .padding(12)
         .fixedSize(horizontal: true, vertical: true)
@@ -333,16 +280,16 @@ private struct LayoutSourceCodeView: SwiftUI::View {
   }
 }
 
-private struct CodeSectionResizeHandle: SwiftUI::View {
-  @SwiftUI::Binding var codeSectionHeight: CGFloat
+private struct CodeSectionResizeHandle: View {
+  @Binding var codeSectionHeight: CGFloat
   let minimumHeight: CGFloat
   let maximumHeight: CGFloat
 
-  @SwiftUI::State private var dragStartHeight: CGFloat?
-  @SwiftUI::State private var isHovering = false
+  @State private var dragStartHeight: CGFloat?
+  @State private var isHovering = false
 
   init(
-    codeSectionHeight: SwiftUI.Binding<CGFloat>,
+    codeSectionHeight: Binding<CGFloat>,
     minimumHeight: CGFloat,
     maximumHeight: CGFloat
   ) {
@@ -351,20 +298,20 @@ private struct CodeSectionResizeHandle: SwiftUI::View {
     self.maximumHeight = maximumHeight
   }
 
-  var body: some SwiftUI::View {
-    SwiftUI.ZStack {
-      SwiftUI.Divider()
-      SwiftUI.Rectangle()
+  var body: some View {
+    ZStack {
+      Divider()
+      Rectangle()
         .fill(isHovering ? SwiftUI.Color.accentColor.opacity(0.45) : SwiftUI.Color.clear)
         .frame(height: 6)
     }
     .frame(height: 8)
-    .contentShape(SwiftUI.Rectangle())
+    .contentShape(Rectangle())
     .onHover { hovering in
       isHovering = hovering
     }
     .gesture(
-      SwiftUI.DragGesture(minimumDistance: 0)
+      DragGesture(minimumDistance: 0)
         .onChanged { value in
           let startHeight = dragStartHeight ?? codeSectionHeight
           dragStartHeight = startHeight
@@ -395,57 +342,5 @@ private enum CodeHighlighter {
       format: Splash.AttributedStringOutputFormat(theme: theme)
     )
     return AttributedString(highlighter.highlight(source))
-  }
-}
-
-@MainActor
-private struct EmbeddedTUILayoutSurface: SwiftUI::View {
-  let entryID: String
-
-  @SwiftUI::State private var state: SwiftUIHostAppState<TUILayoutComparisonApp>?
-  @SwiftUI::State private var launchError: String?
-
-  init(entryID: String) {
-    self.entryID = entryID
-  }
-
-  var body: some SwiftUI::View {
-    SwiftUI.Group {
-      if let state {
-        SwiftUIHostAppView(state: state)
-      } else if let launchError {
-        SwiftUI.ContentUnavailableView {
-          SwiftUI.Label("SwiftTUI Launch Failed", systemImage: "exclamationmark.triangle")
-        } description: {
-          SwiftUI.Text(launchError)
-        }
-      } else {
-        SwiftUI.ProgressView()
-      }
-    }
-    .task(id: entryID) {
-      rebuildState()
-    }
-    .onDisappear {
-      state?.stop()
-    }
-  }
-
-  private func rebuildState() {
-    state?.stop()
-
-    do {
-      state = try SwiftUIHostAppState(
-        app: TUILayoutComparisonApp(entryID: entryID),
-        style: SwiftUIHostTerminalStyle(
-          fontSize: 12,
-          cursorBlink: false
-        )
-      )
-      launchError = nil
-    } catch {
-      state = nil
-      launchError = String(describing: error)
-    }
   }
 }

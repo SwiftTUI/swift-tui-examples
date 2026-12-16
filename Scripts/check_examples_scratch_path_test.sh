@@ -15,7 +15,6 @@ public_runtime_root="$tmpdir/public-runtime"
 swiftly_log="$tmpdir/swiftly.log"
 bun_log="$tmpdir/bun.log"
 python_log="$tmpdir/python.log"
-xcode_log="$tmpdir/xcodebuild.log"
 scratch_path="$tmpdir/shared-swiftpm"
 semantic_root="$tmpdir/semantic"
 public_dump="$semantic_root/public-dump.json"
@@ -180,9 +179,6 @@ expect_contract_failure \
 cat >"$fake_bin/swiftly" <<'EOF'
 #!/usr/bin/env bash
 printf '%s\n' "$*" >> "$SWIFTTUI_EXAMPLES_SWIFTLY_LOG"
-if [[ "$*" == "run which swiftc" ]]; then
-  printf '/fake/swift-toolchain/usr/bin/swiftc\n'
-fi
 if [[ "$*" == *" dump-package" ]]; then
   cat "$SWIFTTUI_EXAMPLES_OVERLAY_DUMP"
 fi
@@ -220,13 +216,7 @@ fi
 exit 0
 EOF
 
-cat >"$fake_bin/xcodebuild" <<'EOF'
-#!/usr/bin/env bash
-printf '%s\n' "$*" >> "$SWIFTTUI_EXAMPLES_XCODE_LOG"
-exit 0
-EOF
-
-chmod +x "$fake_bin/swiftly" "$fake_bin/bun" "$fake_bin/python3" "$fake_bin/xcodebuild"
+chmod +x "$fake_bin/swiftly" "$fake_bin/bun" "$fake_bin/python3"
 export SWIFTTUI_EXAMPLES_REAL_PYTHON="$real_python"
 export SWIFTTUI_EXAMPLES_OVERLAY_DUMP="$overlay_dump"
 
@@ -238,13 +228,11 @@ run_check() {
     SWIFTTUI_EXAMPLES_SWIFTLY_LOG="$swiftly_log" \
     SWIFTTUI_EXAMPLES_BUN_LOG="$bun_log" \
     SWIFTTUI_EXAMPLES_PYTHON_LOG="$python_log" \
-    SWIFTTUI_EXAMPLES_XCODE_LOG="$xcode_log" \
     "$repo_root/Scripts/check_examples.sh" --skip-bun-install >/dev/null
 }
 
 : >"$bun_log"
 : >"$python_log"
-: >"$xcode_log"
 run_check
 
 if grep -Fq -- "--scratch-path" "$swiftly_log"; then
@@ -291,7 +279,6 @@ PATH="$fake_bin:$PATH" \
   SWIFTTUI_EXAMPLES_SWIFTLY_LOG="$swiftly_log" \
   SWIFTTUI_EXAMPLES_BUN_LOG="$bun_log" \
   SWIFTTUI_EXAMPLES_PYTHON_LOG="$python_log" \
-  SWIFTTUI_EXAMPLES_XCODE_LOG="$xcode_log" \
   SWIFTTUI_EXAMPLES_OVERLAY_DUMP="$public_dump" \
   SWIFTTUI_EXAMPLES_SKIP_MANIFEST=1 \
   "$repo_root/Scripts/check_examples.sh" \
@@ -317,7 +304,6 @@ for gate_script in \
     SWIFTTUI_EXAMPLES_SWIFTLY_LOG="$swiftly_log" \
     SWIFTTUI_EXAMPLES_BUN_LOG="$bun_log" \
     SWIFTTUI_EXAMPLES_PYTHON_LOG="$python_log" \
-    SWIFTTUI_EXAMPLES_XCODE_LOG="$xcode_log" \
     SWIFTTUI_EXAMPLES_FAIL_MANIFEST=1 \
     "$repo_root/$gate_script" "${gate_arguments[@]}" >/dev/null 2>&1; then
     echo "Expected $gate_script to fail when the mrkdwn manifest contract fails" >&2
@@ -333,7 +319,6 @@ PATH="$fake_bin:$PATH" \
   SWIFTTUI_EXAMPLES_SWIFTLY_LOG="$swiftly_log" \
   SWIFTTUI_EXAMPLES_BUN_LOG="$bun_log" \
   SWIFTTUI_EXAMPLES_PYTHON_LOG="$python_log" \
-  SWIFTTUI_EXAMPLES_XCODE_LOG="$xcode_log" \
   SWIFTTUI_EXAMPLES_SWIFTPM_SCRATCH="$scratch_path" \
   "$repo_root/Scripts/check_examples.sh" --skip-bun-install --release-builds >/dev/null
 
@@ -369,14 +354,12 @@ fi
 : >"$swiftly_log"
 : >"$bun_log"
 : >"$python_log"
-: >"$xcode_log"
 PATH="$fake_bin:$PATH" \
   SWIFTTUI_CHECKOUT="$framework_root" \
   SWIFTTUI_WEB_CHECKOUT="$web_root" \
   SWIFTTUI_EXAMPLES_SWIFTLY_LOG="$swiftly_log" \
   SWIFTTUI_EXAMPLES_BUN_LOG="$bun_log" \
   SWIFTTUI_EXAMPLES_PYTHON_LOG="$python_log" \
-  SWIFTTUI_EXAMPLES_XCODE_LOG="$xcode_log" \
   SWIFTTUI_EXAMPLES_SWIFTPM_SCRATCH="$scratch_path" \
   "$repo_root/Scripts/check_examples_linux.sh" --skip-bun-install --release-builds >/dev/null
 
@@ -400,14 +383,8 @@ assert all(value == "release" for value in configurations[release_start:]), (
 )
 PY
 
-if [ -s "$xcode_log" ]; then
-  echo "Did not expect the Linux examples lane to invoke xcodebuild" >&2
-  cat "$xcode_log" >&2
-  exit 1
-fi
-
-if grep -Fq -- "build --target SwiftUIHost" "$swiftly_log"; then
-  echo "Did not expect the Linux examples lane to build SwiftUIHost" >&2
+if ! grep -Fq -- "build --package-path preview-readiness --scratch-path $scratch_path" "$swiftly_log"; then
+  echo "Expected the Linux examples lane to build preview-readiness in the shared scratch path" >&2
   cat "$swiftly_log" >&2
   exit 1
 fi
@@ -475,14 +452,12 @@ fi
 : >"$swiftly_log"
 : >"$bun_log"
 : >"$python_log"
-: >"$xcode_log"
 PATH="$fake_bin:$PATH" \
   SWIFTTUI_CHECKOUT="$framework_root" \
   SWIFTTUI_WEB_CHECKOUT="$tmpdir/missing-swift-tui-web" \
   SWIFTTUI_EXAMPLES_SWIFTLY_LOG="$swiftly_log" \
   SWIFTTUI_EXAMPLES_BUN_LOG="$bun_log" \
   SWIFTTUI_EXAMPLES_PYTHON_LOG="$python_log" \
-  SWIFTTUI_EXAMPLES_XCODE_LOG="$xcode_log" \
   SWIFTTUI_EXAMPLES_SWIFTPM_SCRATCH="$scratch_path" \
   "$repo_root/Scripts/check_examples_macos.sh" --skip-clean --release-builds >/dev/null
 
@@ -498,8 +473,14 @@ if grep -Fq -- "WebExample" "$swiftly_log"; then
   exit 1
 fi
 
-if grep -Fq -- "build --target SwiftUIHost" "$swiftly_log"; then
-  echo "Did not expect the macOS examples lane to run a framework-only SwiftUIHost build" >&2
+if ! grep -Fq -- "build --package-path preview-readiness --scratch-path $scratch_path" "$swiftly_log"; then
+  echo "Expected the macOS examples lane to build preview-readiness in the shared scratch path" >&2
+  cat "$swiftly_log" >&2
+  exit 1
+fi
+
+if ! grep -Fq -- "test --package-path LayoutsSwiftUI --no-parallel --filter CatalogParityTests" "$swiftly_log"; then
+  echo "Expected the macOS examples lane to compare the layout catalogs" >&2
   cat "$swiftly_log" >&2
   exit 1
 fi
@@ -534,37 +515,17 @@ if ! grep -Eq -- \
   exit 1
 fi
 
-if ! grep -Fq -- "CODE_SIGNING_ALLOWED=NO" "$xcode_log"; then
-  echo "Expected the macOS app build to disable code signing in CI" >&2
-  cat "$xcode_log" >&2
-  exit 1
-fi
-
-if ! grep -Fq -- "SWIFT_SUPPRESS_WARNINGS=NO" "$xcode_log"; then
-  echo "Expected the macOS app build to keep package warnings visible" >&2
-  cat "$xcode_log" >&2
-  exit 1
-fi
-
 : >"$swiftly_log"
 : >"$bun_log"
 : >"$python_log"
-: >"$xcode_log"
 PATH="$fake_bin:$PATH" \
   SWIFTTUI_CHECKOUT="$framework_root" \
   SWIFTTUI_WEB_CHECKOUT="$web_root" \
   SWIFTTUI_EXAMPLES_SWIFTLY_LOG="$swiftly_log" \
   SWIFTTUI_EXAMPLES_BUN_LOG="$bun_log" \
   SWIFTTUI_EXAMPLES_PYTHON_LOG="$python_log" \
-  SWIFTTUI_EXAMPLES_XCODE_LOG="$xcode_log" \
   SWIFTTUI_EXAMPLES_SWIFTPM_SCRATCH="$scratch_path" \
   "$repo_root/Scripts/check_examples_focused_tests.sh" --skip-bun-install >/dev/null
-
-if [ -s "$xcode_log" ]; then
-  echo "Did not expect the focused examples lane to invoke xcodebuild" >&2
-  cat "$xcode_log" >&2
-  exit 1
-fi
 
 missing_focused_scratch="$tmpdir/missing-focused-scratch.log"
 if ! awk -v scratch="$scratch_path" '
@@ -598,14 +559,12 @@ fi
 
 : >"$swiftly_log"
 : >"$python_log"
-: >"$xcode_log"
 PATH="$fake_bin:$PATH" \
   SWIFTTUI_CHECKOUT="$framework_root" \
   SWIFTTUI_WEB_CHECKOUT="$web_root" \
   SWIFTTUI_EXAMPLES_SWIFTLY_LOG="$swiftly_log" \
   SWIFTTUI_EXAMPLES_BUN_LOG="$bun_log" \
   SWIFTTUI_EXAMPLES_PYTHON_LOG="$python_log" \
-  SWIFTTUI_EXAMPLES_XCODE_LOG="$xcode_log" \
   SWIFTTUI_EXAMPLES_SWIFTPM_SCRATCH="$scratch_path" \
   "$repo_root/Scripts/check_examples_linux.sh" --skip-bun-install >/dev/null
 
@@ -628,7 +587,6 @@ PATH="$fake_bin:$PATH" \
   SWIFTTUI_EXAMPLES_SWIFTLY_LOG="$swiftly_log" \
   SWIFTTUI_EXAMPLES_BUN_LOG="$bun_log" \
   SWIFTTUI_EXAMPLES_PYTHON_LOG="$python_log" \
-  SWIFTTUI_EXAMPLES_XCODE_LOG="$xcode_log" \
   SWIFTTUI_EXAMPLES_SWIFTPM_SCRATCH="$scratch_path" \
   "$repo_root/Scripts/check_examples_focused_tests.sh" --package sextant >/dev/null
 

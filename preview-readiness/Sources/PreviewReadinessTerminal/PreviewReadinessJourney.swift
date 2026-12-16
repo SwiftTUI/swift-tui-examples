@@ -1,20 +1,16 @@
 import Foundation
 import SwiftTUIRuntime
 
-/// One deliberately small scene shared by the terminal and native SwiftUI
-/// host journeys. It uses only the public package surface consumed by an
-/// external application.
-public struct PreviewReadinessApp: App {
-  public init() {}
-
-  public var body: some Scene {
+/// A small terminal scene for exercising the app and input APIs.
+struct PreviewReadinessApp: App {
+  var body: some Scene {
     WindowGroup("Preview Readiness") {
       PreviewReadinessView()
     }
   }
 }
 
-public struct PreviewReadinessView: View {
+private struct PreviewReadinessView: View {
   private enum JourneyTab: Hashable, Sendable {
     case editor
     case evidence
@@ -28,9 +24,7 @@ public struct PreviewReadinessView: View {
   @State private var logicalCompletionCount = 0
   @State private var removedCompletionCount = 0
 
-  public init() {}
-
-  public var body: some View {
+  var body: some View {
     GeometryReader { geometry in
       VStack(alignment: .leading, spacing: 1) {
         Text("Preview readiness host journey")

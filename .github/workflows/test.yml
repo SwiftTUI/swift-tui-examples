@@ -254,9 +254,7 @@ jobs:
 
   macos-examples:
     name: macOS examples
-    # Xcode's package resolver must understand Swift tools 6.4 as well as the
-    # installed Swift compiler. The macos-26 image still defaults to Xcode 26.
-    runs-on: xcode-27
+    runs-on: macos-26
     # Runs on pushes to main, on tags, and on demand (`workflow_dispatch` +
     # `run_macos`). Plan 2026-08-25-001 Stage 1e/5 had made this dispatch- and
     # tag-only on cost grounds, with the Linux lanes carrying the push signal;
@@ -271,7 +269,6 @@ jobs:
     timeout-minutes: 60
     env:
       SWIFTTUI_EXAMPLES_SWIFTPM_SCRATCH: ${{ github.workspace }}/swift-tui-examples/.build/shared-swiftpm-macos
-      SWIFTTUI_EXAMPLES_XCODE_DERIVED_DATA: ${{ github.workspace }}/swift-tui-examples/.build/xcode-derived-data
       # This job's `timeout-minutes` in seconds. The macOS defaults fit it
       # (600 s bound + 300 s grace + 10 s kill grace = 910 s, absolute 2400 s),
       # so declaring the cap here holds them to it as the numbers move.
@@ -300,10 +297,9 @@ jobs:
         with:
           path: |
             swift-tui-examples/.build/shared-swiftpm-macos
-            swift-tui-examples/.build/xcode-derived-data
             ~/Library/Caches/org.swift.swiftpm
             ~/.swiftpm
-          key: ${{ runner.os }}-examples-macos-build-${{ hashFiles('swift-tui-examples/**/Package.swift', 'swift-tui-examples/**/Package.resolved', 'swift-tui-examples/SwiftUIExample/SwiftUIExample.xcodeproj/project.pbxproj') }}
+          key: ${{ runner.os }}-examples-macos-build-${{ hashFiles('swift-tui-examples/**/Package.swift', 'swift-tui-examples/**/Package.resolved') }}
           restore-keys: |
             ${{ runner.os }}-examples-macos-build-
             ${{ runner.os }}-swiftpm-

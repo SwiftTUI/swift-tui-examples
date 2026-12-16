@@ -4,31 +4,23 @@ import Testing
 
 @testable import Layouts
 
-/// SwiftTUI-side exporter for the cross-engine layout-comparison sweep
-/// (docs/plans/2026-06-21-001-...). Env-gated so it never runs in the normal
-/// `layouts` gate — set `LAYOUT_EXPORT=1` to emit one JSON per catalog entry.
-///
-/// Each entry is rendered headlessly through the same `DefaultRenderer` path the
-/// behaviour tests use (zero-flake, no terminal). We emit:
-///   - `contentBBoxCells`: the bounding box of visible cells, in the SAME
-///     cell space the SwiftUI side normalizes to (pixels ÷ scale ÷ 10) — the
-///     directly-comparable content-extent signal.
-///   - `lines`: the plain-text cell grid (a recognizable SwiftTUI render that
-///     doubles as a text contact-sheet panel until the @_spi raster seam lands).
-///
-/// Output: /tmp/layout-probe/swifttui/<id>.json
+/// Set `LAYOUT_EXPORT=1` to capture each entry's visible bounds and plain-text
+/// grid with the same renderer as the layout tests. The comparison normalizes
+/// SwiftUI ink bounds to the same cell space. `LAYOUT_PROBE_DIR` selects the
+/// shared output root and defaults to `/tmp/layout-probe`.
 @MainActor
 @Suite struct LayoutComparisonExport {
   static let cols = 60
   static let rows = 30
-  static let outDir = "/tmp/layout-probe/swifttui"
+  static let outDir =
+    (ProcessInfo.processInfo.environment["LAYOUT_PROBE_DIR"] ?? "/tmp/layout-probe") + "/swifttui"
 
   @Test("Export SwiftTUI content geometry for every catalog entry")
   func exportAllEntries() throws {
     guard ProcessInfo.processInfo.environment["LAYOUT_EXPORT"] != nil else {
       return  // no-op in the normal gate
     }
-    try? FileManager.default.createDirectory(atPath: Self.outDir, withIntermediateDirectories: true)
+    try FileManager.default.createDirectory(atPath: Self.outDir, withIntermediateDirectories: true)
 
     for entry in LayoutCatalog.all {
       let raster = render(entry.makeView(), width: Self.cols, height: Self.rows, id: entry.id)

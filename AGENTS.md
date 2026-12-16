@@ -8,7 +8,7 @@ example, update that file.
 
 This repository contains the maintained list of runnable SwiftTUI example apps.
 Each example has one directory and one README. The examples exercise public
-products such as `SwiftTUI`, `SwiftTUIRuntime`, and `SwiftUIHost`. They also
+products such as `SwiftTUI`, `SwiftTUIRuntime`, and `SwiftTUICLI`. They also
 use the `SwiftTUICharts` product from the separate
 `swift-tui-charts` package. Terminal embedding examples use
 `SwiftTUITerminalView` from `swift-tui-terminal-view`. Use the README roster for the run and test commands
@@ -49,7 +49,8 @@ dispatches with `release_builds=true`.
   [`swift-tui-counter-demo`](https://github.com/SwiftTUI/swift-tui-counter-demo).
   Every example here is a small, uniform demo covered by the roster — no
   per-example agent file needed.
-- `SwiftUIExample` is a native Apple app (`open SwiftUIExample/...xcodeproj`).
+- `LayoutsSwiftUI` is an independent Apple SwiftUI reference catalog. Its tests
+  compare the catalog IDs, order and markers with `layouts`.
 
 ## Conventions
 

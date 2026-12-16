@@ -1,13 +1,7 @@
 name: Framework HEAD seam
 
-# Builds and tests the examples against the `main` branches of swift-tui and
-# swift-tui-charts (the coordination repo's plan 2026-08-25-001 Stage 3e). This seam —
-# examples vs framework HEAD — is where a framework change first meets real
-# consumer code; it used to run in the coordination repo on every
-# root push, where it completed on 29% of runs. Here it runs on free minutes
-# every six hours and skips itself in under a minute when none of its three
-# inputs (this repo's main, swift-tui main, swift-tui-charts main) has moved
-# since its last green run (the lane-verdict cache probe, plan §6).
+# Check the examples against the framework, Charts and TerminalView every
+# six hours. Skip a run when all four repositories match the last green run.
 #
 # The committed manifests are never modified: Scripts/localize_siblings.sh
 # clones the siblings, copies this repository into a throwaway directory,
@@ -99,9 +93,9 @@ jobs:
         shell: bash
         run: swift-tui-examples/Scripts/install_swift_toolchain_ci.sh swift-tui-examples/.swift-version
 
-      # Keyed on the probe's input key (examples + swift-tui + charts SHAs)
+      # Keyed on the probe's input key (examples + sibling SHAs)
       # with a prefix fallback. The localize script stamps the scratch with
-      # the two sibling revisions and purges it whenever either moved, so a
+      # the three sibling revisions and purges it whenever one moves, so a
       # prefix hit only buys an incremental build when the framework did not
       # change — SwiftPM does not invalidate consumer objects across module
       # surgery in a local sibling.

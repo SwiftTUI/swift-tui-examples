@@ -15,8 +15,7 @@ Pick by what you want to see, then run one command:
   charts, images, animated GIFs, popovers, and physics in a single terminal app.
 - **One source on every host**: clone the `1.0.0-dev` branch of
   [the counter demo](https://github.com/SwiftTUI/swift-tui-counter-demo/tree/1.0.0-dev)
-  to run the same `CounterView` in a terminal, a native SwiftUI window or
-  the browser.
+  to run the same `CounterView` in a terminal or the browser.
 - **The smallest possible start**: read [`minimal`](minimal), one
   `RenderOnce.print(...)` with no app runtime and no argument parser.
 - **A polished document reader**: run [`mrkdwn`](mrkdwn) for complete GFM
@@ -34,9 +33,7 @@ proves, or jump straight to a package in [By product](#by-product).
   against the repository pinned toolchain. If Swift 6.4.x is active through
   Xcode 27 or `PATH`, remove the `swiftly run` prefix. Then run the bare
   `swift ...` command.
-- **Xcode 27 or newer** for the `SwiftUIExample` Xcode project. Its package
-  resolver must support Swift tools 6.4. The repository gate selects the
-  Swiftly-managed compiler explicitly for this build.
+- **macOS 15 or later** for the Apple SwiftUI layout reference.
 
 Run from the repo root unless a local README says otherwise.
 
@@ -49,8 +46,8 @@ swiftly run swift run --package-path gallery gallery-demo   # the full workbench
 swiftly run swift run --package-path minimal minimal        # the smallest path
 ```
 
-This is the unreleased `1.0.0-dev` line. The Swift packages and Xcode project
-use the same branch of their SwiftTUI dependencies over HTTPS. The committed
+This is the unreleased `1.0.0-dev` line. The Swift packages use the same
+branch of their SwiftTUI dependencies over HTTPS. The committed
 locks select the tested revisions. No other checkout is needed. Third-party
 dependencies such as `swift-markdown` retain their release requirements.
 
@@ -64,7 +61,7 @@ dependencies such as `swift-markdown` retain their release requirements.
 | [argparse](argparse) | Terminal | `SwiftTUICommand` conformance, consumer flags, standard SwiftTUI flags, and completions in one app type | `swiftly run swift run --package-path argparse argparse-demo --help` |
 | [gallery](gallery) | Terminal+Web | Primary component workbench: tabs, controls, the style system (all 28 open style families, built-ins beside custom conformances), palette, text input, scroll commands, charts, images, animated GIFs, file drop, popovers, and logo-breaker physics | `swiftly run swift run --package-path gallery gallery-demo` |
 | [layouts](layouts) | Terminal | SwiftTUI layout catalog with behavior tests for stacks, frames, geometry, scrolling, overlays, shapes, matched geometry, and custom layouts | `swiftly run swift run --package-path layouts layouts-demo` |
-| [LayoutsSwiftUI](LayoutsSwiftUI) | Native SwiftUI | Native SwiftUI layout catalog beside the embedded SwiftTUI catalog through `SwiftUIHost` | `swiftly run swift run --package-path LayoutsSwiftUI layouts-swiftui-demo` |
+| [LayoutsSwiftUI](LayoutsSwiftUI) | Native SwiftUI | Apple SwiftUI reference layouts with matching IDs for comparison with [layouts](layouts) | `swiftly run swift run --package-path LayoutsSwiftUI layouts-swiftui-demo` |
 | [sextant](sextant) | Terminal | Miller-column browser and file previews through `SwiftTUITerminalView` / `TerminalProcessSession` | `swiftly run swift run --package-path sextant sextant` |
 | [terminal-workspace](terminal-workspace) | Terminal | Terminal multiplexer built on `SwiftTUITerminalView`, with an example-owned workspace layer: tabs, splits, retained sessions, command-palette actions, and persisted layout metadata | `swiftly run swift run --package-path terminal-workspace terminal-workspace` |
 | [mrkdwn](mrkdwn) | Terminal | Responsive CommonMark/GFM reader with outline, search, local-document history, XDG TOML themes, and bounded images | `swiftly run swift run --package-path mrkdwn mrkdwn README.md` |
@@ -72,8 +69,8 @@ dependencies such as `swift-markdown` retain their release requirements.
 | [git-viz](git-viz) | CLI | `SwiftTUICharts` over real git data, with a command for every chart primitive | `swiftly run swift run --package-path git-viz git-viz dashboard --path .` |
 | [gifcat](gifcat) | Terminal | `SwiftTUIAnimatedImage` playback, source GIF delays, regular-size image attachments, and row-major tiling of multiple GIFs | `swiftly run swift run --package-path gifcat gifcat gifeditor/nyan.gif` |
 | [gifeditor](gifeditor) | Terminal+Web | Full GIF editor: half-cell canvas, palette, tools, layers, timeline, pointer input, undo/redo, and GIF import/export | `swiftly run swift run --package-path gifeditor gifeditor` |
-| [SwiftUIExample](SwiftUIExample) | Native SwiftUI | SwiftUI host app embedding reusable SwiftTUI scenes through `SwiftUIHost` | `open SwiftUIExample/SwiftUIExample.xcodeproj` |
-| [swift-tui-counter-demo](https://github.com/SwiftTUI/swift-tui-counter-demo) | Multi-host | One shared `CounterView` runs in the terminal, embeds in a native SwiftUI window via `SwiftUIHost`, and ships as a static WASI browser bundle (the swifttui.sh live demo) | `git clone -b 1.0.0-dev https://github.com/SwiftTUI/swift-tui-counter-demo.git` |
+| [preview-readiness](preview-readiness) | Terminal | Real terminal input, tab state, animation completions and image opacity | `swiftly run swift run --package-path preview-readiness preview-readiness-terminal` |
+| [swift-tui-counter-demo](https://github.com/SwiftTUI/swift-tui-counter-demo) | Terminal+Web | One shared `CounterView` runs in the terminal and ships as a static WASI browser bundle (the swifttui.sh live demo) | `git clone -b 1.0.0-dev https://github.com/SwiftTUI/swift-tui-counter-demo.git` |
 | [WebHostExample](WebHostExample) | Terminal+Web | Smallest `SwiftTUI` convenience app: terminal by default, localhost browser host with `--web` | `swiftly run swift run --package-path WebHostExample WebHostExample --web` |
 
 ## By product
@@ -83,22 +80,19 @@ Already know the package you need? Jump straight to an example that uses it.
 | Product or package | Examples |
 | --- | --- |
 | `SwiftTUI` convenience surface | [argparse](argparse), [gallery](gallery), [layouts](layouts), [sextant](sextant), [terminal-workspace](terminal-workspace), [mrkdwn](mrkdwn), [csvui](csvui), [gifcat](gifcat), [gifeditor](gifeditor), [WebHostExample](WebHostExample) |
-| `SwiftTUIRuntime` / host-managed scenes | [gallery](gallery), [swift-tui-counter-demo](https://github.com/SwiftTUI/swift-tui-counter-demo) |
-| `SwiftTUICLI` / one-shot rendering and terminal launch | [minimal](minimal), [git-viz](git-viz) |
+| `SwiftTUIRuntime` / host-managed scenes | [gallery](gallery), [preview-readiness](preview-readiness), [swift-tui-counter-demo](https://github.com/SwiftTUI/swift-tui-counter-demo) |
+| `SwiftTUICLI` / one-shot rendering and terminal launch | [minimal](minimal), [git-viz](git-viz), [preview-readiness](preview-readiness) |
 | `SwiftTUIArguments` / `SwiftTUICommand` | [argparse](argparse), [gallery](gallery), [gifeditor](gifeditor), [git-viz](git-viz) |
 | `SwiftTUICharts` (separate [`swift-tui-charts`](https://github.com/SwiftTUI/swift-tui-charts) package) | [git-viz](git-viz), [gallery](gallery), [layouts](layouts) |
 | `SwiftTUIAnimatedImage` | Included by `SwiftTUI`. Used directly by [gifcat](gifcat) and [gallery](gallery) |
 | `SwiftTUITerminalView` | [sextant](sextant), [terminal-workspace](terminal-workspace) |
-| `SwiftUIHost` | [SwiftUIExample](SwiftUIExample), [swift-tui-counter-demo](https://github.com/SwiftTUI/swift-tui-counter-demo) |
 | `SwiftTUIWebHostCLI` | Included by `SwiftTUI`. Used directly by [gifeditor](gifeditor) |
 | `SwiftTUIWASI`, `@swifttui/web`, `@swifttui/build` | [swift-tui-counter-demo](https://github.com/SwiftTUI/swift-tui-counter-demo) (own repo, the swifttui.sh live demo) |
 
 The [coverage document](docs/EXAMPLE-COVERAGE.md) contains the full matrix,
 category definitions, gate contract, and new-example checklist. Read the
 [DocC reference](https://swifttui.sh/docs/documentation/) for the APIs behind
-these demos. The native SwiftUI host lives in
-[`swift-tui-swiftui`](https://github.com/SwiftTUI/swift-tui-swiftui) and the
-browser packages live in
+these demos. The browser packages live in
 [`swift-tui-web`](https://github.com/SwiftTUI/swift-tui-web).
 
 ## Tests
@@ -106,8 +100,8 @@ browser packages live in
 Run checks locally on `1.0.0-dev`. The CI schedules below apply to `main`.
 
 - **Framework seam** (`bun run check:linux`, every push and pull request):
-  builds every package in debug and runs the suites that exercise SwiftTUI
-  behaviour — WebHostExample, mrkdwn's view/model/journey suites, csvui's
+  builds the Linux-compatible packages in debug and runs the suites that
+  exercise SwiftTUI behaviour — WebHostExample, mrkdwn's view/model/journey suites, csvui's
   view-contract and journey suites, gallery, gifcat. Every step runs under a
   silence watchdog (`Scripts/lib/step_watchdog.sh`), so a hang is killed with
   a thread dump after minutes instead of running to the job cap.
@@ -118,12 +112,16 @@ Run checks locally on `1.0.0-dev`. The CI schedules below apply to `main`.
 - **Framework HEAD seam** (`.github/workflows/framework-head.yml`, every six
   hours, skipped when nothing landed): the framework-seam lane against the
   current sibling sources. On this branch, the script selects `1.0.0-dev`
-  for SwiftTUI, Charts, TerminalView and the SwiftUI host.
+  for SwiftTUI, Charts and TerminalView.
   `Scripts/localize_siblings.sh` clones the siblings, copies this repository
   into a throwaway directory, rewrites the copy's manifests to local paths,
   and runs the gate there. Committed manifests stay unchanged.
 
 To test one example, run `swiftly run swift test --package-path <example>`.
+Run `Scripts/preview_readiness_terminal_journey.sh` for the opt-in terminal
+journey. On macOS, `bun run check:macos` also builds the Apple SwiftUI
+reference and checks that the two layout catalogs match.
+
 Release-configuration builds (`bun run check:release`) run on tags and explicit
 release-build dispatches. The macOS lane also runs on main pushes. To validate
 the complete release build before tagging:

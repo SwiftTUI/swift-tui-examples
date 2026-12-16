@@ -11,5 +11,4 @@ coverage/
 *.lcov
 .cache/
 *.tsbuildinfo
-SwiftUIExample/SwiftUIExample.xcodeproj/xcuserdata/
 *.d.ts 

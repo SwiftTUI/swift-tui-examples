@@ -1,6 +1,6 @@
 import Dispatch
 import Foundation
-import SwiftTUICore
+import SwiftTUIRuntime
 @_spi(Testing) import SwiftTUITestSupport
 import Testing
 
@@ -18,7 +18,7 @@ import Testing
 private let terminalJourneyEnabled =
   ProcessInfo.processInfo.environment["SWIFTTUI_PREVIEW_READINESS_TERMINAL_JOURNEY"] == "1"
 private let terminalJourneyComment: Comment =
-  "Real executable/PTY journey; run Scripts/run_preview_readiness_terminal_journey.sh."
+  "Real executable/PTY journey; run Scripts/preview_readiness_terminal_journey.sh."
 
 @MainActor
 @Suite(.serialized)

@@ -5,7 +5,6 @@ set -eu
 repo_root=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)
 framework_root=${SWIFTTUI_CHECKOUT:-}
 swiftpm_scratch=${SWIFTTUI_EXAMPLES_SWIFTPM_SCRATCH:-}
-xcode_derived_data=${SWIFTTUI_EXAMPLES_XCODE_DERIVED_DATA:-}
 runtime_tmpdir=
 mrkdwn_package_path="$repo_root/mrkdwn"
 csvui_package_path="$repo_root/csvui"
@@ -97,9 +96,8 @@ not modified.
 Set SWIFTTUI_EXAMPLES_SWIFTPM_SCRATCH to reuse one sequential SwiftPM scratch
 directory across the example package builds. Do not share that directory across
 parallel check runs.
-Set SWIFTTUI_EXAMPLES_XCODE_DERIVED_DATA to reuse an Xcode DerivedData path for
-the macOS app build.
-Layouts behavior, raster, catalog and geometry tests run on both native paths.
+The Linux lane checks layout behavior, raster output and geometry.
+The macOS lane compares the SwiftTUI and Apple SwiftUI layout catalogs.
 
 Every step runs under a silence watchdog: SWIFTTUI_EXAMPLES_STEP_TIMEOUT_SECONDS
 (default 600) bounds build steps, SWIFTTUI_EXAMPLES_TEST_STEP_TIMEOUT_SECONDS
@@ -254,9 +252,6 @@ validate_timeout_configuration
 require_command swiftly
 if run_linux_suite || run_macos_suite; then
   require_command python3
-fi
-if run_macos_suite; then
-  require_command xcodebuild
 fi
 if [ -n "$framework_root" ]; then
   require_checkout "$framework_root" "swift-tui"
@@ -580,37 +575,6 @@ print_failures() {
   IFS=$OLD_IFS
 }
 
-run_xcodebuild_swiftui_example() {
-  # xcodebuild does not select the compiler from PATH. Pin Swift to the same
-  # released compiler as SwiftPM while Xcode supplies the SDK and linker.
-  swift_compiler=$(swiftly run which swiftc)
-  set -- \
-    xcodebuild \
-    -project SwiftUIExample/SwiftUIExample.xcodeproj \
-    -scheme SwiftUIExample \
-    -configuration Debug \
-    -destination generic/platform=macOS
-
-  if [ -n "$xcode_derived_data" ]; then
-    set -- "$@" -derivedDataPath "$xcode_derived_data"
-  fi
-
-  set -- "$@" \
-    CODE_SIGNING_ALLOWED=NO \
-    CODE_SIGNING_REQUIRED=NO \
-    CODE_SIGN_IDENTITY= \
-    SWIFT_EXEC="$swift_compiler" \
-    SWIFT_SUPPRESS_WARNINGS=NO
-
-  if [ "$skip_clean" -eq 0 ]; then
-    set -- "$@" clean build
-  else
-    set -- "$@" build
-  fi
-
-  "$@"
-}
-
 run_layouts_tests() {
   run_test_step \
     "Test layouts" \
@@ -639,7 +603,7 @@ run_linux_examples() {
       "git-viz" \
       "terminal-workspace" \
       "layouts" \
-      "SwiftUIExample/TerminalApp" \
+      "preview-readiness" \
       "WebHostExample"; do
       run_step \
         "Clean $package_path" \
@@ -684,7 +648,8 @@ run_linux_examples() {
       "gifcat" \
       "gifeditor" \
       "git-viz" \
-      "terminal-workspace"; do
+      "terminal-workspace" \
+      "preview-readiness"; do
       run_step \
         "Build $package_path$configuration_label" \
         "$repo_root" \
@@ -719,11 +684,6 @@ run_linux_examples() {
       run_swift build "$@" --package-path layouts
 
     if [ "$configuration" = debug ]; then
-      run_step \
-        "Build SwiftUIExample/TerminalApp" \
-        "$repo_root" \
-        run_swift build --package-path SwiftUIExample/TerminalApp
-
       run_step \
         "Build WebHostExample" \
         "$repo_root" \
@@ -792,9 +752,9 @@ run_macos_examples() {
     fi
 
     run_step \
-      "Clean SwiftUIExample/TerminalApp" \
+      "Clean preview-readiness" \
       "$repo_root" \
-      run_swift package clean --package-path SwiftUIExample/TerminalApp
+      run_swift package clean --package-path preview-readiness
 
     run_step \
       "Clean LayoutsSwiftUI" \
@@ -815,9 +775,9 @@ run_macos_examples() {
   print_section "macOS build-only coverage"
 
   run_step \
-    "Build SwiftUIExample/TerminalApp" \
+    "Build preview-readiness" \
     "$repo_root" \
-    run_swift build --package-path SwiftUIExample/TerminalApp
+    run_swift build --package-path preview-readiness
 
   run_step \
     "Build LayoutsSwiftUI" \
@@ -866,10 +826,10 @@ run_macos_examples() {
     "$repo_root" \
     run_mrkdwn_view_tests
 
-  run_step \
-    "Build SwiftUIExample macOS app" \
+  run_test_step \
+    "Compare the layout catalogs" \
     "$repo_root" \
-    run_xcodebuild_swiftui_example
+    run_swift test --package-path LayoutsSwiftUI --no-parallel --filter CatalogParityTests
 
   # The gallery suite is the only end-to-end coverage of seam-hosted
   # interactivity, and it has trapped on macOS (signal 5 in the org native

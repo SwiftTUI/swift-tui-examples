@@ -4,17 +4,16 @@ set -euo pipefail
 # Framework HEAD seam (plan 2026-08-25-001 Stage 3e).
 #
 # Builds and tests this repository's examples against the 1.0.0-dev branches of
-# the framework, Charts, TerminalView and the SwiftUI host. This is the
-# seam where a framework change first meets real consumer code, and the one
+# the framework, Charts and TerminalView. This is the seam where a
+# framework change first meets real consumer code, and the one
 # place the identity-churn bug class historically surfaced (org survey F22).
 #
 # The committed manifests are never touched. The script copies the repository
-# into a throwaway work directory, clones (or accepts) the four siblings, and
+# into a throwaway work directory, clones (or accepts) the three siblings, and
 # rewrites the COPY's Package.swift files so every
 #   .package(url: "https://github.com/SwiftTUI/swift-tui(.git)?", <requirement>)
 #   .package(url: "https://github.com/SwiftTUI/swift-tui-charts(.git)?", <requirement>)
 #   .package(url: "https://github.com/SwiftTUI/swift-tui-terminal-view(.git)?", <requirement>)
-#   .package(url: "https://github.com/SwiftTUI/swift-tui-swiftui(.git)?", <requirement>)
 # becomes a local `path:` dependency. The libraries' swift-tui pins are
 # localized the same way, so all siblings resolve to one swift-tui tree. The
 # rewrite is verified afterwards: a sibling URL that survives in any copied
@@ -29,12 +28,12 @@ set -euo pipefail
 #
 # Usage:
 #   Scripts/localize_siblings.sh --work-dir <dir> [--swift-tui <checkout>]
-#       [--charts <checkout>] [--terminal-view <checkout>] [--swiftui <checkout>] [--scratch <swiftpm-scratch>] [--no-check]
+#       [--charts <checkout>] [--terminal-view <checkout>] [--scratch <swiftpm-scratch>] [--no-check]
 #       [-- <check_examples.sh arguments>]
 #
-# Without --swift-tui/--charts/--terminal-view/--swiftui the siblings are cloned (depth 1, branch 1.0.0-dev)
+# Without --swift-tui/--charts/--terminal-view the siblings are cloned (depth 1, branch 1.0.0-dev)
 # into <work-dir>. With them, existing checkouts are used as-is (local runs).
-# The SwiftPM scratch is stamped with the four sibling revisions and purged
+# The SwiftPM scratch is stamped with the three sibling revisions and purged
 # when any changes: SwiftPM does not invalidate consumer objects whose
 # mangled references name a type's previous module, so a scratch reused across
 # framework module surgery links garbage (struct growth -> far SIGSEGV).
@@ -57,14 +56,13 @@ fail() {
 }
 
 usage() {
-  sed -n '3,40p' "$script_path" | sed 's/^# \{0,1\}//'
+  sed -n '3,/^script_source=/ { /^#/p; }' "$script_path" | sed 's/^# \{0,1\}//'
 }
 
 work_dir=""
 swift_tui_checkout=""
 charts_checkout=""
 terminal_view_checkout=""
-swiftui_checkout=""
 scratch_dir=""
 run_check=1
 check_arguments=()
@@ -89,11 +87,6 @@ while [[ $# -gt 0 ]]; do
     --terminal-view)
       [[ $# -ge 2 ]] || fail "--terminal-view needs a value"
       terminal_view_checkout=$2
-      shift 2
-      ;;
-    --swiftui)
-      [[ $# -ge 2 ]] || fail "--swiftui needs a value"
-      swiftui_checkout=$2
       shift 2
       ;;
     --scratch)
@@ -160,12 +153,6 @@ if [[ -z "$terminal_view_checkout" ]]; then
   terminal_view_checkout="$work_dir/checkouts/swift-tui-terminal-view"
   clone_sibling swift-tui-terminal-view "$terminal_view_checkout"
 fi
-if [[ -z "$swiftui_checkout" ]]; then
-  swiftui_checkout="$work_dir/checkouts/swift-tui-swiftui"
-  clone_sibling swift-tui-swiftui "$swiftui_checkout"
-fi
-[[ -f "$swiftui_checkout/Package.swift" ]] || fail "not a swift-tui-swiftui checkout: $swiftui_checkout"
-swiftui_checkout="$(cd "$swiftui_checkout" && pwd)"
 [[ -f "$swift_tui_checkout/Package.swift" ]] || fail "not a swift-tui checkout: $swift_tui_checkout"
 [[ -f "$charts_checkout/Package.swift" ]] || fail "not a swift-tui-charts checkout: $charts_checkout"
 [[ -f "$terminal_view_checkout/Package.swift" ]] || fail "not a swift-tui-terminal-view checkout: $terminal_view_checkout"
@@ -179,8 +166,6 @@ revision_of() {
 swift_tui_revision="$(revision_of "$swift_tui_checkout")"
 charts_revision="$(revision_of "$charts_checkout")"
 terminal_view_revision="$(revision_of "$terminal_view_checkout")"
-swiftui_revision="$(revision_of "$swiftui_checkout")"
-log "swift-tui-swiftui = $swiftui_revision ($swiftui_checkout)"
 log "swift-tui        = $swift_tui_revision ($swift_tui_checkout)"
 log "swift-tui-charts = $charts_revision ($charts_checkout)"
 log "swift-tui-terminal-view = $terminal_view_revision ($terminal_view_checkout)"
@@ -195,10 +180,8 @@ copy_library() {
 }
 copy_library "$charts_checkout" "$work_dir/swift-tui-charts"
 copy_library "$terminal_view_checkout" "$work_dir/swift-tui-terminal-view"
-copy_library "$swiftui_checkout" "$work_dir/swift-tui-swiftui"
 charts_checkout="$work_dir/swift-tui-charts"
 terminal_view_checkout="$work_dir/swift-tui-terminal-view"
-swiftui_checkout="$work_dir/swift-tui-swiftui"
 
 # Throwaway copy of this repository. Everything the gate reads comes from the
 # copy; the checked-in manifests are never modified.
@@ -215,7 +198,7 @@ mkdir -p "$examples_copy"
 # across several (the csvui/mrkdwn/charts manifests use the multi-line form).
 localize_manifest() {
   manifest=$1
-  python3 - "$manifest" "$swift_tui_checkout" "$charts_checkout" "$terminal_view_checkout" "$swiftui_checkout" <<'PY'
+  python3 - "$manifest" "$swift_tui_checkout" "$charts_checkout" "$terminal_view_checkout" <<'PY'
 import pathlib
 import re
 import sys
@@ -224,7 +207,6 @@ manifest = pathlib.Path(sys.argv[1])
 swift_tui = sys.argv[2]
 charts = sys.argv[3]
 terminal_view = sys.argv[4]
-swiftui = sys.argv[5]
 text = manifest.read_text(encoding="utf-8")
 
 requirement = r'(?:branch:\s*"1\.0\.0-dev"|exact:\s*"[^"]+"|from:\s*"[^"]+"|\.upToNext(?:Minor|Major)\(from:\s*"[^"]+"\))'
@@ -253,30 +235,27 @@ def localize(slug, path):
 
 # Most specific first: the swift-tui pattern is anchored on `swift-tui(.git)?"`
 # so it cannot match swift-tui-charts, but keep the order explicit anyway.
-swiftui_count = localize("swift-tui-swiftui", swiftui)
 terminal_view_count = localize("swift-tui-terminal-view", terminal_view)
 charts_count = localize("swift-tui-charts", charts)
 swift_tui_count = localize("swift-tui", swift_tui)
 manifest.write_text(text, encoding="utf-8")
-print(f"{manifest}: swift-tui x{swift_tui_count}, swift-tui-charts x{charts_count}, swift-tui-terminal-view x{terminal_view_count}, swift-tui-swiftui x{swiftui_count}")
+print(f"{manifest}: swift-tui x{swift_tui_count}, swift-tui-charts x{charts_count}, swift-tui-terminal-view x{terminal_view_count}")
 PY
 }
 
 log "localizing sibling dependencies"
 localize_manifest "$charts_checkout/Package.swift"
 localize_manifest "$terminal_view_checkout/Package.swift"
-localize_manifest "$swiftui_checkout/Package.swift"
 while IFS= read -r -d '' manifest; do
   localize_manifest "$manifest"
-done < <(find "$examples_copy" -name Package.swift -not -path '*/.build/*' -print0 | sort -z)
+done < <(find "$examples_copy" -type d -name .build -prune -o -name Package.swift -print0 | sort -z)
 
 # Fail loud on any surviving sibling pin. A manifest form this script does not
 # recognise must stop the run, not build the tag under a HEAD label.
 log "verifying no remote sibling survived"
 surviving="$(
-  grep -rn --include=Package.swift -E 'github\.com/SwiftTUI/swift-tui(-charts|-terminal-view|-swiftui)?(\.git)?"' \
-    "$examples_copy" "$charts_checkout/Package.swift" "$terminal_view_checkout/Package.swift" "$swiftui_checkout/Package.swift" 2>/dev/null \
-    | grep -v '/\.build/' || true
+  grep -rn --exclude-dir=.build --include=Package.swift -E 'github\.com/SwiftTUI/swift-tui(-charts|-terminal-view)?(\.git)?"' \
+    "$examples_copy" "$charts_checkout/Package.swift" "$terminal_view_checkout/Package.swift" 2>/dev/null || true
 )"
 if [[ -n "$surviving" ]]; then
   printf '%s\n' "$surviving" >&2
@@ -284,7 +263,7 @@ if [[ -n "$surviving" ]]; then
 fi
 # Sanity check in the other direction: the rewrite must have produced local
 # path dependencies, or the grep above proved nothing.
-localized_count="$(grep -rl --include=Package.swift -E '\.package\(name: "swift-tui(-charts|-terminal-view|-swiftui)?", path: ' "$examples_copy" | wc -l | tr -d '[:space:]')"
+localized_count="$(grep -rl --include=Package.swift -E '\.package\(name: "swift-tui(-charts|-terminal-view)?", path: ' "$examples_copy" | wc -l | tr -d '[:space:]')"
 [[ "$localized_count" -gt 0 ]] || fail "no manifest was localized; the examples copy at $examples_copy has no sibling dependencies?"
 log "localized $localized_count example manifest(s)"
 
@@ -292,7 +271,7 @@ log "localized $localized_count example manifest(s)"
 if [[ -n "$scratch_dir" ]]; then
   mkdir -p "$(dirname "$scratch_dir")"
   stamp_file="$scratch_dir/.swifttui-sibling-revisions"
-  stamp="swift-tui=$swift_tui_revision"$'\n'"swift-tui-charts=$charts_revision"$'\n'"swift-tui-terminal-view=$terminal_view_revision"$'\n'"swift-tui-swiftui=$swiftui_revision"
+  stamp="swift-tui=$swift_tui_revision"$'\n'"swift-tui-charts=$charts_revision"$'\n'"swift-tui-terminal-view=$terminal_view_revision"
   if [[ -e "$scratch_dir" && "$(cat "$stamp_file" 2>/dev/null || true)" != "$stamp" ]]; then
     log "sibling revisions changed; purging SwiftPM scratch $scratch_dir"
     rm -rf "$scratch_dir"

@@ -2,14 +2,8 @@
 
 import PackageDescription
 
-// SwiftUI port of `layouts`. The intent is to render the same
-// 56 layout-shape examples in real SwiftUI so the divergence-register
-// observations (`Divergences-And-Gaps.md` in swift-tui's SwiftTUIViews
-// DocC catalog) can be compared side-by-side with the embedded SwiftTUI
-// implementation. This package deliberately drops the test target
-// from the original — the original tests rasterise via SwiftTUI's
-// `DefaultRenderer` / `RasterSurface`, which has no SwiftUI public
-// equivalent.
+// The app renders the Apple SwiftUI reference catalog. The terminal package
+// supplies the source-snippet plugin and its catalog for parity tests.
 let package = Package(
   name: "layouts-swiftui-demo",
   platforms: [
@@ -28,9 +22,6 @@ let package = Package(
   ],
   dependencies: [
     .package(url: "https://github.com/JohnSundell/Splash.git", exact: "0.16.0"),
-    .package(url: "https://github.com/SwiftTUI/swift-tui.git", branch: "1.0.0-dev"),
-    .package(
-      url: "https://github.com/SwiftTUI/swift-tui-swiftui.git", branch: "1.0.0-dev"),
     .package(name: "layouts-demo", path: "../layouts"),
   ],
   targets: [
@@ -39,9 +30,6 @@ let package = Package(
       dependencies: [
         "SwiftUILayouts",
         .product(name: "Splash", package: "Splash"),
-        .product(name: "Layouts", package: "layouts-demo"),
-        .product(name: "SwiftTUIRuntime", package: "swift-tui"),
-        .product(name: "SwiftUIHost", package: "swift-tui-swiftui"),
       ],
       path: "Sources/LayoutsApp"
     ),

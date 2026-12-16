@@ -56,8 +56,9 @@ class DevelopmentDependencies(unittest.TestCase):
             (source / "Scripts").mkdir(parents=True)
             script = source / "Scripts/localize_siblings.sh"
             script.write_bytes((ROOT / "Scripts/localize_siblings.sh").read_bytes())
-            command = ["bash", str(script), "--work-dir", str(root / "out"), "--no-check"]
-            for option in ("swift-tui", "charts", "terminal-view", "swiftui"):
+            work = root / ".build" / "out"
+            command = ["bash", str(script), "--work-dir", str(work), "--no-check"]
+            for option in ("swift-tui", "charts", "terminal-view"):
                 sibling = root / option
                 sibling.mkdir()
                 (sibling / "Package.swift").write_text("")
@@ -65,10 +66,14 @@ class DevelopmentDependencies(unittest.TestCase):
             for kind, value in (("branch", BRANCH), ("branch", "main"), ("revision", "abc")):
                 (source / "Package.swift").write_text(
                     f'.package(url: "{URL}", {kind}: "{value}"),\n'
-                    f'.package(url: "{URL[:-4]}-swiftui.git", branch: "{BRANCH}")')
+                    f'.package(url: "{URL[:-4]}-charts.git", branch: "{BRANCH}"),\n'
+                    f'.package(url: "{URL[:-4]}-terminal-view.git", branch: "{BRANCH}")')
                 result = subprocess.run(command, capture_output=True, text=True)
                 if value == BRANCH:
                     self.assertEqual(result.returncode, 0, result.stderr)
+                    manifest = (work / "swift-tui-examples/Package.swift").read_text()
+                    for name in ("swift-tui", "swift-tui-charts", "swift-tui-terminal-view"):
+                        self.assertIn(f'.package(name: "{name}", path:', manifest)
                 else:
                     self.assertNotEqual(result.returncode, 0)
                     self.assertIn("un-localized", result.stderr)

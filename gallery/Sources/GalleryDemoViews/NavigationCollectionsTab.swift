@@ -133,7 +133,6 @@ struct NavigationCollectionsTab: View {
       title: "Examples",
       children: [
         .init(title: "Terminal"),
-        .init(title: "SwiftUI host"),
         .init(title: "Web/WASI"),
       ]
     ),
