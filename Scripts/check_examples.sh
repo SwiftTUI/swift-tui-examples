@@ -575,6 +575,15 @@ print_failures() {
   IFS=$OLD_IFS
 }
 
+run_editor_tests() {
+  for editor_example in text-editor composer; do
+    run_test_step \
+      "Test $editor_example" \
+      "$repo_root" \
+      run_swift test --package-path "$editor_example" --no-parallel
+  done
+}
+
 run_layouts_tests() {
   run_test_step \
     "Test layouts" \
@@ -595,6 +604,8 @@ run_linux_examples() {
       "minimal" \
       "hot-reload" \
       "equatable-demo" \
+      "text-editor" \
+      "composer" \
       "argparse" \
       "sextant" \
       "gallery" \
@@ -643,6 +654,8 @@ run_linux_examples() {
       "minimal" \
       "hot-reload" \
       "equatable-demo" \
+      "text-editor" \
+      "composer" \
       "argparse" \
       "sextant" \
       "gifcat" \
@@ -731,6 +744,7 @@ run_linux_examples() {
     run_swift test --package-path gifcat
 
   run_layouts_tests
+  run_editor_tests
 
   # Last on purpose: this is the invocation that parks at the 0.11.3 pin
   # (example_suites.sh). It stays on the hot path because it is real
@@ -750,6 +764,13 @@ run_macos_examples() {
         "$framework_root" \
         run_swift package clean
     fi
+
+    for editor_example in text-editor composer; do
+      run_step \
+        "Clean $editor_example" \
+        "$repo_root" \
+        run_swift package clean --package-path "$editor_example"
+    done
 
     run_step \
       "Clean preview-readiness" \
@@ -838,6 +859,7 @@ run_macos_examples() {
   # (suite=all) already covers it once in the roster section above.
   if [ "$suite" = "macos" ]; then
     print_section "macOS framework-seam tests"
+    run_editor_tests
 
     run_test_step \
       "Test gallery" \

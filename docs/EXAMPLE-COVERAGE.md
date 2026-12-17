@@ -28,6 +28,8 @@ target. Every other SwiftTUI product resolves from `swift-tui`.
 | --- | --- | --- | --- | --- | --- |
 | [minimal](../minimal) | Copyable tutorial | `SwiftTUICLI` | One-shot `RenderOnce.print(...)` rendering | Terminal CLI, no app runtime | Linux framework-seam gate builds debug (release on tags) |
 | [equatable-demo](../equatable-demo) | Copyable tutorial | `SwiftTUICLI` | `View.equatable()` memoized-body reuse: a stable panel reused across frames while a `@State` counter updates | Terminal app | Linux framework-seam gate builds debug (release on tags) |
+| [text-editor](../text-editor) | Copyable tutorial | `SwiftTUI` | Plain word wrapping, directed selection, Find, Undo, spelling and effective shortcut labels with `TextEditorReader` | Terminal app plus optional localhost WebHost | Linux debug and release builds, Linux and macOS framework tests |
+| [composer](../composer) | Copyable tutorial | `SwiftTUI` | Custom editor style and keymap, keyboard toolbar, submission, paste and draft recall at visual boundaries | Terminal app plus optional localhost WebHost | Linux debug and release builds, Linux and macOS framework tests |
 | [argparse](../argparse) | Copyable tutorial | `SwiftTUI` | `SwiftTUICommand` conformance, app flags, standard SwiftTUI flags, completions | Terminal CLI app | Linux framework-seam gate builds debug (release on tags) |
 | [gallery](../gallery) | Focused product sample and stress/regression sample | `SwiftTUI`, `SwiftTUIRuntime`, `SwiftTUIAnimatedImage`, `SwiftTUICharts` | Batteries-included terminal/WebHost launch and component workbench for tabs, controls, containers, presentation, navigation, collections, palette, input, focus context, pointer gestures, accessibility metadata, scrolling, charts, images, GIFs, file drop, popovers, a paged style-system workbench (all 28 open style families: built-ins beside a custom conformance each, plus scoping), a paged animation workbench (basics, transitions, matched geometry, keyframes, transactions), and logo-breaker physics | Terminal app plus optional localhost WebHost | Linux framework-seam gate builds debug (release on tags), runs stack-safety smoke checks, and runs the gallery suite. |
 | [layouts](../layouts) | Focused product sample and stress/regression sample | `SwiftTUI`, `SwiftTUIRuntime`, `SwiftTUICharts` | Layout catalog for stacks, frames, geometry, scrolling, overlays, shapes, matched geometry, and custom layouts | Terminal app | Linux framework-seam gate builds debug (release on tags). The complete `LayoutsTests` suite runs in the default Linux/macOS gate, including behavior/raster, catalog markers and `LayoutComparisonBoundsTests`. |
@@ -56,12 +58,12 @@ The terminal and browser/WASI counter lives in a separate repository,
   `WebHostExample`, `mrkdwn` (terminal lease and performance envelope, PTY
   journeys, and — last, because it parks at the 0.19.5 pin and pays the
   watchdog's bound — view contracts and viewer model),
-  `csvui` (view contracts, PTY journeys), `gallery`, and `gifcat`. Pass
+  `csvui` (view contracts, PTY journeys), `gallery`, `gifcat`, `text-editor` and `composer`. Pass
   `--release-builds` (`bun run check:release`) for the release configuration
   and the release stack-safety run; CI does that on release tags.
 - `bun run check:macos` builds the terminal readiness app and the Apple
   SwiftUI layout reference, compares both layout catalogs and runs the
-  `mrkdwn`, `csvui` and gallery framework suites.
+  `mrkdwn`, `csvui`, `gallery`, `text-editor` and `composer` framework suites.
 - `bun run check:focused` is the app-logic lane: the examples' own domain
   suites — `gifeditor`, `sextant`, `git-viz`, `terminal-workspace`, and the
   `mrkdwn`/`csvui` suites the framework-seam gate does not run. CI runs one

@@ -389,6 +389,16 @@ if ! grep -Fq -- "build --package-path preview-readiness --scratch-path $scratch
   exit 1
 fi
 
+for editor_example in text-editor composer; do
+  for step in "build --package-path $editor_example" "test --package-path $editor_example --no-parallel"; do
+    if ! grep -Fq -- "$step --scratch-path $scratch_path" "$swiftly_log"; then
+      echo "Expected the Linux examples lane to run $step in the shared scratch path" >&2
+      cat "$swiftly_log" >&2
+      exit 1
+    fi
+  done
+done
+
 if ! grep -Fq -- "build --package-path minimal" "$swiftly_log"; then
   echo "Expected the Linux examples lane to build minimal" >&2
   cat "$swiftly_log" >&2
@@ -478,6 +488,14 @@ if ! grep -Fq -- "build --package-path preview-readiness --scratch-path $scratch
   cat "$swiftly_log" >&2
   exit 1
 fi
+
+for editor_example in text-editor composer; do
+  if ! grep -Fq -- "test --package-path $editor_example --no-parallel --scratch-path $scratch_path" "$swiftly_log"; then
+    echo "Expected the macOS examples lane to test $editor_example in the shared scratch path" >&2
+    cat "$swiftly_log" >&2
+    exit 1
+  fi
+done
 
 if ! grep -Fq -- "test --package-path LayoutsSwiftUI --no-parallel --filter CatalogParityTests" "$swiftly_log"; then
   echo "Expected the macOS examples lane to compare the layout catalogs" >&2

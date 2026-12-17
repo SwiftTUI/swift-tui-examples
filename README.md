@@ -18,6 +18,8 @@ Pick by what you want to see, then run one command:
   to run the same `CounterView` in a terminal or the browser.
 - **The smallest possible start**: read [`minimal`](minimal), one
   `RenderOnce.print(...)` with no app runtime and no argument parser.
+- Try [text-editor](text-editor) for wrapping, search and spelling or
+  [composer](composer) for keyboard shortcuts, toolbar actions and draft recall.
 - **A polished document reader**: run [`mrkdwn`](mrkdwn) for complete GFM
   compilation, responsive navigation, XDG theming, and bounded images.
 - **A terminal data workbench**: run [`csvui`](csvui) for lazy CSV/TSV viewing,
@@ -58,6 +60,8 @@ dependencies such as `swift-markdown` retain their release requirements.
 | [minimal](minimal) | CLI | Smallest `RenderOnce.print(...)` path for report-like CLI output, with no app runtime or argument parser | `swiftly run swift run --package-path minimal minimal` |
 | [hot-reload](hot-reload) | Terminal | Codable integer/reference counter with a guarded compiled-reload export and lifecycle probe | `swiftly run swift run --package-path hot-reload HotReloadDemo` |
 | [equatable-demo](equatable-demo) | Terminal | Smallest `View.equatable()` usage: a stable panel is memoized (reused across frames) while a counter updates | `swiftly run swift run --package-path equatable-demo EquatableDemo` |
+| [text-editor](text-editor) | Terminal+Web | Plain text editing with word wrap, search, spelling, undo, a searchable Edit menu and shortcut hints from the active editor | `swiftly run swift run --package-path text-editor text-editor` |
+| [composer](composer) | Terminal+Web | Styled multiline message composer with custom submit shortcuts, keyboard-accessible actions and draft recall | `swiftly run swift run --package-path composer composer` |
 | [argparse](argparse) | Terminal | `SwiftTUICommand` conformance, consumer flags, standard SwiftTUI flags, and completions in one app type | `swiftly run swift run --package-path argparse argparse-demo --help` |
 | [gallery](gallery) | Terminal+Web | Primary component workbench: tabs, controls, the style system (all 28 open style families, built-ins beside custom conformances), palette, text input, scroll commands, charts, images, animated GIFs, file drop, popovers, and logo-breaker physics | `swiftly run swift run --package-path gallery gallery-demo` |
 | [layouts](layouts) | Terminal | SwiftTUI layout catalog with behavior tests for stacks, frames, geometry, scrolling, overlays, shapes, matched geometry, and custom layouts | `swiftly run swift run --package-path layouts layouts-demo` |
@@ -79,7 +83,7 @@ Already know the package you need? Jump straight to an example that uses it.
 
 | Product or package | Examples |
 | --- | --- |
-| `SwiftTUI` convenience surface | [argparse](argparse), [gallery](gallery), [layouts](layouts), [sextant](sextant), [terminal-workspace](terminal-workspace), [mrkdwn](mrkdwn), [csvui](csvui), [gifcat](gifcat), [gifeditor](gifeditor), [WebHostExample](WebHostExample) |
+| `SwiftTUI` convenience surface | [text-editor](text-editor), [composer](composer), [argparse](argparse), [gallery](gallery), [layouts](layouts), [sextant](sextant), [terminal-workspace](terminal-workspace), [mrkdwn](mrkdwn), [csvui](csvui), [gifcat](gifcat), [gifeditor](gifeditor), [WebHostExample](WebHostExample) |
 | `SwiftTUIRuntime` / host-managed scenes | [gallery](gallery), [preview-readiness](preview-readiness), [swift-tui-counter-demo](https://github.com/SwiftTUI/swift-tui-counter-demo) |
 | `SwiftTUICLI` / one-shot rendering and terminal launch | [minimal](minimal), [git-viz](git-viz), [preview-readiness](preview-readiness) |
 | `SwiftTUIArguments` / `SwiftTUICommand` | [argparse](argparse), [gallery](gallery), [gifeditor](gifeditor), [git-viz](git-viz) |
@@ -102,7 +106,7 @@ Run checks locally on `1.0.0-dev`. The CI schedules below apply to `main`.
 - **Framework seam** (`bun run check:linux`, every push and pull request):
   builds the Linux-compatible packages in debug and runs the suites that
   exercise SwiftTUI behaviour — WebHostExample, mrkdwn's view/model/journey suites, csvui's
-  view-contract and journey suites, gallery, gifcat. Every step runs under a
+  view-contract and journey suites, gallery, gifcat, text-editor and composer. Every step runs under a
   silence watchdog (`Scripts/lib/step_watchdog.sh`), so a hang is killed with
   a thread dump after minutes instead of running to the job cap.
 - **App logic** (`bun run check:focused`, or `--package <name>` for one):
