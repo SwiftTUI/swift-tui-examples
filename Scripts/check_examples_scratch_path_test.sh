@@ -27,7 +27,7 @@ package_root_loop="$semantic_root/package-root-loop"
 
 mkdir -p \
   "$fake_bin" \
-  "$framework_root" \
+  "$framework_root" "$tmpdir/swift-tui-core" \
   "$web_root/packages/web" \
   "$wrong_framework_root" \
   "$public_runtime_root" \
@@ -49,8 +49,8 @@ for identity, contract in contract_module["PUBLIC_DEPENDENCIES"].items():
         "location": {"remote": [{"urlString": contract["url"]}]},
         "requirement": {"range": [{
             "lowerBound": contract["lower"],
-            "upperBound": contract_module["up_to_next_major" if identity == "swift-tui" else "up_to_next_minor"](contract["lower"]),
-        }]},
+            "upperBound": contract_module["up_to_next_minor"](contract["lower"]),
+        }]} if identity == "swift-markdown" else {"exact": [contract["resolved"]]},
     }]})
 with open(sys.argv[2], "w", encoding="utf-8") as handle:
     json.dump({"name": "mrkdwn", "dependencies": dependencies}, handle)
@@ -66,6 +66,7 @@ cat >"$overlay_dump" <<EOF
         "path": "$framework_root"
       }]
     },
+    {"fileSystem": [{"identity": "swift-tui-core", "path": "$tmpdir/swift-tui-core"}]},
     {
       "sourceControl": [{
         "identity": "swift-markdown",
@@ -104,7 +105,7 @@ for identity, contract in contracts.items():
             "location": contract["url"],
             "state": {
                 "revision": revision,
-                "version": contract.get("resolved", contract["lower"]),
+                "version": contract["resolved"],
             },
         }
     )

@@ -40,7 +40,7 @@ jobs:
         uses: ./.github/actions/lane-verdict-probe
         with:
           lane: framework-head
-          siblings: SwiftTUI/swift-tui SwiftTUI/swift-tui-charts SwiftTUI/swift-tui-terminal-view
+          siblings: SwiftTUI/swift-tui-core SwiftTUI/swift-tui SwiftTUI/swift-tui-charts SwiftTUI/swift-tui-terminal-view
 
   framework-head:
     name: Examples vs framework HEAD (Linux)

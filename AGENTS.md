@@ -14,8 +14,8 @@ use the `SwiftTUICharts` product from the separate
 `SwiftTUITerminalView` from `swift-tui-terminal-view`. Use the README roster for the run and test commands
 of each example.
 
-On `1.0.0-dev`, require SwiftTUI siblings over HTTPS with `branch: "1.0.0-dev"`
-and commit the tested lock files. Third parties keep their release requirements.
+Pin SwiftTUI packages exactly over HTTPS. Core uses `1.0.0-alpha.2` and the other
+packages use `1.0.0-alpha.1`. Commit the tested locks. Third parties keep their release requirements.
 `Scripts/localize_siblings.sh` rewrites a disposable copy for integration tests.
 Keep local sibling paths out of the committed manifests.
 

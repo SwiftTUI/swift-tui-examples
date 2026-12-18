@@ -13,8 +13,8 @@ Pick by what you want to see, then run one command:
 
 - **The most in one window**: run [`gallery`](gallery) for tabs, controls,
   charts, images, animated GIFs, popovers, and physics in a single terminal app.
-- **One source on every host**: clone the `1.0.0-dev` branch of
-  [the counter demo](https://github.com/SwiftTUI/swift-tui-counter-demo/tree/1.0.0-dev)
+- **One source on every host**: clone the `1.0.0-alpha.1` tag of
+  [the counter demo](https://github.com/SwiftTUI/swift-tui-counter-demo/tree/1.0.0-alpha.1)
   to run the same `CounterView` in a terminal or the browser.
 - **The smallest possible start**: read [`minimal`](minimal), one
   `RenderOnce.print(...)` with no app runtime and no argument parser.
@@ -42,14 +42,14 @@ Run from the repo root unless a local README says otherwise.
 ## Quick start
 
 ```bash
-git clone -b 1.0.0-dev https://github.com/SwiftTUI/swift-tui-examples.git
+git clone -b 1.0.0-alpha.1 https://github.com/SwiftTUI/swift-tui-examples.git
 cd swift-tui-examples
 swiftly run swift run --package-path gallery gallery-demo   # the full workbench
 swiftly run swift run --package-path minimal minimal        # the smallest path
 ```
 
-This is the unreleased `1.0.0-dev` line. The Swift packages use the same
-branch of their SwiftTUI dependencies over HTTPS. The committed
+The Swift packages select `1.0.0-alpha.2` for Core and `1.0.0-alpha.1` for the other SwiftTUI packages. Keep the exact
+pins when adapting an example. APIs may change between alphas. The committed
 locks select the tested revisions. No other checkout is needed. Third-party
 dependencies such as `swift-markdown` retain their release requirements.
 
@@ -74,7 +74,7 @@ dependencies such as `swift-markdown` retain their release requirements.
 | [gifcat](gifcat) | Terminal | `SwiftTUIAnimatedImage` playback, source GIF delays, regular-size image attachments, and row-major tiling of multiple GIFs | `swiftly run swift run --package-path gifcat gifcat gifeditor/nyan.gif` |
 | [gifeditor](gifeditor) | Terminal+Web | Full GIF editor: half-cell canvas, palette, tools, layers, timeline, pointer input, undo/redo, and GIF import/export | `swiftly run swift run --package-path gifeditor gifeditor` |
 | [preview-readiness](preview-readiness) | Terminal | Real terminal input, tab state, animation completions and image opacity | `swiftly run swift run --package-path preview-readiness preview-readiness-terminal` |
-| [swift-tui-counter-demo](https://github.com/SwiftTUI/swift-tui-counter-demo) | Terminal+Web | One shared `CounterView` runs in the terminal and ships as a static WASI browser bundle (the swifttui.sh live demo) | `git clone -b 1.0.0-dev https://github.com/SwiftTUI/swift-tui-counter-demo.git` |
+| [swift-tui-counter-demo](https://github.com/SwiftTUI/swift-tui-counter-demo) | Terminal+Web | One shared `CounterView` runs in the terminal and ships as a static WASI browser bundle (the swifttui.sh live demo) | `git clone -b 1.0.0-alpha.1 https://github.com/SwiftTUI/swift-tui-counter-demo.git` |
 | [WebHostExample](WebHostExample) | Terminal+Web | Smallest `SwiftTUI` convenience app: terminal by default, localhost browser host with `--web` | `swiftly run swift run --package-path WebHostExample WebHostExample --web` |
 
 ## By product
@@ -101,7 +101,7 @@ these demos. The browser packages live in
 
 ## Tests
 
-Run checks locally on `1.0.0-dev`. The CI schedules below apply to `main`.
+Run checks locally with the pinned toolchain. The CI schedules below apply to `main`.
 
 - **Framework seam** (`bun run check:linux`, every push and pull request):
   builds the Linux-compatible packages in debug and runs the suites that
@@ -115,8 +115,7 @@ Run checks locally on `1.0.0-dev`. The CI schedules below apply to `main`.
   when their package changes, on dispatch, and on release tags.
 - **Framework HEAD seam** (`.github/workflows/framework-head.yml`, every six
   hours, skipped when nothing landed): the framework-seam lane against the
-  current sibling sources. On this branch, the script selects `1.0.0-dev`
-  for SwiftTUI, Charts and TerminalView.
+  current sibling sources. The script selects `main` for core, the launcher, Charts and Terminal View.
   `Scripts/localize_siblings.sh` clones the siblings, copies this repository
   into a throwaway directory, rewrites the copy's manifests to local paths,
   and runs the gate there. Committed manifests stay unchanged.

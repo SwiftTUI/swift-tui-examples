@@ -75,7 +75,7 @@ usage() {
 Usage: Scripts/check_examples.sh [--linux-only|--macos-only] [--skip-clean] [--skip-bun-install] [--release-builds]
 
 Builds and tests the SwiftTUI example packages from this repository. By default
-the examples resolve the public 1.0.0-dev branches. No sibling checkouts are
+the examples resolve the pinned public alpha tags. No sibling checkouts are
 required.
 
 This is the framework-seam gate: every package is built (debug) and the suites

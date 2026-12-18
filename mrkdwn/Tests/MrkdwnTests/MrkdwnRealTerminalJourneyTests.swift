@@ -687,6 +687,7 @@ private func launchMrkdwn(
   process.currentDirectoryURL = workingDirectory
   var environment = ProcessInfo.processInfo.environment
   environment["TERM"] = "xterm-256color"
+  environment["SWIFTTUI_READER"] = "0"
   // Bazel intentionally provides a minimal test environment. Pin the child
   // terminal profile so assertions exercise the same Unicode presentation as
   // an ordinary interactive launch instead of framework ASCII fallbacks.
@@ -726,6 +727,19 @@ private func launchMrkdwnWithControllingTerminal(
     }
     defer { unsafe releaseCStringArray(argumentPointers) }
 
+    // forkpty inherits TERM=dumb from some build agents, which intentionally
+    // selects the sequential reader. This test exercises the full-screen UI.
+    // Prepare the strings before forking so the child only calls POSIX APIs.
+    var environment = ProcessInfo.processInfo.environment
+    environment["TERM"] = "xterm-256color"
+    environment["SWIFTTUI_READER"] = "0"
+    environment["LANG"] = "en_US.UTF-8"
+    environment["LC_ALL"] = "en_US.UTF-8"
+    guard
+      var environmentPointers = unsafe makeCStringArray(environment.map { "\($0.key)=\($0.value)" })
+    else { throw PTYFixtureFailure.unavailable }
+    defer { unsafe releaseCStringArray(environmentPointers) }
+
     var master: Int32 = -1
     var windowSize = winsize(
       ws_row: UInt16(max(1, size.height)),
@@ -737,15 +751,18 @@ private func launchMrkdwnWithControllingTerminal(
     let documentWriter = standardInput.fileHandleForWriting.fileDescriptor
     let processIdentifier = argumentPointers.withUnsafeMutableBufferPointer {
       argumentBuffer -> pid_t in
-      let child = unsafe forkpty(&master, nil, nil, &windowSize)
-      guard child == 0 else { return child }
-      guard dup2(documentReader, STDIN_FILENO) >= 0 else { _exit(97) }
-      if documentReader != STDIN_FILENO {
-        _ = close(documentReader)
+      environmentPointers.withUnsafeMutableBufferPointer { environmentBuffer -> pid_t in
+        let child = unsafe forkpty(&master, nil, nil, &windowSize)
+        guard child == 0 else { return child }
+        guard dup2(documentReader, STDIN_FILENO) >= 0 else { _exit(97) }
+        if documentReader != STDIN_FILENO {
+          _ = close(documentReader)
+        }
+        _ = close(documentWriter)
+        unsafe execve(
+          argumentBuffer[0]!, argumentBuffer.baseAddress!, environmentBuffer.baseAddress!)
+        _exit(98)
       }
-      _ = close(documentWriter)
-      unsafe execv(argumentBuffer[0]!, argumentBuffer.baseAddress!)
-      _exit(98)
     }
     guard processIdentifier > 0 else {
       throw RealTerminalJourneyError.operationFailed(

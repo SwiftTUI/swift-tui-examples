@@ -21,8 +21,12 @@ let package = Package(
   dependencies: [
     .package(
       url: "https://github.com/SwiftTUI/swift-tui.git",
-      branch: "1.0.0-dev"
-    )
+      exact: "1.0.0-alpha.1"
+    ),
+    .package(
+      url: "https://github.com/SwiftTUI/swift-tui-core.git",
+      exact: "1.0.0-alpha.2"
+    ),
   ],
   targets: [
     .target(
@@ -38,7 +42,7 @@ let package = Package(
         "CSVUI",
         .product(name: "SwiftTUI", package: "swift-tui"),
         .product(name: "SwiftTUICLI", package: "swift-tui"),
-        .product(name: "SwiftTUIProfiling", package: "swift-tui"),
+        .product(name: "SwiftTUIProfiling", package: "swift-tui-core"),
       ],
       swiftSettings: swiftSettings
     ),
@@ -47,7 +51,7 @@ let package = Package(
       dependencies: [
         "CSVUI",
         .product(name: "SwiftTUI", package: "swift-tui"),
-        .product(name: "SwiftTUITestSupport", package: "swift-tui"),
+        .product(name: "SwiftTUITestSupport", package: "swift-tui-core"),
       ],
       resources: [.copy("Fixtures")],
       swiftSettings: swiftSettings

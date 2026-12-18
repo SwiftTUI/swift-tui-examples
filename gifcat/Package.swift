@@ -19,13 +19,14 @@ let package = Package(
     ),
   ],
   dependencies: [
-    .package(url: "https://github.com/SwiftTUI/swift-tui.git", branch: "1.0.0-dev")
+    .package(url: "https://github.com/SwiftTUI/swift-tui.git", exact: "1.0.0-alpha.1"),
+    .package(url: "https://github.com/SwiftTUI/swift-tui-core.git", exact: "1.0.0-alpha.2"),
   ],
   targets: [
     .target(
       name: "GifCat",
       dependencies: [
-        .product(name: "SwiftTUIAnimatedImage", package: "swift-tui"),
+        .product(name: "SwiftTUIAnimatedImage", package: "swift-tui-core"),
         .product(name: "SwiftTUI", package: "swift-tui"),
       ]
     ),
@@ -40,9 +41,9 @@ let package = Package(
       name: "GifCatTests",
       dependencies: [
         "GifCat",
-        .product(name: "SwiftTUIAnimatedImage", package: "swift-tui"),
+        .product(name: "SwiftTUIAnimatedImage", package: "swift-tui-core"),
         .product(name: "SwiftTUI", package: "swift-tui"),
-        .product(name: "SwiftTUITestSupport", package: "swift-tui"),
+        .product(name: "SwiftTUITestSupport", package: "swift-tui-core"),
       ]
     ),
   ]

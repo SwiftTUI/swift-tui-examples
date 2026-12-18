@@ -19,9 +19,10 @@ let package = Package(
     ),
   ],
   dependencies: [
-    .package(url: "https://github.com/SwiftTUI/swift-tui.git", branch: "1.0.0-dev"),
+    .package(url: "https://github.com/SwiftTUI/swift-tui.git", exact: "1.0.0-alpha.1"),
+    .package(url: "https://github.com/SwiftTUI/swift-tui-core.git", exact: "1.0.0-alpha.2"),
     .package(
-      url: "https://github.com/SwiftTUI/swift-tui-charts.git", branch: "1.0.0-dev"),
+      url: "https://github.com/SwiftTUI/swift-tui-charts.git", exact: "1.0.0-alpha.1"),
   ],
   targets: [
     .executableTarget(
@@ -34,8 +35,8 @@ let package = Package(
     .target(
       name: "GalleryDemoViews",
       dependencies: [
-        .product(name: "SwiftTUIRuntime", package: "swift-tui"),
-        .product(name: "SwiftTUIAnimatedImage", package: "swift-tui"),
+        .product(name: "SwiftTUIRuntime", package: "swift-tui-core"),
+        .product(name: "SwiftTUIAnimatedImage", package: "swift-tui-core"),
         .product(name: "SwiftTUICharts", package: "swift-tui-charts"),
       ]
     ),
@@ -44,10 +45,10 @@ let package = Package(
       dependencies: [
         "GalleryDemoViews",
         .product(name: "SwiftTUI", package: "swift-tui"),
-        .product(name: "SwiftTUIAnimatedImage", package: "swift-tui"),
-        .product(name: "SwiftTUIProfiling", package: "swift-tui"),
-        .product(name: "SwiftTUIRuntime", package: "swift-tui"),
-        .product(name: "SwiftTUITestSupport", package: "swift-tui"),
+        .product(name: "SwiftTUIAnimatedImage", package: "swift-tui-core"),
+        .product(name: "SwiftTUIProfiling", package: "swift-tui-core"),
+        .product(name: "SwiftTUIRuntime", package: "swift-tui-core"),
+        .product(name: "SwiftTUITestSupport", package: "swift-tui-core"),
       ],
       resources: [.copy("Fixtures")]
     ),

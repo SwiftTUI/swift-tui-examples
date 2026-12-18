@@ -8,9 +8,9 @@ let package = Package(
     .executable(name: "git-viz", targets: ["GitViz"])
   ],
   dependencies: [
-    .package(url: "https://github.com/SwiftTUI/swift-tui.git", branch: "1.0.0-dev"),
+    .package(url: "https://github.com/SwiftTUI/swift-tui.git", exact: "1.0.0-alpha.1"),
     .package(
-      url: "https://github.com/SwiftTUI/swift-tui-charts.git", branch: "1.0.0-dev"),
+      url: "https://github.com/SwiftTUI/swift-tui-charts.git", exact: "1.0.0-alpha.1"),
   ],
   targets: [
     .executableTarget(

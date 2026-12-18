@@ -48,7 +48,8 @@ struct GalleryWebHostCompositionTests {
       encoding: .utf8
     )
 
-    #expect(galleryManifest.contains(".product(name: \"SwiftTUIRuntime\", package: \"swift-tui\")"))
+    #expect(
+      galleryManifest.contains(".product(name: \"SwiftTUIRuntime\", package: \"swift-tui-core\")"))
 
     for source in try swiftSources(
       under: packageRoot.appendingPathComponent("Sources/GalleryDemoViews")

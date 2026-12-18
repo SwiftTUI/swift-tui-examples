@@ -1,4 +1,4 @@
-"""Development-branch contracts for the examples with focused manifest checks."""
+"""Alpha contracts for the examples with focused manifest checks."""
 import json
 from pathlib import Path
 import runpy
@@ -19,35 +19,29 @@ class DevelopmentDependencies(unittest.TestCase):
             dump = json.loads(subprocess.check_output(
                 ["swiftly", "run", "swift", "package", "dump-package"], cwd=package))
             lock = json.loads((package / "Package.resolved").read_text())
-            dependency = next(item["sourceControl"][0] for item in dump["dependencies"]
-                              if item["sourceControl"][0]["identity"] == "swift-tui")
-            pin = next(p for p in lock["pins"] if p["identity"] == "swift-tui")
-            with self.subTest(package=name), tempfile.TemporaryDirectory() as tmp:
-                directory = Path(tmp)
-                for kind, value in (("branch", "main"), ("revision", "abc"), ("branch", BRANCH)):
-                    dependency["requirement"] = {kind: [value]}
-                    source = directory / "Package.swift"
-                    source.write_text(f'.package(url: "{URL}", {kind}: "{value}")')
-                    def localize():
-                        check["localize_manifest"](source, directory / "local", ROOT)
-
-                    if value != BRANCH:
+            check["validate_dump"](dump, None)
+            check["validate_lock"](package)
+            for identity in ("swift-tui", "swift-tui-core"):
+                dependency = next(item["sourceControl"][0] for item in dump["dependencies"]
+                                  if item["sourceControl"][0]["identity"] == identity)
+                pin = next(p for p in lock["pins"] if p["identity"] == identity)
+                with self.subTest(package=name, identity=identity), tempfile.TemporaryDirectory() as tmp:
+                    directory = Path(tmp)
+                    original = dependency["requirement"]
+                    state = pin["state"]
+                    for kind, value in (("branch", "main"), ("revision", "abc"), ("branch", BRANCH),
+                                        ("exact", "1.0.0-alpha.9")):
+                        dependency["requirement"] = {kind: [value]}
                         with self.assertRaises(check["ContractError"]):
                             check["validate_dump"](dump, None)
+                        pin["state"] = {"revision": "a" * 40, kind: value}
+                        (directory / "Package.resolved").write_text(json.dumps(lock))
                         with self.assertRaises(check["ContractError"]):
-                            localize()
-                        continue
-                    check["validate_dump"](dump, None)
-                    localize()
-                    self.assertIn('path:', (directory / "local").read_text())
-                for branch in ("main", BRANCH):
-                    pin["state"] = {"revision": "a" * 40, "branch": branch}
-                    (directory / "Package.resolved").write_text(json.dumps(lock))
-                    if branch == BRANCH:
-                        check["validate_lock"](directory, True)
-                    else:
-                        with self.assertRaises(check["ContractError"]):
-                            check["validate_lock"](directory, True)
+                            check["validate_lock"](directory)
+                    dependency["requirement"] = original
+                    pin["state"] = state
+                    check["localize_manifest"](package / "Package.swift", directory / "local", ROOT)
+                    self.assertEqual((directory / "local").read_text().count(".package(name:"), 2)
 
     def test_localize_copy(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -58,21 +52,22 @@ class DevelopmentDependencies(unittest.TestCase):
             script.write_bytes((ROOT / "Scripts/localize_siblings.sh").read_bytes())
             work = root / ".build" / "out"
             command = ["bash", str(script), "--work-dir", str(work), "--no-check"]
-            for option in ("swift-tui", "charts", "terminal-view"):
+            for option in ("swift-tui", "core", "charts", "terminal-view"):
                 sibling = root / option
                 sibling.mkdir()
                 (sibling / "Package.swift").write_text("")
                 command.extend(["--" + option, str(sibling)])
-            for kind, value in (("branch", BRANCH), ("branch", "main"), ("revision", "abc")):
+            for kind, value in (("exact", "1.0.0-alpha.1"), ("branch", BRANCH), ("branch", "main"), ("revision", "abc")):
                 (source / "Package.swift").write_text(
                     f'.package(url: "{URL}", {kind}: "{value}"),\n'
-                    f'.package(url: "{URL[:-4]}-charts.git", branch: "{BRANCH}"),\n'
-                    f'.package(url: "{URL[:-4]}-terminal-view.git", branch: "{BRANCH}")')
+                    f'.package(url: "{URL[:-4]}-core.git", exact: "1.0.0-alpha.2"),\n'
+                    f'.package(url: "{URL[:-4]}-charts.git", exact: "1.0.0-alpha.1"),\n'
+                    f'.package(url: "{URL[:-4]}-terminal-view.git", exact: "1.0.0-alpha.1")')
                 result = subprocess.run(command, capture_output=True, text=True)
-                if value == BRANCH:
+                if kind == "exact":
                     self.assertEqual(result.returncode, 0, result.stderr)
                     manifest = (work / "swift-tui-examples/Package.swift").read_text()
-                    for name in ("swift-tui", "swift-tui-charts", "swift-tui-terminal-view"):
+                    for name in ("swift-tui", "swift-tui-core", "swift-tui-charts", "swift-tui-terminal-view"):
                         self.assertIn(f'.package(name: "{name}", path:', manifest)
                 else:
                     self.assertNotEqual(result.returncode, 0)

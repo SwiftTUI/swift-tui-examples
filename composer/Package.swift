@@ -9,7 +9,8 @@ let package = Package(
     .executable(name: "composer", targets: ["ComposerExample"])
   ],
   dependencies: [
-    .package(url: "https://github.com/SwiftTUI/swift-tui.git", branch: "1.0.0-dev")
+    .package(url: "https://github.com/SwiftTUI/swift-tui.git", exact: "1.0.0-alpha.1"),
+    .package(url: "https://github.com/SwiftTUI/swift-tui-core.git", exact: "1.0.0-alpha.2"),
   ],
   targets: [
     .executableTarget(
@@ -20,7 +21,7 @@ let package = Package(
       name: "ComposerExampleTests",
       dependencies: [
         "ComposerExample",
-        .product(name: "SwiftTUITestSupport", package: "swift-tui"),
+        .product(name: "SwiftTUITestSupport", package: "swift-tui-core"),
       ]
     ),
   ],
