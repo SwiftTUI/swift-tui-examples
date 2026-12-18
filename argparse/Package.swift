@@ -9,7 +9,7 @@ let package = Package(
     .executable(name: "argparse-demo", targets: ["ArgParseDemo"])
   ],
   dependencies: [
-    .package(url: "https://github.com/SwiftTUI/swift-tui.git", exact: "1.0.0-alpha.1")
+    .package(url: "https://github.com/SwiftTUI/swift-tui.git", exact: "1.0.0-alpha.2")
   ],
   targets: [
     .executableTarget(

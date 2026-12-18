@@ -1,6 +1,6 @@
 # Compiled reload counter
 
-Run the counter normally with the `1.0.0-alpha.1` framework.
+Run the counter normally with the `1.0.0-alpha.2` framework.
 
 ```sh
 swiftly run swift run --package-path hot-reload HotReloadDemo
@@ -14,7 +14,7 @@ The opt-in `SWIFTTUI_HOT_RELOAD` compilation branch exports the root for the
 framework's `swifttui-dev` executable. Build the driver from the same launcher tag.
 
 ```sh
-git clone --branch 1.0.0-alpha.1 --depth 1 https://github.com/SwiftTUI/swift-tui.git
+git clone --branch 1.0.0-alpha.2 --depth 1 https://github.com/SwiftTUI/swift-tui.git
 (cd swift-tui && swiftly run swift build --product swifttui-dev)
 swift-tui/.build/debug/swifttui-dev --package-path hot-reload --product HotReloadDemo
 ```

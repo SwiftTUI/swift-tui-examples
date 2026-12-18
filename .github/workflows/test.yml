@@ -180,7 +180,7 @@ jobs:
         working-directory: swift-tui-examples
         env:
           RELEASE_BUILDS: ${{ (startsWith(github.ref, 'refs/tags/') || (github.event_name == 'workflow_dispatch' && inputs.release_builds)) && '--release-builds' || '' }}
-        run: Scripts/check_examples_linux.sh --skip-clean $RELEASE_BUILDS
+        run: Scripts/check_examples_linux.sh --skip-clean ${RELEASE_BUILDS:+"$RELEASE_BUILDS"}
 
   app-logic:
     name: App logic (${{ matrix.package }})
@@ -254,7 +254,7 @@ jobs:
 
   macos-examples:
     name: macOS examples
-    runs-on: xcode-27
+    runs-on: macos-26
     # Runs on pushes to main, on tags, and on demand (`workflow_dispatch` +
     # `run_macos`). Plan 2026-08-25-001 Stage 1e/5 had made this dispatch- and
     # tag-only on cost grounds, with the Linux lanes carrying the push signal;
@@ -264,16 +264,17 @@ jobs:
     if: >-
       ${{ (github.event_name == 'workflow_dispatch' && inputs.run_macos)
       || (github.event_name == 'push') }}
-    # Includes the gallery test suite (macOS focused smoke tests), not just
-    # builds — budget headroom for a cold SwiftPM cache.
-    timeout-minutes: 60
+    # A release dispatch exercises every package and all six app suites.
+    # Other events keep the focused Apple-platform checks.
+    timeout-minutes: ${{ inputs.release_builds && 120 || 60 }}
     env:
       SWIFTTUI_EXAMPLES_SWIFTPM_SCRATCH: ${{ github.workspace }}/swift-tui-examples/.build/shared-swiftpm-macos
-      # This job's `timeout-minutes` in seconds. The macOS defaults fit it
-      # (600 s bound + 300 s grace + 10 s kill grace = 910 s, absolute 2400 s),
-      # so declaring the cap here holds them to it as the numbers move.
-      SWIFTTUI_EXAMPLES_STEP_WATCHDOG_DEADLINE_SECONDS: "3600"
+      SWIFTTUI_EXAMPLES_STEP_WATCHDOG_DEADLINE_SECONDS: ${{ inputs.release_builds && '7200' || '3600' }}
     steps:
+      - name: Verify macOS 26 runtime
+        run: |
+          sw_vers
+          test "$(sw_vers -productVersion | cut -d. -f1)" = 26
       - name: Checkout examples
         uses: actions/checkout@v7
         with:
@@ -303,9 +304,17 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-examples-macos-build-
             ${{ runner.os }}-swiftpm-
+      - name: Run the complete release roster and app tests on macOS
+        if: inputs.release_builds
+        shell: bash
+        working-directory: swift-tui-examples
+        run: |
+          Scripts/check_examples.sh --skip-clean --release-builds
+          Scripts/check_examples_focused_tests.sh
       - name: Run macOS examples
+        if: ${{ !inputs.release_builds }}
         shell: bash
         working-directory: swift-tui-examples
         env:
           RELEASE_BUILDS: ${{ (startsWith(github.ref, 'refs/tags/') || (github.event_name == 'workflow_dispatch' && inputs.release_builds)) && '--release-builds' || '' }}
-        run: Scripts/check_examples_macos.sh --skip-clean $RELEASE_BUILDS
+        run: Scripts/check_examples_macos.sh --skip-clean ${RELEASE_BUILDS:+"$RELEASE_BUILDS"}
