@@ -37,26 +37,23 @@ struct ManifestContractTests {
     #expect(root["version"] as? Int == 3)
     let pins = try #require(root["pins"] as? [[String: Any]])
 
-    // Versions are derived from the authored SwiftPM range lower
-    // bounds in Package.swift rather than spelled out again here: a second
-    // copy of the version drifts the moment a release bumps only one of them,
-    // and the org bump tool deliberately never rewrites files under `Tests/`.
-    // The locations stay authored — a silently moved dependency URL must fail.
-    let manifestLowerBounds = try authoredLowerBounds(at: packageRoot)
-    let expected: [String: (location: String, version: String)] = [
-      "swift-markdown": (
-        "https://github.com/swiftlang/swift-markdown.git",
-        try #require(
-          manifestLowerBounds["https://github.com/swiftlang/swift-markdown.git"]
-        )
-      ),
-      "swift-tui": (
-        "https://github.com/SwiftTUI/swift-tui.git",
-        try #require(
-          manifestLowerBounds["https://github.com/SwiftTUI/swift-tui.git"]
-        )
-      ),
+    // Read the versions from the manifest, but check each provider URL
+    // independently so a change in ownership cannot silently pass.
+    let manifest = try String(
+      contentsOf: packageRoot.appendingPathComponent("Package.swift"), encoding: .utf8
+    )
+    let expected = [
+      "swift-markdown": "https://github.com/swiftlang/swift-markdown.git",
+      "swift-tui": "https://github.com/SwiftTUI/swift-tui.git",
+      "swift-tui-core": "https://github.com/SwiftTUI/swift-tui-core.git",
     ]
+    let exactPins = exactRequirements(in: manifest)
+    let markdown = try #require(
+      manifest.firstMatch(
+        of:
+          /\.package\(\s*url:\s*"https:\/\/github\.com\/swiftlang\/swift-markdown\.git"\s*,\s*\.upToNextMinor\(from:\s*"([^"]+)"\)\s*\)/
+      )
+    )
     let identities = Set(pins.compactMap { $0["identity"] as? String })
     #expect(Set(expected.keys).isSubset(of: identities))
     for pin in pins {
@@ -66,46 +63,27 @@ struct ManifestContractTests {
       #expect(state["version"] as? String != nil)
       #expect(state["branch"] == nil)
       #expect(state["revision"] as? String != nil)
-      if let contract = expected[identity] {
-        #expect(pin["location"] as? String == contract.location)
-        let selectedVersion = try #require(state["version"] as? String)
-        if identity == "swift-tui" {
-          #expect(isMajorCompatible(selectedVersion, from: contract.version))
-        } else {
-          #expect(selectedVersion == contract.version)
-        }
+      if let url = expected[identity] {
+        #expect(pin["location"] as? String == url)
+        let version =
+          identity == "swift-markdown" ? String(markdown.1) : try #require(exactPins[url])
+        #expect(state["version"] as? String == version)
       }
     }
   }
 
-  @Test("SwiftTUI lock updates stay within the declared major range")
-  func compatibleLockVersions() {
-    for version in ["0.21.0", "0.21.3", "0.22.1", "0.99.0"] {
-      #expect(isMajorCompatible(version, from: "0.21.0"))
-    }
-    for version in ["0.20.9", "1.0.0", "0.22.0-dev", "main", "0..21.0", "00.21.0"] {
-      #expect(!isMajorCompatible(version, from: "0.21.0"))
-    }
+  @Test("exact alpha requirements exclude ranges and branches")
+  func alphaRequirements() {
+    let manifest = """
+      .package(url: "core", exact: "1.0.0-alpha.2")
+      .package(url: "other", from: "1.0.0-alpha.2")
+      .package(url: "development", branch: "main")
+      """
+    #expect(exactRequirements(in: manifest) == ["core": "1.0.0-alpha.2"])
   }
 
-  private func isMajorCompatible(_ selected: String, from lower: String) -> Bool {
-    guard selected.wholeMatch(of: /(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)/) != nil
-    else {
-      return false
-    }
-    let version = selected.split(separator: ".").compactMap { Int($0) }
-    let floor = lower.split(separator: ".").compactMap { Int($0) }
-    guard version.count == 3, floor.count == 3 else { return false }
-    return version[0] == floor[0] && !version.lexicographicallyPrecedes(floor)
-  }
-
-  /// The authored SwiftPM range lower bounds in `Package.swift`,
-  /// keyed by dependency URL.
-  private func authoredLowerBounds(at packageRoot: URL) throws -> [String: String] {
-    let manifestURL = packageRoot.appendingPathComponent("Package.swift")
-    let manifest = try String(contentsOf: manifestURL, encoding: .utf8)
-    let declaration =
-      /\.package\(\s*url:\s*"([^"]+)"\s*,\s*\.upToNext(?:Minor|Major)\(from:\s*"([^"]+)"\)\s*\)/
+  private func exactRequirements(in manifest: String) -> [String: String] {
+    let declaration = /\.package\(\s*url:\s*"([^"]+)"\s*,\s*exact:\s*"([^"]+)"\s*\)/
     return Dictionary(
       manifest.matches(of: declaration).map { (String($0.1), String($0.2)) },
       uniquingKeysWith: { first, _ in first }
