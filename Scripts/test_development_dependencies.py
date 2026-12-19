@@ -57,12 +57,12 @@ class DevelopmentDependencies(unittest.TestCase):
                 sibling.mkdir()
                 (sibling / "Package.swift").write_text("")
                 command.extend(["--" + option, str(sibling)])
-            for kind, value in (("exact", "1.0.0-alpha.2"), ("branch", BRANCH), ("branch", "main"), ("revision", "abc")):
+            for kind, value in (("exact", "1.0.0-alpha.3"), ("branch", BRANCH), ("branch", "main"), ("revision", "abc")):
                 (source / "Package.swift").write_text(
                     f'.package(url: "{URL}", {kind}: "{value}"),\n'
-                    f'.package(url: "{URL[:-4]}-core.git", exact: "1.0.0-alpha.3"),\n'
-                    f'.package(url: "{URL[:-4]}-charts.git", exact: "1.0.0-alpha.2"),\n'
-                    f'.package(url: "{URL[:-4]}-terminal-view.git", exact: "1.0.0-alpha.2")')
+                    f'.package(url: "{URL[:-4]}-core.git", exact: "1.0.0-alpha.4"),\n'
+                    f'.package(url: "{URL[:-4]}-charts.git", exact: "1.0.0-alpha.3"),\n'
+                    f'.package(url: "{URL[:-4]}-terminal-view.git", exact: "1.0.0-alpha.3")')
                 result = subprocess.run(command, capture_output=True, text=True)
                 if kind == "exact":
                     self.assertEqual(result.returncode, 0, result.stderr)
