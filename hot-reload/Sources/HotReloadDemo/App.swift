@@ -1,5 +1,15 @@
-import Foundation
 import SwiftTUI
+
+#if os(Linux)
+  import FoundationEssentials
+  #if canImport(Glibc)
+    import Glibc
+  #elseif canImport(Musl)
+    import Musl
+  #endif
+#else
+  import Foundation
+#endif
 
 final class ReloadReference: Codable {
   var value: Int
@@ -64,14 +74,30 @@ struct ReloadRoot: View {
 @MainActor
 func recordReloadEvent(_ event: String, value: Int) {
   guard let path = ProcessInfo.processInfo.environment["SWIFTTUI_RELOAD_PROBE"] else { return }
-  let url = URL(fileURLWithPath: path)
-  if !FileManager.default.fileExists(atPath: path) {
-    _ = FileManager.default.createFile(atPath: path, contents: nil)
-  }
-  guard let file = try? FileHandle(forWritingTo: url) else { return }
-  defer { try? file.close() }
-  _ = try? file.seekToEnd()
-  try? file.write(contentsOf: Data("\(event) GEN-003 \(value)\n".utf8))
+  #if os(Linux)
+    let fd = path.withCString { open($0, O_WRONLY | O_APPEND | O_CREAT | O_CLOEXEC, 0o600) }
+    guard fd >= 0 else { return }
+    defer { _ = close(fd) }
+    let row = "\(event) GEN-003 \(value)\n"
+    row.withCString { bytes in
+      var offset = 0
+      while offset < row.utf8.count {
+        let count = write(fd, bytes.advanced(by: offset), row.utf8.count - offset)
+        if count == -1 && errno == EINTR { continue }
+        guard count > 0 else { return }
+        offset += count
+      }
+    }
+  #else
+    let url = URL(fileURLWithPath: path)
+    if !FileManager.default.fileExists(atPath: path) {
+      _ = FileManager.default.createFile(atPath: path, contents: nil)
+    }
+    guard let file = try? FileHandle(forWritingTo: url) else { return }
+    defer { try? file.close() }
+    _ = try? file.seekToEnd()
+    try? file.write(contentsOf: Data("\(event) GEN-003 \(value)\n".utf8))
+  #endif
 }
 
 @main struct HotReloadDemo: App {
@@ -79,8 +105,8 @@ func recordReloadEvent(_ event: String, value: Int) {
 }
 
 #if DEBUG && SWIFTTUI_HOT_RELOAD && (os(macOS) || os(Linux))
-@_cdecl("swifttui_hot_reload_root")
-@MainActor public func reloadRoot() -> UnsafeMutableRawPointer {
-  HotReloadExport.retainedRoot { ReloadRoot() }
-}
+  @_cdecl("swifttui_hot_reload_root")
+  @MainActor public func reloadRoot() -> UnsafeMutableRawPointer {
+    HotReloadExport.retainedRoot { ReloadRoot() }
+  }
 #endif

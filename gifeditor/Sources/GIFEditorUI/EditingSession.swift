@@ -1,6 +1,11 @@
-import Foundation
 import GIFEditorCore
 import SwiftTUI
+
+#if os(Linux)
+  import FoundationEssentials
+#else
+  import Foundation
+#endif
 
 /// Stable identity of one committed authoring state.
 public struct EditingGeneration: Hashable, Sendable {
@@ -1550,12 +1555,7 @@ public final class EditingSession {
   /// `RRGGBB`, uppercase — the spelling both the hex field in the palette
   /// editor and the status line use.
   static func hexLabel(for color: EditorColor) -> String {
-    String(
-      format: "%02X%02X%02X",
-      Int(color.red),
-      Int(color.green),
-      Int(color.blue)
-    )
+    color.rgbHexString
   }
 
   // MARK: - Canvas resize

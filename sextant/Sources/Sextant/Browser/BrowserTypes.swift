@@ -1,5 +1,10 @@
-import Foundation
 import SwiftTUITerminalView
+
+#if os(Linux)
+  import FoundationEssentials
+#else
+  import Foundation
+#endif
 
 struct DirectoryRequestID: Hashable, Sendable {
   let rawValue: UInt64

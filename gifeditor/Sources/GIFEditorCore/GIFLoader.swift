@@ -1,5 +1,10 @@
 import EditorGIF
-import Foundation
+
+#if os(Linux)
+  import FoundationEssentials
+#else
+  import Foundation
+#endif
 
 public enum GIFLoaderError: Error, Equatable {
   case unreadable(URL)

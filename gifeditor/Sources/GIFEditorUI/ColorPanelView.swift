@@ -39,6 +39,6 @@ struct ColorPanelView: View {
   }
 
   private func hex(_ c: EditorColor) -> String {
-    String(format: "%02X%02X%02X", c.red, c.green, c.blue)
+    c.rgbHexString
   }
 }

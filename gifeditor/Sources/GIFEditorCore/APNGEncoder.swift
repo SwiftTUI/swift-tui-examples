@@ -1,5 +1,3 @@
-import Foundation
-
 /// Writes an animated PNG from a document, reusing ``PNGEncoder``'s chunk
 /// layer verbatim.
 ///

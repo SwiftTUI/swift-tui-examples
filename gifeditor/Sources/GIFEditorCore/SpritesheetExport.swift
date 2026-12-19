@@ -1,4 +1,8 @@
-import Foundation
+#if os(Linux)
+  import FoundationEssentials
+#else
+  import Foundation
+#endif
 
 /// Where each frame of a document sits on a spritesheet.
 ///

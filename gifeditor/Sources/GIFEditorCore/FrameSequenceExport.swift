@@ -1,4 +1,8 @@
-import Foundation
+#if os(Linux)
+  import FoundationEssentials
+#else
+  import Foundation
+#endif
 
 /// One PNG per frame — the export a pipeline wants when the frames go
 /// into a texture packer, a diff, or a version-controlled asset folder

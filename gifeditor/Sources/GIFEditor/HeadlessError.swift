@@ -1,5 +1,10 @@
-import Foundation
 import GIFEditorCore
+
+#if os(Linux)
+  import FoundationEssentials
+#else
+  import Foundation
+#endif
 
 /// Why a headless subcommand stopped, and what the process exits with.
 ///

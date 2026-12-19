@@ -1,4 +1,3 @@
-import Foundation
 import GIFEditorCore
 import SwiftTUI
 
@@ -245,7 +244,7 @@ struct PaletteEditorSheetView: View {
   /// truncated, matching `PaletteImport.lospecHex` — an accidental alpha
   /// must not silently rewrite a slot's opacity.
   static func color(fromHex text: String) -> EditorColor? {
-    var digits = text.trimmingCharacters(in: .whitespaces)
+    var digits = text.editorTrimmed()
     if digits.hasPrefix("#") {
       digits.removeFirst()
     }
@@ -265,7 +264,7 @@ struct PaletteEditorSheetView: View {
   }
 
   private static func channel(_ text: String) -> UInt8? {
-    guard let value = Int(text.trimmingCharacters(in: .whitespaces)),
+    guard let value = Int(text.editorTrimmed()),
       (0...255).contains(value)
     else { return nil }
     return UInt8(value)

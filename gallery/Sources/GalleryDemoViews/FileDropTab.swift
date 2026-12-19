@@ -15,7 +15,7 @@ struct FileDropTab: View {
         Divider()
         VStack(alignment: .leading, spacing: 0) {
           ForEach(Array(droppedPaths.enumerated()), id: \.offset) { _, path in
-            let ext = path.components(separatedBy: ".").last
+            let ext = path.split(separator: ".", omittingEmptySubsequences: false).last
             if let ext, ext.lowercased() == "png" {
               Image(path: path)
             }

@@ -1,5 +1,3 @@
-import Foundation
-
 /// A dependency-free PNG writer for straight-alpha 8-bit RGBA images.
 ///
 /// PNG carries its pixel data in `IDAT` as a *zlib* stream, and zlib

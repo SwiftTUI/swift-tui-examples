@@ -10,6 +10,15 @@ import Testing
 @MainActor
 @Suite(.serialized)
 struct AnimationRegressionTests {
+  @Test("Fixed-point readouts preserve Foundation rounding and signs")
+  func fixedReadoutFormatting() {
+    for places in 0...3 {
+      for value in [-12.375, -0.0, 0, 0.125, 1.25, 2.5, 9.9999, Double.greatestFiniteMagnitude] {
+        #expect(fixedReadout(value, places: places) == String(format: "%.\(places)f", value))
+      }
+    }
+  }
+
   @Test(
     "AnimationsTab offset button commits animated offset on the Basics page")
   func animationsTabOffsetButtonCommitsAnimatedOffsetWhilePhaseAnimatorIsVisible()

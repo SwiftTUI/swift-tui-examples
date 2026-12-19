@@ -1,5 +1,3 @@
-import Foundation
-
 /// A pixel coordinate inside the canvas, with `(0, 0)` at the top-left.
 public struct PixelPoint: Hashable, Sendable, Codable {
   public var x: Int

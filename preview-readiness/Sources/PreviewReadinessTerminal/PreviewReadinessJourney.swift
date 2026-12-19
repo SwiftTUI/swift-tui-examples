@@ -1,5 +1,10 @@
-import Foundation
 import SwiftTUIRuntime
+
+#if os(Linux)
+  import FoundationEssentials
+#else
+  import Foundation
+#endif
 
 /// A small terminal scene for exercising the app and input APIs.
 struct PreviewReadinessApp: App {

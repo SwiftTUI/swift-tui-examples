@@ -13,8 +13,13 @@
 // (press the `tick` button or the spacebar; the static panel below the counter
 // is memoized across every tick).
 
-import Foundation
 import SwiftTUICLI
+
+#if os(Linux)
+  import FoundationEssentials
+#else
+  import Foundation
+#endif
 
 /// A large, static panel. Its only stored value is `title`, so the synthesized
 /// `Equatable` `==` is exact, and its body reads no dynamic state — making it a

@@ -1,4 +1,8 @@
-import Foundation
+#if os(Linux)
+  import FoundationEssentials
+#else
+  import Foundation
+#endif
 
 /// The community palette file formats the editor can read.
 ///
@@ -212,8 +216,8 @@ public enum PaletteImport {
     }
     normalized =
       normalized
-      .replacingOccurrences(of: "\r\n", with: "\n")
-      .replacingOccurrences(of: "\r", with: "\n")
+      .replacing("\r\n", with: "\n")
+      .replacing("\r", with: "\n")
     return
       normalized
       .split(separator: "\n", omittingEmptySubsequences: false)
@@ -225,6 +229,6 @@ public enum PaletteImport {
 extension StringProtocol {
   /// Leading/trailing spaces and tabs are noise in both formats.
   fileprivate var trimmed: String {
-    trimmingCharacters(in: .whitespaces)
+    String(self).editorTrimmed()
   }
 }

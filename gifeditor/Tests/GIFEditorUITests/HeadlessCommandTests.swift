@@ -20,6 +20,26 @@ import Testing
 /// that quietly skips there is a suite that is not run.
 @Suite("Headless subcommands")
 struct HeadlessCommandTests {
+  #if os(Linux)
+    @Test("path handling, color labels and one-decimal percentages preserve the Foundation output")
+    func linuxTextParity() {
+      for raw in ["~", "~/my project.gif", "~root/foo", "~swifttui-no-such-user/x", "a/~/b"] {
+        #expect(raw.expandingEditorTilde == (raw as NSString).expandingTildeInPath)
+      }
+      for raw in ["\t a b  ", "  \r\n雪\n", "\u{a0}É\u{2003}", " \u{301}x", "\t\n"] {
+        #expect(raw.editorTrimmed() == raw.trimmingCharacters(in: .whitespaces))
+        #expect(
+          raw.editorTrimmed(includingNewlines: true)
+            == raw.trimmingCharacters(in: .whitespacesAndNewlines))
+      }
+      for value in [-1.25, -0.0, 0, 1.15, 9.95, 50.05, 100, 12345.6789] {
+        #expect(HeadlessOptimize.percent(value) == String(format: "%.1f%%", value))
+      }
+      for value: UInt32 in [0, 1, 255, 0x100203, 0xccddee, 0xffffff] {
+        #expect(EditorColor(rgbHex: value).rgbHexString == String(format: "%06X", value))
+      }
+    }
+  #endif
 
   // MARK: - info
 

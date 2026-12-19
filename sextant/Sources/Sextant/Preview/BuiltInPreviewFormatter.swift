@@ -1,4 +1,8 @@
-public import Foundation
+#if os(Linux)
+  public import FoundationEssentials
+#else
+  public import Foundation
+#endif
 
 public struct BuiltInPreviewFormatter: Sendable {
   public static let maximumReadBytes = 256 * 1_024

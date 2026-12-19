@@ -1,5 +1,10 @@
-import Foundation
 public import SwiftTUIRuntime
+
+#if os(Linux)
+  import FoundationEssentials
+#else
+  import Foundation
+#endif
 
 /// The serializable process metadata for a terminal pane.
 public struct TerminalPaneSpec: Identifiable, Hashable, Codable, Sendable {

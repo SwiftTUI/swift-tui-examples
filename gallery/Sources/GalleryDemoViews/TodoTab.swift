@@ -15,8 +15,18 @@ struct TodoTab: View {
     items.filter { !$0.done }.count
   }
 
+  private var trimmedTitle: String {
+    func horizontalSpace(_ scalar: Unicode.Scalar) -> Bool {
+      scalar == "\t" || scalar.properties.generalCategory == .spaceSeparator
+    }
+    var scalars = draftTitle.unicodeScalars[...]
+    while let first = scalars.first, horizontalSpace(first) { scalars.removeFirst() }
+    while let last = scalars.last, horizontalSpace(last) { scalars.removeLast() }
+    return String(scalars)
+  }
+
   private var canAddDraft: Bool {
-    !draftTitle.trimmingCharacters(in: .whitespaces).isEmpty
+    !trimmedTitle.isEmpty
   }
 
   var body: some View {
@@ -127,7 +137,7 @@ struct TodoTab: View {
   }
 
   private func addDraft() {
-    let trimmed = draftTitle.trimmingCharacters(in: .whitespaces)
+    let trimmed = trimmedTitle
     guard !trimmed.isEmpty else { return }
     items.append(
       TodoItem(title: trimmed, priority: draftPriority)

@@ -1,6 +1,11 @@
-public import Foundation
 public import SwiftTUI
 public import SwiftTUITerminalView
+
+#if os(Linux)
+  public import FoundationEssentials
+#else
+  public import Foundation
+#endif
 
 public final class PreviewSessionHandle: Sendable, Identifiable {
   public typealias Start = @Sendable () async throws -> Void

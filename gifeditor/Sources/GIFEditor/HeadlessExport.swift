@@ -1,5 +1,10 @@
-import Foundation
 import GIFEditorCore
+
+#if os(Linux)
+  import FoundationEssentials
+#else
+  import Foundation
+#endif
 
 /// What `export` can turn a document into.
 ///
@@ -98,11 +103,11 @@ public enum HeadlessExport {
     input: URL,
     output: String?
   ) -> URL {
-    guard let output, !output.trimmingCharacters(in: .whitespaces).isEmpty else {
+    guard let output, !output.editorTrimmed().isEmpty else {
       return defaultDestination(for: format, input: input)
     }
 
-    let expanded = (output as NSString).expandingTildeInPath
+    let expanded = output.expandingEditorTilde
     let url =
       expanded.hasPrefix("/")
       ? URL(fileURLWithPath: expanded)
@@ -112,9 +117,9 @@ public enum HeadlessExport {
     // `frames` already wants a directory, so there is nothing to reinterpret.
     guard format != .frames else { return url }
 
-    var isDirectory: ObjCBool = false
-    let exists = FileManager.default.fileExists(atPath: url.path, isDirectory: &isDirectory)
-    let namesDirectory = (exists && isDirectory.boolValue) || expanded.hasSuffix("/")
+    let namesDirectory =
+      FileManager.default.editorDirectoryExists(atPath: url.path)
+      || expanded.hasSuffix("/")
     guard namesDirectory else { return url }
 
     let stem = baseName(for: input)

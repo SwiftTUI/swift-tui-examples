@@ -1,4 +1,8 @@
-import Foundation
+#if os(Linux)
+  import FoundationEssentials
+#else
+  import Foundation
+#endif
 
 /// Repository-level summary used by `git-viz info`.
 struct RepoInfo: Sendable, Hashable {

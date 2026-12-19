@@ -1,4 +1,8 @@
-import Foundation
+#if os(Linux)
+  import FoundationEssentials
+#else
+  import Foundation
+#endif
 
 enum SelectionMovement: Equatable, Sendable {
   case offset(Int)

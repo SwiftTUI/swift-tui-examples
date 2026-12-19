@@ -1,6 +1,11 @@
-import Foundation
 import GIFEditorCore
 import SwiftTUI
+
+#if os(Linux)
+  import FoundationEssentials
+#else
+  import Foundation
+#endif
 
 struct SaveGIFPreview: Equatable, Sendable {
   var frames: [Frame]

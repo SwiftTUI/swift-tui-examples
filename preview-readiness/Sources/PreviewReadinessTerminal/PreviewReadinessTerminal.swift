@@ -1,5 +1,10 @@
-import Foundation
 import SwiftTUICLI
+
+#if os(Linux)
+  import FoundationEssentials
+#else
+  import Foundation
+#endif
 
 @main
 struct PreviewReadinessTerminalCommand {

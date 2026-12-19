@@ -1,5 +1,3 @@
-import Foundation
-
 /// Deterministic color reduction for the import path.
 ///
 /// A GIF can carry up to 256 colors *per frame*, so the union across an

@@ -1,6 +1,11 @@
-import Foundation
 import SwiftTUIAnimatedImage
 import SwiftTUIRuntime
+
+#if os(Linux)
+  import FoundationEssentials
+#else
+  import Foundation
+#endif
 
 /// Showcases the ``Image`` primitive across its four rendering modes —
 /// intrinsic size, ``Image/resizable()`` stretch, ``Image/scaledToFit()``,

@@ -1,4 +1,3 @@
-import Foundation
 import SwiftTUI
 
 /// The autosave clock, on a view node of its own.

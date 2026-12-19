@@ -1,6 +1,11 @@
-import Foundation
 import GIFEditorCore
 import SwiftTUI
+
+#if os(Linux)
+  import FoundationEssentials
+#else
+  import Foundation
+#endif
 
 /// Public root view of the editor. Owns one `EditingSession` for the
 /// document's lifetime; everything below it renders from that model

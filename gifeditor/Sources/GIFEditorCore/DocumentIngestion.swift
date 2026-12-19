@@ -1,4 +1,8 @@
-import Foundation
+#if os(Linux)
+  import FoundationEssentials
+#else
+  import Foundation
+#endif
 
 /// The authoring format identified from externally supplied bytes.
 public enum DocumentKind: String, Hashable, Sendable, Codable {

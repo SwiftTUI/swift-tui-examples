@@ -1,5 +1,3 @@
-import Foundation
-
 /// An sRGB color stored as 8-bit-per-channel RGBA.
 ///
 /// `GIFEditorCore` deliberately avoids depending on the framework's much
@@ -26,6 +24,12 @@ public struct EditorColor: Hashable, Sendable, Codable {
       blue: UInt8(rgbHex & 0xFF),
       alpha: 255
     )
+  }
+
+  package var rgbHexString: String {
+    let value = UInt32(red) << 16 | UInt32(green) << 8 | UInt32(blue)
+    let digits = String(value, radix: 16, uppercase: true)
+    return String(repeating: "0", count: 6 - digits.count) + digits
   }
 
   public static let black = EditorColor(rgbHex: 0x000000)

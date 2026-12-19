@@ -1,4 +1,8 @@
-import Foundation
+#if os(Linux)
+  import FoundationEssentials
+#else
+  import Foundation
+#endif
 
 enum PreviewPipelineMode: Equatable, Sendable {
   case automatic

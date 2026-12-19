@@ -1,5 +1,3 @@
-import Foundation
-
 /// The core editing tools, plus eyedropper as a read-only picker.
 public enum EditorTool: String, Hashable, Sendable, CaseIterable, Codable {
   case pen

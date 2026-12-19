@@ -1,6 +1,11 @@
-import Foundation
 import SwiftTUI
 import TerminalWorkspace
+
+#if os(Linux)
+  import FoundationEssentials
+#else
+  import Foundation
+#endif
 
 public struct TerminalWorkspaceExampleView: View {
   @State private var workspace: TerminalWorkspaceState

@@ -1,4 +1,3 @@
-import Foundation
 import SwiftTUIRuntime
 
 /// The pages of the Animations tab. The raw value is the command-line key
@@ -245,7 +244,7 @@ public struct AnimationsTab: View {
   /// Fixed-point text for a readout. Negative zero is normalized so a
   /// settled value reads `0.0`, never `-0.0`.
   static func readout(_ value: Double, places: Int = 1) -> String {
-    let text = String(format: "%.\(places)f", value)
+    let text = fixedReadout(value, places: places)
     let negativeZero = "-0." + String(repeating: "0", count: places)
     return text == negativeZero ? String(text.dropFirst()) : text
   }

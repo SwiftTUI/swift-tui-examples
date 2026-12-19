@@ -9,6 +9,30 @@ import Testing
 @MainActor
 @Suite
 struct GifCatViewTests {
+  #if os(Linux)
+    @Test("tilde expansion matches Foundation for local, named and unknown homes")
+    func linuxTilde() {
+      let root = URL(fileURLWithPath: "/tmp", isDirectory: true)
+      for raw in ["~", "~/x y.gif", "~root/img.gif", "~swifttui-no-such-user/o.gif", "a/~/b"] {
+        let old = (raw as NSString).expandingTildeInPath
+        let expected = URL(fileURLWithPath: old, relativeTo: root).standardizedFileURL.path
+        #expect(GifCatInput.normalizedPath(raw, currentDirectory: root.path) == expected)
+      }
+    }
+
+    @Test("a short header and invalid GIF data fail independently")
+    func malformedHeaders() throws {
+      let root = try temporaryDirectory()
+      defer { try? FileManager.default.removeItem(at: root) }
+      for header in ["", "GIF89", "GIF89a", "GIF87a", "JPEG!!"] {
+        let url = root.appendingPathComponent("sample.gif")
+        try Data(header.utf8).write(to: url)
+        let item = try #require(GifCatInput.items(paths: [url.path]).first)
+        #expect(item.exists && item.animation == nil)
+      }
+    }
+  #endif
+
   @Test("arguments become absolute paths in passed order")
   func argumentsBecomeAbsolutePathsInPassedOrder() throws {
     let root = try temporaryDirectory()

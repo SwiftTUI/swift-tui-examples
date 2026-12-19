@@ -1,5 +1,10 @@
-public import Foundation
 import Synchronization
+
+#if os(Linux)
+  public import FoundationEssentials
+#else
+  public import Foundation
+#endif
 
 public struct CSVDecodedField: Equatable, Sendable {
   public var value: String

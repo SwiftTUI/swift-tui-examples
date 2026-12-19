@@ -1,5 +1,10 @@
-import Foundation
 import SwiftTUI
+
+#if os(Linux)
+  import FoundationEssentials
+#else
+  import Foundation
+#endif
 
 /// The "press `?`" nudge, shown once and then never again.
 ///

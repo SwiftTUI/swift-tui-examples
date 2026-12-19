@@ -1,5 +1,10 @@
-import Foundation
 import GIFEditorCore
+
+#if os(Linux)
+  import FoundationEssentials
+#else
+  import Foundation
+#endif
 
 typealias DocumentAutosaveWriter =
   @Sendable (GIFDocument, URL?, URL, Date) async throws -> Void

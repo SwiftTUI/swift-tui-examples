@@ -1,6 +1,11 @@
-import Foundation
 import GIFEditorCore
 import SwiftTUI
+
+#if os(Linux)
+  import FoundationEssentials
+#else
+  import Foundation
+#endif
 
 /// Carries the file-lifecycle presentations — the unsaved-changes guard
 /// and the New / Open / Save As sheets — on a view node of its own.

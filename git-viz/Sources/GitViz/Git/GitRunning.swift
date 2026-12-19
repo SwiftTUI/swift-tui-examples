@@ -1,5 +1,10 @@
-import Foundation
 import Synchronization
+
+#if os(Linux)
+  import FoundationEssentials
+#else
+  import Foundation
+#endif
 
 /// The seam between *building* a git command line and *running* it.
 ///
@@ -26,7 +31,8 @@ enum RecordedGitError: Error, CustomStringConvertible, Sendable {
     switch self {
     case .noRecording(let argv, let known):
       let wanted = argv.joined(separator: " ")
-      let available = known
+      let available =
+        known
         .map { "  git \($0.joined(separator: " "))" }
         .sorted()
         .joined(separator: "\n")

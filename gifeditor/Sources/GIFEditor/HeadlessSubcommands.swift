@@ -1,6 +1,16 @@
-import Foundation
 import GIFEditorCore
 import SwiftTUI
+
+#if os(Linux)
+  import FoundationEssentials
+  #if canImport(Glibc)
+    import Glibc
+  #elseif canImport(Musl)
+    import Musl
+  #endif
+#else
+  import Foundation
+#endif
 
 /// Dithering as a command-line value.
 ///
@@ -211,6 +221,18 @@ enum HeadlessRun {
   }
 
   private static func writeToStandardError(_ text: String) {
-    FileHandle.standardError.write(Data(text.utf8))
+    #if os(Linux)
+      text.withCString { bytes in
+        var offset = 0
+        while offset < text.utf8.count {
+          let count = write(STDERR_FILENO, bytes.advanced(by: offset), text.utf8.count - offset)
+          if count == -1 && errno == EINTR { continue }
+          guard count > 0 else { return }
+          offset += count
+        }
+      }
+    #else
+      FileHandle.standardError.write(Data(text.utf8))
+    #endif
   }
 }

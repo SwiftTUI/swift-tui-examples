@@ -1,5 +1,10 @@
-import Foundation
 import GIFEditorCore
+
+#if os(Linux)
+  import FoundationEssentials
+#else
+  import Foundation
+#endif
 
 /// Document load/save/encode for the editor. Stateless: every entry
 /// takes the document (or a target URL) and returns a value, so the
@@ -32,10 +37,10 @@ enum GIFDocumentIO {
   /// rooting relative paths at the current working directory. Returns
   /// `nil` for blank input.
   static func saveURL(from pathText: String) -> URL? {
-    let trimmed = pathText.trimmingCharacters(in: .whitespacesAndNewlines)
+    let trimmed = pathText.editorTrimmed(includingNewlines: true)
     guard !trimmed.isEmpty else { return nil }
 
-    let expanded = (trimmed as NSString).expandingTildeInPath
+    let expanded = trimmed.expandingEditorTilde
     if expanded.hasPrefix("/") {
       return URL(fileURLWithPath: expanded)
     }
@@ -247,7 +252,9 @@ extension GIFDocumentIO {
   ///
   /// Compose the file names Core declares onto it:
   /// `RecentDocuments.defaultFileName`, `AutosaveStore.defaultFileName`.
-  static func stateDirectory(homeDirectory: String = NSHomeDirectory()) -> URL {
+  static func stateDirectory(
+    homeDirectory: String = FileManager.default.homeDirectoryForCurrentUser.path
+  ) -> URL {
     URL(fileURLWithPath: homeDirectory)
       .appendingPathComponent(".config")
       .appendingPathComponent("halfcell")
@@ -312,7 +319,7 @@ extension GIFDocumentIO {
     let lookupPath =
       directoryText.isEmpty
       ? FileManager.default.currentDirectoryPath
-      : (directoryText as NSString).expandingTildeInPath
+      : directoryText.expandingEditorTilde
     guard
       let names = try? FileManager.default.contentsOfDirectory(atPath: lookupPath)
     else {
@@ -330,11 +337,8 @@ extension GIFDocumentIO {
 
     var completed = directoryText + shared
     if matches.count == 1 {
-      var isDirectory: ObjCBool = false
-      let full = (lookupPath as NSString).appendingPathComponent(matches[0])
-      if FileManager.default.fileExists(atPath: full, isDirectory: &isDirectory),
-        isDirectory.boolValue
-      {
+      let full = URL(fileURLWithPath: lookupPath).appendingPathComponent(matches[0])
+      if FileManager.default.editorDirectoryExists(atPath: full.path) {
         // The trailing separator is what makes a second completion
         // descend rather than re-complete the directory's own name.
         completed += "/"

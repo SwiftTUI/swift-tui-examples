@@ -1,6 +1,11 @@
-import Foundation
 import GIFEditorCore
 import SwiftTUI
+
+#if os(Linux)
+  import FoundationEssentials
+#else
+  import Foundation
+#endif
 
 /// Top-row menu bar — File / Edit / Layer / Select / Frame / View.
 /// Each dropdown opens from the editor-root overlay so opening or
@@ -132,9 +137,11 @@ struct MenuBarDropdownView: View {
         menuItem("Flip Horizontal", action: refreshAfter { model.dispatch(.flipHorizontally) })
         menuItem("Flip Vertical", action: refreshAfter { model.dispatch(.flipVertically) })
         menuItem("Rotate Clockwise", action: refreshAfter { model.dispatch(.rotateClockwise) })
-        menuItem("Rotate Counter-Clockwise", action: refreshAfter {
-          model.dispatch(.rotateCounterClockwise)
-        })
+        menuItem(
+          "Rotate Counter-Clockwise",
+          action: refreshAfter {
+            model.dispatch(.rotateCounterClockwise)
+          })
         menuGap
         menuItem("Clear Selection", action: refreshAfter { model.dispatch(.clearSelection) })
         menuGap
@@ -146,9 +153,11 @@ struct MenuBarDropdownView: View {
         menuItem("New Layer", action: refreshAfter { model.dispatch(.addLayer) })
         menuItem("Delete Layer", action: refreshAfter { model.dispatch(.deleteCurrentLayer) })
         menuGap
-        menuItem("Toggle Visibility", action: refreshAfter {
-          model.dispatch(.toggleCurrentLayerVisibility)
-        })
+        menuItem(
+          "Toggle Visibility",
+          action: refreshAfter {
+            model.dispatch(.toggleCurrentLayerVisibility)
+          })
         menuItem("Layer Below", action: refreshAfter { model.dispatch(.selectLayerBelow) })
         menuItem("Layer Above", action: refreshAfter { model.dispatch(.selectLayerAbove) })
       case .select:
@@ -176,9 +185,11 @@ struct MenuBarDropdownView: View {
           model.dispatch(.moveCurrentFrame(1))
           refresh()
         }
-        menuItem("Move Frame to Start", action: refreshAfter {
-          model.dispatch(.moveFrameToStart)
-        })
+        menuItem(
+          "Move Frame to Start",
+          action: refreshAfter {
+            model.dispatch(.moveFrameToStart)
+          })
         menuItem("Move Frame to End", action: refreshAfter { model.dispatch(.moveFrameToEnd) })
         menuGap
         menuItem(model.isPlaybackActive ? "Pause Playback" : "Play Playback") {
@@ -197,9 +208,11 @@ struct MenuBarDropdownView: View {
           model.dispatch(.adjustFrameDelay(-10))
           refresh()
         }
-        menuItem("Equalize Delays", action: refreshAfter {
-          model.dispatch(.setAllFrameDelaysToCurrent)
-        })
+        menuItem(
+          "Equalize Delays",
+          action: refreshAfter {
+            model.dispatch(.setAllFrameDelaysToCurrent)
+          })
         menuItem("Reset Delay", action: refreshAfter { model.dispatch(.resetFrameDelay) })
         menuGap
         // Export metadata: what the written GIF will say, rather than what
@@ -262,15 +275,21 @@ struct MenuBarDropdownView: View {
           refresh()
         }
         menuGap
-        menuItem("Increase Brush Size", action: refreshAfter {
-          model.dispatch(.increaseBrushSize)
-        })
-        menuItem("Decrease Brush Size", action: refreshAfter {
-          model.dispatch(.decreaseBrushSize)
-        })
-        menuItem("Swap Primary/Secondary", action: refreshAfter {
-          model.dispatch(.swapPrimaryAndSecondary)
-        })
+        menuItem(
+          "Increase Brush Size",
+          action: refreshAfter {
+            model.dispatch(.increaseBrushSize)
+          })
+        menuItem(
+          "Decrease Brush Size",
+          action: refreshAfter {
+            model.dispatch(.decreaseBrushSize)
+          })
+        menuItem(
+          "Swap Primary/Secondary",
+          action: refreshAfter {
+            model.dispatch(.swapPrimaryAndSecondary)
+          })
         menuGap
         // Under View rather than behind a seventh menu trigger: `?` is
         // the discoverable route (the first-run hint says so), and a

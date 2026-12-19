@@ -1,4 +1,3 @@
-import Foundation
 import GIFEditorCore
 import SwiftTUI
 
@@ -150,8 +149,8 @@ struct ResizeCanvasSheetView: View {
   /// whole point of the field is that the author is naming an exact
   /// size.
   static func parseCustomSize(width: String, height: String) -> CustomSizeEntry {
-    let widthText = width.trimmingCharacters(in: .whitespaces)
-    let heightText = height.trimmingCharacters(in: .whitespaces)
+    let widthText = width.editorTrimmed()
+    let heightText = height.editorTrimmed()
     guard !widthText.isEmpty, !heightText.isEmpty else { return .empty }
 
     guard let parsedWidth = Int(widthText), let parsedHeight = Int(heightText) else {

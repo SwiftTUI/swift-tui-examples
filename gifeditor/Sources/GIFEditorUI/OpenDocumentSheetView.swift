@@ -1,6 +1,11 @@
-import Foundation
 import GIFEditorCore
 import SwiftTUI
+
+#if os(Linux)
+  import FoundationEssentials
+#else
+  import Foundation
+#endif
 
 /// Modal sheet for opening a document: a path field with filesystem
 /// prefix completion, plus the recent-documents list.

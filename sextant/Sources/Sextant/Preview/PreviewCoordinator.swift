@@ -1,5 +1,10 @@
-public import Foundation
 public import SwiftTUITerminalView
+
+#if os(Linux)
+  public import FoundationEssentials
+#else
+  public import Foundation
+#endif
 
 public struct PreviewClock: Sendable {
   public var sleep: @Sendable (Duration) async throws -> Void

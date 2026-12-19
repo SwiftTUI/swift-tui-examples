@@ -1,5 +1,10 @@
-import Foundation
 import GIFEditorCore
+
+#if os(Linux)
+  import FoundationEssentials
+#else
+  import Foundation
+#endif
 
 /// Everything `info` reports, independent of how it is rendered.
 ///
@@ -129,7 +134,7 @@ public enum HeadlessInfo {
   }
 
   private static func field(_ label: String, _ value: String) -> String {
-    "  " + label.padding(toLength: 10, withPad: " ", startingAt: 0) + value
+    "  " + (label + String(repeating: " ", count: 10)).prefix(10) + value
   }
 
   private static func row(index: String, delay: String, layers: String) -> String {

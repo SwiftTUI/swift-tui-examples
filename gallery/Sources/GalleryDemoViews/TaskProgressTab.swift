@@ -1,5 +1,10 @@
-import Foundation
 import SwiftTUIRuntime
+
+#if os(Linux)
+  import FoundationEssentials
+#else
+  import Foundation
+#endif
 
 // MARK: - Public state model
 //
@@ -328,7 +333,7 @@ public struct TaskProgressPanel: View {
     if rounded == rounded.rounded() {
       return "\(Int(rounded))k"
     }
-    return String(format: "%.1fk", rounded)
+    return "\(rounded)k"
   }
 
   private static func summaryText(pending: Int, completed: Int) -> String {

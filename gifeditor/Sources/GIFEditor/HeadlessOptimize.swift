@@ -1,5 +1,15 @@
-import Foundation
 import GIFEditorCore
+
+#if os(Linux)
+  import FoundationEssentials
+  #if canImport(Glibc)
+    import Glibc
+  #elseif canImport(Musl)
+    import Musl
+  #endif
+#else
+  import Foundation
+#endif
 
 /// How a re-encode lays frames out inside the emitted GIF, as a value the
 /// command line can spell.
@@ -154,7 +164,15 @@ public enum HeadlessOptimize {
   /// One decimal place, and no locale: this number is as likely to be
   /// parsed by the next command in a pipeline as read by a person.
   static func percent(_ value: Double) -> String {
-    String(format: "%.1f%%", value)
+    #if os(Linux)
+      // Even the largest finite Double needs only 309 integer digits.
+      var bytes = [CChar](repeating: 0, count: 320)
+      let length = withVaList([value]) { vsnprintf(&bytes, 320, "%.1f%%", $0) }
+      return String(
+        decoding: bytes.prefix(max(0, Int(length))).map(UInt8.init(bitPattern:)), as: UTF8.self)
+    #else
+      String(format: "%.1f%%", value)
+    #endif
   }
 }
 
@@ -179,8 +197,13 @@ enum HeadlessWrite {
   /// disk rather than what was handed to the writer.
   static func byteCount(of url: URL) throws(HeadlessError) -> Int {
     do {
-      let values = try url.resourceValues(forKeys: [.fileSizeKey])
-      guard let size = values.fileSize else {
+      #if os(Linux)
+        let attributes = try FileManager.default.attributesOfItem(atPath: url.path)
+        let fileSize = (attributes[.size] as? UInt).flatMap(Int.init(exactly:))
+      #else
+        let fileSize = try url.resourceValues(forKeys: [.fileSizeKey]).fileSize
+      #endif
+      guard let size = fileSize else {
         throw HeadlessError.operationFailed(detail: "could not size \(url.path)")
       }
       return size

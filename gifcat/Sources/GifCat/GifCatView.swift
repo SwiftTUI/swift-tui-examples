@@ -1,6 +1,16 @@
-import Foundation
 import SwiftTUI
 import SwiftTUIAnimatedImage
+
+#if os(Linux)
+  import FoundationEssentials
+  #if canImport(Glibc)
+    import Glibc
+  #elseif canImport(Musl)
+    import Musl
+  #endif
+#else
+  import Foundation
+#endif
 
 public struct GifCatItem: Equatable, Hashable, Identifiable, Sendable {
   public var id: Int
@@ -31,6 +41,20 @@ public struct GifCatItem: Equatable, Hashable, Identifiable, Sendable {
 }
 
 public enum GifCatInput {
+  #if os(Linux)
+    private static func expandedTilde(_ path: String) -> String {
+      guard path.first == "~" else { return path }
+      let user = path.dropFirst().prefix { $0 != "/" }
+      let manager = FileManager.default
+      let home =
+        user.isEmpty
+        ? manager.homeDirectoryForCurrentUser
+        : manager.homeDirectory(forUser: String(user))
+      guard let home else { return path }
+      return home.path + path.dropFirst(1 + user.count)
+    }
+  #endif
+
   /// Loads `paths` (raw file paths, no argv[0] convention) into `GifCatItem`s.
   ///
   /// Each entry is normalized against `currentDirectory`, checked for
@@ -57,9 +81,25 @@ public enum GifCatInput {
   /// A GIF can have any filename. Other image formats keep their static-image fallback.
   private static func isGIF(_ url: URL) -> Bool {
     if url.pathExtension.lowercased() == "gif" { return true }
-    guard let file = try? FileHandle(forReadingFrom: url) else { return false }
-    defer { try? file.close() }
-    guard let signature = try? file.read(upToCount: 6) else { return false }
+    #if os(Linux)
+      let fd = url.path.withCString { open($0, O_RDONLY | O_CLOEXEC) }
+      guard fd >= 0 else { return false }
+      defer { _ = close(fd) }
+      var signature = [UInt8](repeating: 0, count: 6)
+      var offset = 0
+      while offset < 6 {
+        let count = signature.withUnsafeMutableBytes { buffer in
+          read(fd, buffer.baseAddress?.advanced(by: offset), 6 - offset)
+        }
+        if count == -1 && errno == EINTR { continue }
+        guard count > 0 else { return false }
+        offset += count
+      }
+    #else
+      guard let file = try? FileHandle(forReadingFrom: url) else { return false }
+      defer { try? file.close() }
+      guard let signature = try? file.read(upToCount: 6) else { return false }
+    #endif
     return signature.elementsEqual("GIF87a".utf8) || signature.elementsEqual("GIF89a".utf8)
   }
 
@@ -83,7 +123,11 @@ public enum GifCatInput {
       return url.standardizedFileURL.path
     }
 
-    let expandedPath = (rawPath as NSString).expandingTildeInPath
+    #if os(Linux)
+      let expandedPath = expandedTilde(rawPath)
+    #else
+      let expandedPath = (rawPath as NSString).expandingTildeInPath
+    #endif
     if expandedPath.hasPrefix("/") {
       return URL(fileURLWithPath: expandedPath).standardizedFileURL.path
     }

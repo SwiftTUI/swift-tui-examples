@@ -1,7 +1,12 @@
-import Foundation
 import GIFEditorCore
 import GIFEditorUI
 import SwiftTUI
+
+#if os(Linux)
+  import FoundationEssentials
+#else
+  import Foundation
+#endif
 
 /// Composition root for the editor.
 ///

@@ -1,4 +1,8 @@
-import Foundation
+#if os(Linux)
+  import FoundationEssentials
+#else
+  import Foundation
+#endif
 
 /// What ``AutosaveStore/recover(from:)`` found: the work itself, plus
 /// the two facts a recovery prompt needs to be worth showing — *which*

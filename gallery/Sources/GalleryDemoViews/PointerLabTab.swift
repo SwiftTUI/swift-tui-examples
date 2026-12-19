@@ -1,4 +1,3 @@
-import Foundation
 import SwiftTUIRuntime
 
 struct PointerLabTab: View {
@@ -61,10 +60,10 @@ struct PointerLabTab: View {
   }
 
   private static func pointSummary(_ point: Point) -> String {
-    String(format: "%.1f, %.1f", point.x, point.y)
+    "\(fixedReadout(point.x)), \(fixedReadout(point.y))"
   }
 
   private static func vectorSummary(_ vector: Vector) -> String {
-    String(format: "%.1f, %.1f", vector.dx, vector.dy)
+    "\(fixedReadout(vector.dx)), \(fixedReadout(vector.dy))"
   }
 }

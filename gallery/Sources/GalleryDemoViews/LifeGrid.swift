@@ -1,5 +1,3 @@
-import Foundation
-
 /// Conway's Game of Life grid with toroidal (wraparound) boundary.
 ///
 /// Backed by a single fixed-capacity `[Bool]` buffer so resizing the

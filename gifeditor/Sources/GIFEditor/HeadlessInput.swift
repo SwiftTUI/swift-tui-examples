@@ -1,5 +1,10 @@
-import Foundation
 import GIFEditorCore
+
+#if os(Linux)
+  import FoundationEssentials
+#else
+  import Foundation
+#endif
 
 /// Reading, identifying and decoding the files the headless subcommands
 /// accept.
@@ -83,7 +88,7 @@ public enum HeadlessInput {
       switch ingested.kind {
       case .gif: .gif
       case .project: .project
-    }
+      }
     return Loaded(url: url, kind: kind, byteCount: data.count, document: ingested.document)
   }
 

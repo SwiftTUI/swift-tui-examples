@@ -1,4 +1,8 @@
-import Foundation
+#if os(Linux)
+  import FoundationEssentials
+#else
+  import Foundation
+#endif
 
 /// One layer inside a frame. Layers paint bottom-to-top — the topmost
 /// layer wins at every cell where its pixel is not transparent.

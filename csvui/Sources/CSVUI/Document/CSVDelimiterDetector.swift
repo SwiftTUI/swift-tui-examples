@@ -1,4 +1,8 @@
-public import Foundation
+#if os(Linux)
+  public import FoundationEssentials
+#else
+  public import Foundation
+#endif
 
 public struct CSVDelimiterCandidateEvidence: Equatable, Sendable {
   public var delimiter: CSVDelimiter

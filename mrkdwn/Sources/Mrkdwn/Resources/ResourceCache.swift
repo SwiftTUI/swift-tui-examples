@@ -1,4 +1,8 @@
-public import Foundation
+#if os(Linux)
+  public import FoundationEssentials
+#else
+  public import Foundation
+#endif
 
 public struct ResourceCacheKey: Equatable, Hashable, Sendable {
   public var url: URL
