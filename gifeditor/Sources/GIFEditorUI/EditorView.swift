@@ -68,9 +68,6 @@ public struct EditorView: View {
   @State private var onionSkin = OnionSkinSettings()
   @State private var isResizeSheetPresented = false
   @State private var isPaletteSheetPresented = false
-  /// The `?` overlay. Presented from `KeyBindingHelpHost` in the `ZStack`
-  /// below rather than from the root chain — see the warning at the
-  /// bottom of `body`.
   @State private var isKeyboardHelpPresented = false
   @State private var isExportSheetPresented = false
   @State private var exportPathText = ""
@@ -307,11 +304,7 @@ public struct EditorView: View {
     // starts overflowing the terminal instead — the inspector runs off the
     // right edge, the timeline's labels stack a letter per row, and the
     // status strip breaks words mid-syllable. `TerminalFitGate` swaps the
-    // whole stack for a sentence there. It sits inside the `ZStack`, around
-    // the body's content, rather than around `body` itself: the root's
-    // modifier chain is at its resolve-stack budget (see the note after this
-    // `ZStack`), and wrapping that chain in a conditional would spend depth
-    // this view does not have.
+    // whole stack for a sentence there, keeping the document and its commands alive.
     let fitsTerminal = EditorLayoutFloor.fits(terminalSize)
 
     return ZStack(alignment: .topLeading) {
@@ -448,14 +441,8 @@ public struct EditorView: View {
         refresh()
       }
 
-      // The `?` overlay. A presentation, so it goes on a sibling node
-      // rather than the root chain — see the warning below.
       KeyBindingHelpHost(isPresented: $isKeyboardHelpPresented)
 
-      // The unsaved-changes guard and the New / Open / Save As sheets,
-      // also on a node of their own. Same reason as the ticker, a
-      // different budget: see `FilePresentationHost` for why two more
-      // modifiers on the root chain overflow the resolve stack.
       FilePresentationHost(
         // The guard's dismissal cancels only a guard that is still up. A
         // confirmation dialog also writes `false` here after Save…, Discard
@@ -507,14 +494,6 @@ public struct EditorView: View {
         }
       )
     }
-    // The root's modifier chain is at its depth budget. Resolution
-    // recurses once per nested `ModifiedContent` layer, and this chain is
-    // ~40 deep once the keybinding chains are expanded; adding two more
-    // presentation modifiers here overflowed the resolve stack outright
-    // (the whole editor crashed, not just the new sheets). New
-    // presentations and new `.task`s go on their own node — see
-    // `FilePresentationHost` and `AutosaveTicker` in the `ZStack` above.
-    .panel(id: "gifeditor")
     .applyFocusedEditorBindings(
       model: model,
       viewport: viewportCommands,
@@ -522,21 +501,16 @@ public struct EditorView: View {
       showKeyboardHelp: presentKeyboardHelp,
       refresh: refresh
     )
-    .applyCursorBindings(model: model, viewport: viewportCommands, refresh: refresh)
-    .applyViewportBindings(viewport: viewportCommands, refresh: refresh)
-    .applyFrameBindings(model: model, refresh: refresh)
-    .applyLayerBindings(model: model, refresh: refresh)
-    .applyClipboardBindings(model: model, refresh: refresh)
-    .applyHistoryBindings(model: model, refresh: refresh)
-    .applyPaletteBindings(
-      model: model,
-      presentPaletteSheet: presentPaletteSheet,
-      refresh: refresh
-    )
-    .applyFileBindings(
-      isResizeSheetPresented: $isResizeSheetPresented,
-      fileActions: fileActions,
-      refresh: refresh
+    .focusedSceneValue(
+      \.editorActions,
+      EditorActions(
+        model: model,
+        viewport: viewportCommands,
+        presentPaletteSheet: presentPaletteSheet,
+        isResizeSheetPresented: $isResizeSheetPresented,
+        fileActions: fileActions,
+        refresh: refresh
+      )
     )
     .applyTerminationHandling(
       lifecycle: lifecycle,

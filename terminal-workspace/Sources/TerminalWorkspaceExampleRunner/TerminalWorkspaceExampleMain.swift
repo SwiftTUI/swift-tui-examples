@@ -7,5 +7,6 @@ struct TerminalWorkspaceExampleMain: App {
     WindowGroup("Terminal Workspace") {
       TerminalWorkspaceExampleView()
     }
+    .keyCommands { TerminalWorkspaceExampleView.Commands() }
   }
 }

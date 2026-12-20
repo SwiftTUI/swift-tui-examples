@@ -10,20 +10,8 @@ import SwiftTUI
 /// Carries the file-lifecycle presentations — the unsaved-changes guard
 /// and the New / Open / Save As sheets — on a view node of its own.
 ///
-/// This is a depth budget, not a style preference, and it is the same
-/// shape of constraint that put the autosave timer on its own node.
-/// `EditorView`'s root already wears roughly forty nested modifiers: a
-/// panel, six keybinding chains totalling ~35 `keyCommand`s, three
-/// sheets and a task. Resolution recurses once per layer through the
-/// generic `ModifiedContent` nesting, and in a debug build those frames
-/// are large — hanging two more presentation modifiers off that chain
-/// overflows the stack of the task a test runs in, and takes the whole
-/// editor down rather than just the new sheets.
-///
-/// Presentations are portal-based: they hoist to the terminal surface
-/// from wherever they are attached, so nothing about them requires the
-/// root. Moving them onto a zero-size sibling buys the depth back and
-/// costs nothing at render time.
+/// Presentations hoist to the terminal surface, so these sheets can share
+/// a zero-size host without affecting the editor's layout.
 ///
 /// The parameter list is long and flat on purpose. Every one of these is
 /// state `EditorView` owns and this view only forwards; bundling them

@@ -11,6 +11,19 @@ extension FocusedValues {
   }
 }
 
+/// A reusable command set reads exactly the same target as the scene builder.
+struct ReviewTitleCommands: KeyCommands {
+  @FocusedValue(\.galleryFocusedTitle) private var title
+
+  var body: some KeyCommands {
+    if let title {
+      KeyCommand("Review title", key: .functionKey(6), modifiers: []) {
+        title.wrappedValue += " reviewed"
+      }
+    }
+  }
+}
+
 struct FocusContextTab: View {
   @State private var firstTitle = "Coverage matrix"
   @State private var secondTitle = "Focused test lane"
@@ -28,7 +41,8 @@ struct FocusContextTab: View {
             .focusedValue(\.galleryFocusedTitle, $secondTitle)
         }
       }
-      GroupBox("Toolbar/status consumer") {
+      Text("Outside both editors").focusable()
+      GroupBox("Current target") {
         VStack(alignment: .leading, spacing: 1) {
           LabeledContent("Focused title", value: focusedTitle ?? "none")
           Button("Mark focused reviewed") {
@@ -41,8 +55,7 @@ struct FocusContextTab: View {
       Spacer(minLength: 0)
     }
     .padding(2)
-    // The item hoists into the gallery's single bottom toolbar; declaring a
-    // second `.toolbar()` here would stack another strip above it.
+    // The Gallery shell collects this item in its bottom toolbar.
     .toolbarItem(
       .init(
         title: "Mark Focused",
@@ -58,7 +71,9 @@ struct FocusContextTab: View {
   private var header: some View {
     VStack(alignment: .leading, spacing: 0) {
       Text("Focus Context").foregroundStyle(.foreground)
-      Text("FocusedValue, FocusedBinding, and a toolbar/status consumer of focused child state.")
+      Text("Tab between titles and then outside both editors.")
+        .foregroundStyle(.separator)
+      Text("F6 reviews the active title. F7 marks it. Ctrl-K opens the palette on any tab.")
         .foregroundStyle(.separator)
     }
   }

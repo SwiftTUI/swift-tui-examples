@@ -10,6 +10,20 @@ import Testing
 @MainActor
 @Suite("CSV view contracts")
 struct CSVViewContractTests {
+  @Test("Save switches to Commit while editing and is absent in transient modes")
+  func saveCommandTracksMode() throws {
+    let model = CSVModel(document: try wideDocument(rows: 1, columns: 1))
+    model.send(.updateViewport(CSVViewport(width: 80, height: 24)))
+    #expect(model.saveCommandPresentation() == .save)
+    model.send(.beginEditCell)
+    #expect(model.saveCommandPresentation() == .commitEditor)
+    model.send(.dismissTransient)
+    model.send(.openHelp)
+    #expect(model.saveCommandPresentation() == nil)
+    model.send(.dismissTransient)
+    #expect(model.saveCommandPresentation() == .save)
+  }
+
   @Test("grid and selection presentations are immutable rendered values")
   func immutableGridPresentation() throws {
     func requirePresentationValue<T: Equatable & Sendable>(_: T) {}

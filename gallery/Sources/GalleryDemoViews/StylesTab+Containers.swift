@@ -355,7 +355,7 @@ struct ContainersPage: View {
       styleCustomLine(
         "none here; a ToolbarStyle supplies the Layout that arranges items and a placement")
       styleNoteLine(
-        "the gallery shell declares one .toolbar().toolbarStyle(.defaultBottom): the strip at the bottom of every tab"
+        "the gallery shell declares one ToolbarView with .toolbarStyle(.defaultBottom) for every tab"
       )
     }
   }

@@ -163,15 +163,8 @@ struct KeyBindingHelpView: View {
 
 /// Carries the `?` overlay on a view node of its own.
 ///
-/// Same constraint as `FilePresentationHost`, and worth restating because
-/// it is the reason this is a separate type rather than one more
-/// `.sheet` on `EditorView`'s root: the root's modifier chain is already
-/// ~40 nested `ModifiedContent` layers deep once the keybinding chains
-/// expand, resolution recurses once per layer, and hanging further
-/// presentations there overflows the resolve stack and takes the whole
-/// editor down. Presentations are portal-based — they hoist to the
-/// terminal surface from wherever they are attached — so a zero-size
-/// sibling costs nothing at render time and buys the depth back.
+/// The zero-size host lets the sheet cover the editor without reserving
+/// any of the cells in its layout.
 struct KeyBindingHelpHost: View {
   @Binding var isPresented: Bool
 

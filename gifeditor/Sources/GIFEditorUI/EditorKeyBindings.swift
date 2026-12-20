@@ -28,49 +28,70 @@ extension View {
   }
 }
 
-/// Focused-key and key-command chains for the editor.
-///
-/// `keyCommand` is only callable on a view that conforms to
-/// `ActionScope` (e.g. one that has been wrapped with `.panel(id:)`),
-/// so we can't compose these as `ViewModifier`s — `Content` in a
-/// `ViewModifier.body` is a plain `View` without the action-scope
-/// conformance. Instead we expose generic functions that take an
-/// `ActionScope`-conforming view and return one. The editor view
-/// chains modifier-bearing commands onto its panel, while bare focused
-/// keys are also applied to the focusable canvas.
-///
-/// Every site below names a `KeyBindingCatalog` command rather than a
-/// key, a modifier set and a label. The chord and the description come
-/// out of the catalog, so the `?` overlay and `docs/KEYBINDINGS.md`
-/// describe what is actually installed by construction rather than by
-/// diligence. See `KeyBindingBridge.swift` for the overload that does it.
-extension View where Self: ActionScope & Sendable {
-  func applyCursorBindings(
-    model: EditingSession,
-    viewport: CanvasViewportCommands = .inert,
-    refresh: @escaping @MainActor @Sendable () -> Void
-  ) -> some View & ActionScope & Sendable {
-    self
-      .keyCommand(.jumpCursorLeft) {
-        model.dispatch(.moveCursor(dx: -8, dy: 0))
-        viewport.followCursor()
-        refresh()
-      }
-      .keyCommand(.jumpCursorRight) {
-        model.dispatch(.moveCursor(dx: 8, dy: 0))
-        viewport.followCursor()
-        refresh()
-      }
-      .keyCommand(.jumpCursorUp) {
-        model.dispatch(.moveCursor(dx: 0, dy: -8))
-        viewport.followCursor()
-        refresh()
-      }
-      .keyCommand(.jumpCursorDown) {
-        model.dispatch(.moveCursor(dx: 0, dy: 8))
-        viewport.followCursor()
-        refresh()
-      }
+/// Scene shortcuts are available while the editor publishes its actions.
+/// The focused canvas still handles unmodified keys through onKeyPress.
+public struct GIFEditorCommands: KeyCommands {
+  @FocusedValue(\.editorActions) private var editor
+
+  public init() {}
+
+  public var body: some KeyCommands {
+    if let editor { editor }
+  }
+}
+
+private enum EditorActionsKey: FocusedValueKey { typealias Value = EditorActions }
+
+extension FocusedValues {
+  var editorActions: EditorActions? {
+    get { self[EditorActionsKey.self] }
+    set { self[EditorActionsKey.self] = newValue }
+  }
+}
+
+/// The editor owns these actions, including its measured viewport and sheets.
+/// Each shortcut gets its label and chord from the same catalog as keyboard help.
+struct EditorActions: KeyCommands, Sendable {
+  let model: EditingSession
+  let viewport: CanvasViewportCommands
+  let presentPaletteSheet: @MainActor @Sendable () -> Void
+  let isResizeSheetPresented: Binding<Bool>
+  let fileActions: FileMenuActions
+  let refresh: @MainActor @Sendable () -> Void
+
+  var body: some KeyCommands {
+    cursorBindings
+    viewportBindings
+    frameBindings
+    layerBindings
+    clipboardBindings
+    historyBindings
+    paletteBindings
+    fileBindings
+  }
+
+  @KeyCommandsBuilder
+  private var cursorBindings: some KeyCommands {
+    KeyCommand(.jumpCursorLeft) {
+      model.dispatch(.moveCursor(dx: -8, dy: 0))
+      viewport.followCursor()
+      refresh()
+    }
+    KeyCommand(.jumpCursorRight) {
+      model.dispatch(.moveCursor(dx: 8, dy: 0))
+      viewport.followCursor()
+      refresh()
+    }
+    KeyCommand(.jumpCursorUp) {
+      model.dispatch(.moveCursor(dx: 0, dy: -8))
+      viewport.followCursor()
+      refresh()
+    }
+    KeyCommand(.jumpCursorDown) {
+      model.dispatch(.moveCursor(dx: 0, dy: 8))
+      viewport.followCursor()
+      refresh()
+    }
   }
 
   /// Explicit viewport panning.
@@ -81,127 +102,112 @@ extension View where Self: ActionScope & Sendable {
   /// `Ctrl+Shift+letter`, `Alt+[`) covers it. Panning is deliberately *not*
   /// followed by a cursor-follow: that is the one action whose whole purpose is
   /// to look somewhere the cursor is not.
-  func applyViewportBindings(
-    viewport: CanvasViewportCommands,
-    refresh: @escaping @MainActor @Sendable () -> Void
-  ) -> some View & ActionScope & Sendable {
-    self
-      .keyCommand(.panLeft) {
-        viewport.pan(-1, 0)
-        refresh()
-      }
-      .keyCommand(.panRight) {
-        viewport.pan(1, 0)
-        refresh()
-      }
-      .keyCommand(.panUp) {
-        viewport.pan(0, -1)
-        refresh()
-      }
-      .keyCommand(.panDown) {
-        viewport.pan(0, 1)
-        refresh()
-      }
+  @KeyCommandsBuilder
+  private var viewportBindings: some KeyCommands {
+    KeyCommand(.panLeft) {
+      viewport.pan(-1, 0)
+      refresh()
+    }
+    KeyCommand(.panRight) {
+      viewport.pan(1, 0)
+      refresh()
+    }
+    KeyCommand(.panUp) {
+      viewport.pan(0, -1)
+      refresh()
+    }
+    KeyCommand(.panDown) {
+      viewport.pan(0, 1)
+      refresh()
+    }
   }
 
-  func applyFrameBindings(
-    model: EditingSession,
-    refresh: @escaping @MainActor @Sendable () -> Void
-  ) -> some View & ActionScope & Sendable {
-    self
-      .keyCommand(.previousFrame) {
-        model.dispatch(.previousFrame)
-        refresh()
-      }
-      .keyCommand(.nextFrame) {
-        model.dispatch(.nextFrame)
-        refresh()
-      }
-      .keyCommand(.newFrame) {
-        model.dispatch(.insertBlankFrame)
-        refresh()
-      }
-      .keyCommand(.duplicateFrame) {
-        model.dispatch(.duplicateFrame)
-        refresh()
-      }
-      .keyCommand(.deleteFrame) {
-        model.dispatch(.deleteFrame)
-        refresh()
-      }
-      .keyCommand(.decreaseFrameDelay) {
-        model.dispatch(.adjustFrameDelay(-10))
-        refresh()
-      }
-      .keyCommand(.increaseFrameDelay) {
-        model.dispatch(.adjustFrameDelay(10))
-        refresh()
-      }
-      .keyCommand(.equalizeFrameDelays) {
-        model.dispatch(.setAllFrameDelaysToCurrent)
-        refresh()
-      }
-      .keyCommand(.togglePlayback) {
-        model.dispatch(.togglePlayback)
-        refresh()
-      }
+  @KeyCommandsBuilder
+  private var frameBindings: some KeyCommands {
+    KeyCommand(.previousFrame) {
+      model.dispatch(.previousFrame)
+      refresh()
+    }
+    KeyCommand(.nextFrame) {
+      model.dispatch(.nextFrame)
+      refresh()
+    }
+    KeyCommand(.newFrame) {
+      model.dispatch(.insertBlankFrame)
+      refresh()
+    }
+    KeyCommand(.duplicateFrame) {
+      model.dispatch(.duplicateFrame)
+      refresh()
+    }
+    KeyCommand(.deleteFrame) {
+      model.dispatch(.deleteFrame)
+      refresh()
+    }
+    KeyCommand(.decreaseFrameDelay) {
+      model.dispatch(.adjustFrameDelay(-10))
+      refresh()
+    }
+    KeyCommand(.increaseFrameDelay) {
+      model.dispatch(.adjustFrameDelay(10))
+      refresh()
+    }
+    KeyCommand(.equalizeFrameDelays) {
+      model.dispatch(.setAllFrameDelaysToCurrent)
+      refresh()
+    }
+    KeyCommand(.togglePlayback) {
+      model.dispatch(.togglePlayback)
+      refresh()
+    }
   }
 
-  func applyLayerBindings(
-    model: EditingSession,
-    refresh: @escaping @MainActor @Sendable () -> Void
-  ) -> some View & ActionScope & Sendable {
-    self
-      .keyCommand(.newLayer) {
-        model.dispatch(.addLayer)
-        refresh()
-      }
-      .keyCommand(.selectLayerBelow) {
-        model.dispatch(.selectLayerBelow)
-        refresh()
-      }
-      .keyCommand(.selectLayerAbove) {
-        model.dispatch(.selectLayerAbove)
-        refresh()
-      }
-      .keyCommand(.toggleLayerVisibility) {
-        model.dispatch(.toggleCurrentLayerVisibility)
-        refresh()
-      }
-      .keyCommand(.deleteLayer) {
-        model.dispatch(.deleteCurrentLayer)
-        refresh()
-      }
+  @KeyCommandsBuilder
+  private var layerBindings: some KeyCommands {
+    KeyCommand(.newLayer) {
+      model.dispatch(.addLayer)
+      refresh()
+    }
+    KeyCommand(.selectLayerBelow) {
+      model.dispatch(.selectLayerBelow)
+      refresh()
+    }
+    KeyCommand(.selectLayerAbove) {
+      model.dispatch(.selectLayerAbove)
+      refresh()
+    }
+    KeyCommand(.toggleLayerVisibility) {
+      model.dispatch(.toggleCurrentLayerVisibility)
+      refresh()
+    }
+    KeyCommand(.deleteLayer) {
+      model.dispatch(.deleteCurrentLayer)
+      refresh()
+    }
   }
 
-  func applyClipboardBindings(
-    model: EditingSession,
-    refresh: @escaping @MainActor @Sendable () -> Void
-  ) -> some View & ActionScope & Sendable {
-    self
-      .keyCommand(.copySelection) {
-        model.dispatch(.copySelection)
-        refresh()
-      }
-      .keyCommand(.paste) {
-        model.dispatch(.paste)
-        refresh()
-      }
+  @KeyCommandsBuilder
+  private var clipboardBindings: some KeyCommands {
+    KeyCommand(.copySelection) {
+      model.dispatch(.copySelection)
+      refresh()
+    }
+    KeyCommand(.paste) {
+      model.dispatch(.paste)
+      refresh()
+    }
   }
 
-  func applyHistoryBindings(
-    model: EditingSession,
-    refresh: @escaping @MainActor @Sendable () -> Void
-  ) -> some View & ActionScope & Sendable {
-    self
-      .keyCommand(.undo) {
-        model.dispatch(.undo)
-        refresh()
-      }
-      .keyCommand(.redo) {
-        model.dispatch(.redo)
-        refresh()
-      }
+  @KeyCommandsBuilder
+  private var historyBindings: some KeyCommands {
+    KeyCommand(.undo) {
+      model.dispatch(.undo)
+      refresh()
+    }
+    KeyCommand(.redo) {
+      model.dispatch(.redo)
+      refresh()
+    }
   }
 
   /// Colour selection plus the palette editor sheet.
@@ -214,52 +220,20 @@ extension View where Self: ActionScope & Sendable {
   /// The nine secondary-colour slots are the catalog's one command with
   /// more than one *chord-dispatched* key, so these are the only sites
   /// that name the chord alongside the command.
-  func applyPaletteBindings(
-    model: EditingSession,
-    presentPaletteSheet: @escaping @MainActor @Sendable () -> Void = {},
-    refresh: @escaping @MainActor @Sendable () -> Void
-  ) -> some View & ActionScope & Sendable {
-    self
-      .keyCommand(.editPalette) {
-        presentPaletteSheet()
-        refresh()
+  @KeyCommandsBuilder
+  private var paletteBindings: some KeyCommands {
+    KeyCommand(.editPalette) {
+      presentPaletteSheet()
+      refresh()
+    }
+    for chord in KeyBindingCatalog.entry(for: .secondaryColorSlot).chords {
+      if let slot = chord.paletteSlot {
+        KeyCommand(.secondaryColorSlot, chord: chord) {
+          model.dispatch(.setSecondaryColor(slot))
+          refresh()
+        }
       }
-      .keyCommand(.secondaryColorSlot, chord: .alt("1")) {
-        model.dispatch(.setSecondaryColor(1))
-        refresh()
-      }
-      .keyCommand(.secondaryColorSlot, chord: .alt("2")) {
-        model.dispatch(.setSecondaryColor(2))
-        refresh()
-      }
-      .keyCommand(.secondaryColorSlot, chord: .alt("3")) {
-        model.dispatch(.setSecondaryColor(3))
-        refresh()
-      }
-      .keyCommand(.secondaryColorSlot, chord: .alt("4")) {
-        model.dispatch(.setSecondaryColor(4))
-        refresh()
-      }
-      .keyCommand(.secondaryColorSlot, chord: .alt("5")) {
-        model.dispatch(.setSecondaryColor(5))
-        refresh()
-      }
-      .keyCommand(.secondaryColorSlot, chord: .alt("6")) {
-        model.dispatch(.setSecondaryColor(6))
-        refresh()
-      }
-      .keyCommand(.secondaryColorSlot, chord: .alt("7")) {
-        model.dispatch(.setSecondaryColor(7))
-        refresh()
-      }
-      .keyCommand(.secondaryColorSlot, chord: .alt("8")) {
-        model.dispatch(.setSecondaryColor(8))
-        refresh()
-      }
-      .keyCommand(.secondaryColorSlot, chord: .alt("9")) {
-        model.dispatch(.setSecondaryColor(9))
-        refresh()
-      }
+    }
   }
 
   /// The file-lifecycle chords.
@@ -281,38 +255,36 @@ extension View where Self: ActionScope & Sendable {
   /// `[.ctrl, .alt]` + `n`, so this is a chord the input path actually
   /// receives rather than one of the ambiguous families
   /// `docs/KEYBINDINGS.md` warns about.
-  func applyFileBindings(
-    isResizeSheetPresented: Binding<Bool>,
-    fileActions: FileMenuActions,
-    refresh: @escaping @MainActor @Sendable () -> Void
-  ) -> some View & ActionScope & Sendable {
-    self
-      .keyCommand(.newDocument) {
-        fileActions.new()
-        refresh()
-      }
-      .keyCommand(.openDocument) {
-        fileActions.open()
-        refresh()
-      }
-      .keyCommand(.saveDocument) {
-        fileActions.save()
-        refresh()
-      }
-      .keyCommand(.saveDocumentAs) {
-        fileActions.saveAs()
-        refresh()
-      }
-      .keyCommand(.exportGIF) {
-        fileActions.exportGIF()
-        refresh()
-      }
-      .keyCommand(.resizeCanvas) {
-        isResizeSheetPresented.wrappedValue = true
-        refresh()
-      }
+  @KeyCommandsBuilder
+  private var fileBindings: some KeyCommands {
+    KeyCommand(.newDocument) {
+      fileActions.new()
+      refresh()
+    }
+    KeyCommand(.openDocument) {
+      fileActions.open()
+      refresh()
+    }
+    KeyCommand(.saveDocument) {
+      fileActions.save()
+      refresh()
+    }
+    KeyCommand(.saveDocumentAs) {
+      fileActions.saveAs()
+      refresh()
+    }
+    KeyCommand(.exportGIF) {
+      fileActions.exportGIF()
+      refresh()
+    }
+    KeyCommand(.resizeCanvas) {
+      isResizeSheetPresented.wrappedValue = true
+      refresh()
+    }
   }
+}
 
+extension View {
   /// Quit is the third destructive verb, and it shares the guard with
   /// `New` and `Open` rather than owning a second one.
   ///
@@ -328,7 +300,7 @@ extension View where Self: ActionScope & Sendable {
     lifecycle: DocumentLifecycle,
     confirmUnsavedChanges: @escaping @MainActor @Sendable () -> Void,
     refresh: @escaping @MainActor @Sendable () -> Void
-  ) -> some View & ActionScope & Sendable {
+  ) -> some View {
     onTerminationRequest { request in
       guard lifecycle.session.isDirty, !lifecycle.allowsQuit else {
         return .allow
@@ -387,7 +359,7 @@ private func handleFocusedEditorKey(
 ///
 /// Deliberately without a `default`: adding an `EditorCommand` case fails
 /// to compile here until someone decides whether it is a focused key with
-/// behavior or a chord handled by one of the chains above.
+/// behavior or a chord handled by the scene.
 ///
 /// Every case that moves the cursor also asks the viewport to follow it, so
 /// keyboard drawing can never walk off-screen.
@@ -470,7 +442,7 @@ private func perform(
   case .showKeyboardHelp: showKeyboardHelp()
 
   // Chord-dispatched commands and the run loop's exit key. They reach
-  // their action through `keyCommand` / `.exitOnKeys`, never through
+  // their action through `GIFEditorCommands` / `.exitOnKeys`, never through
   // here, and `KeyBindingCatalog.focusedCommand(for:)` filters them out
   // before this switch sees them.
   case .jumpCursorLeft, .jumpCursorRight, .jumpCursorUp, .jumpCursorDown,

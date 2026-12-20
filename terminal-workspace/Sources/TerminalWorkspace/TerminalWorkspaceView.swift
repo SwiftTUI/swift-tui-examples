@@ -20,10 +20,35 @@ public struct TerminalWorkspaceView: View {
     GeometryReader { proxy in
       workspaceSurface(size: proxy.size)
     }
+    .paletteSheet("Workspace commands", isPresented: $showsCommandPalette)
+    .paletteStyle(TerminalWorkspacePaletteStyle())
+    .onAppear {
+      workspace.normalizeFocus()
+      focusedPane = workspace.focusedPaneID
+    }
+    .onChange(of: workspace.focusedPaneID) { _, newValue in
+      focusedPane = newValue
+    }
+    .onChange(of: focusedPane) { _, newValue in
+      if let newValue {
+        workspace.focusPane(newValue)
+      }
+    }
+    .onChange(of: workspace.allPaneIDs) {
+      sessions.removeSessions(except: workspace.allPaneIDs)
+    }
   }
 
   private func workspaceSurface(size: CellSize) -> some View {
-    VStack(alignment: .leading, spacing: 0) {
+    let actions = WorkspaceActions(
+      showPalette: { showsCommandPalette = true },
+      focus: { workspace.focus($0, within: contentSize(for: size)) },
+      split: splitFocusedPane,
+      newTab: appendShellTab,
+      toggleZoom: { workspace.toggleZoom() },
+      canClose: workspace.canCloseFocusedPane,
+      close: closeFocusedPane)
+    return VStack(alignment: .leading, spacing: 0) {
       tabStrip
       Divider()
       paneSurface(size: size)
@@ -31,127 +56,36 @@ public struct TerminalWorkspaceView: View {
       statusStrip
     }
     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-    .panel(id: "terminal-workspace")
-    .keyCommand(
-      "Command palette",
-      key: .character("k"),
-      modifiers: .ctrl,
-      action: { showsCommandPalette = true }
-    )
-    .keyCommand(
-      "Focus left",
-      key: .character("h"),
-      modifiers: .alt,
-      action: { workspace.focus(.left, within: contentSize(for: size)) }
-    )
-    .keyCommand(
-      "Focus down",
-      key: .character("j"),
-      modifiers: .alt,
-      action: { workspace.focus(.down, within: contentSize(for: size)) }
-    )
-    .keyCommand(
-      "Focus up",
-      key: .character("k"),
-      modifiers: .alt,
-      action: { workspace.focus(.up, within: contentSize(for: size)) }
-    )
-    .keyCommand(
-      "Focus right",
-      key: .character("l"),
-      modifiers: .alt,
-      action: { workspace.focus(.right, within: contentSize(for: size)) }
-    )
-    .keyCommand(
-      "Focus left",
-      key: .arrowLeft,
-      modifiers: .alt,
-      action: { workspace.focus(.left, within: contentSize(for: size)) }
-    )
-    .keyCommand(
-      "Focus down",
-      key: .arrowDown,
-      modifiers: .alt,
-      action: { workspace.focus(.down, within: contentSize(for: size)) }
-    )
-    .keyCommand(
-      "Focus up",
-      key: .arrowUp,
-      modifiers: .alt,
-      action: { workspace.focus(.up, within: contentSize(for: size)) }
-    )
-    .keyCommand(
-      "Focus right",
-      key: .arrowRight,
-      modifiers: .alt,
-      action: { workspace.focus(.right, within: contentSize(for: size)) }
-    )
-    .keyCommand(
-      "Split right",
-      key: .character("v"),
-      modifiers: .alt,
-      action: { splitFocusedPane(axis: .horizontal) }
-    )
-    .keyCommand(
-      "Split down",
-      key: .character("s"),
-      modifiers: .alt,
-      action: { splitFocusedPane(axis: .vertical) }
-    )
-    .keyCommand(
-      "New shell pane",
-      key: .character("n"),
-      modifiers: .alt,
-      action: { splitFocusedPane(axis: .horizontal) }
-    )
-    .keyCommand(
-      "New tab",
-      key: .character("t"),
-      modifiers: .alt,
-      action: appendShellTab
-    )
-    .keyCommand(
-      "Zoom pane",
-      key: .character("z"),
-      modifiers: .alt,
-      action: { workspace.toggleZoom() }
-    )
-    .keyCommand(
-      "Close pane",
-      key: .character("x"),
-      modifiers: .alt,
-      isEnabled: workspace.canCloseFocusedPane,
-      action: closeFocusedPane
-    )
+    .focusedSceneValue(\.workspaceActions, actions)
     .paletteCommand(
       name: "Focus pane left", description: "Alt+H / Alt+←",
-      action: { workspace.focus(.left, within: contentSize(for: size)) }
+      action: { actions.focus(.left) }
     )
     .paletteCommand(
       name: "Focus pane down", description: "Alt+J / Alt+↓",
-      action: { workspace.focus(.down, within: contentSize(for: size)) }
+      action: { actions.focus(.down) }
     )
     .paletteCommand(
       name: "Focus pane up", description: "Alt+K / Alt+↑",
-      action: { workspace.focus(.up, within: contentSize(for: size)) }
+      action: { actions.focus(.up) }
     )
     .paletteCommand(
       name: "Focus pane right", description: "Alt+L / Alt+→",
-      action: { workspace.focus(.right, within: contentSize(for: size)) }
+      action: { actions.focus(.right) }
     )
     .paletteCommand(
       name: "Split pane right", description: "Alt+V",
-      action: { splitFocusedPane(axis: .horizontal) }
+      action: { actions.split(.horizontal) }
     )
     .paletteCommand(
       name: "Split pane down", description: "Alt+S",
-      action: { splitFocusedPane(axis: .vertical) }
+      action: { actions.split(.vertical) }
     )
     .paletteCommand(
       name: "New shell pane", description: "Alt+N",
-      action: { splitFocusedPane(axis: .horizontal) }
+      action: { actions.split(.horizontal) }
     )
-    .paletteCommand(name: "New shell tab", description: "Alt+T", action: appendShellTab)
+    .paletteCommand(name: "New shell tab", description: "Alt+T", action: actions.newTab)
     .paletteCommand(
       name: "Focus next pane", isEnabled: workspace.activePaneIDs.count > 1,
       action: { workspace.focusNextPane() }
@@ -170,29 +104,13 @@ public struct TerminalWorkspaceView: View {
     )
     .paletteCommand(
       name: workspace.zoomedPaneID == nil ? "Zoom focused pane" : "Unzoom focused pane",
-      description: "Alt+Z", action: { workspace.toggleZoom() }
+      description: "Alt+Z", action: actions.toggleZoom
     )
     .paletteCommand(
       name: "Close focused pane", description: "Alt+X",
-      isEnabled: workspace.canCloseFocusedPane, action: closeFocusedPane
+      isEnabled: actions.canClose, action: actions.close
     )
-    .paletteSheet("Workspace commands", isPresented: $showsCommandPalette)
-    .paletteStyle(TerminalWorkspacePaletteStyle())
-    .onAppear {
-      workspace.normalizeFocus()
-      focusedPane = workspace.focusedPaneID
-    }
-    .onChange(of: workspace.focusedPaneID) { _, newValue in
-      focusedPane = newValue
-    }
-    .onChange(of: focusedPane) { _, newValue in
-      if let newValue {
-        workspace.focusPane(newValue)
-      }
-    }
-    .onChange(of: workspace.allPaneIDs) {
-      sessions.removeSessions(except: workspace.allPaneIDs)
-    }
+
   }
 
   private var tabStrip: some View {

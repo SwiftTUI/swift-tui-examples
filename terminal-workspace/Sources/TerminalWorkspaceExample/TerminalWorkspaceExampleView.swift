@@ -8,6 +8,8 @@ import TerminalWorkspace
 #endif
 
 public struct TerminalWorkspaceExampleView: View {
+  public typealias Commands = TerminalWorkspaceCommands
+
   @State private var workspace: TerminalWorkspaceState
   @State private var workspaceChangedSinceLaunch = false
 

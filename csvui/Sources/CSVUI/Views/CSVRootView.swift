@@ -1,6 +1,17 @@
 import Foundation
 public import SwiftTUI
 
+private enum CSVSaveKey: FocusedValueKey {
+  typealias Value = @MainActor @Sendable () -> Void
+}
+
+extension FocusedValues {
+  package var saveCSV: (@MainActor @Sendable () -> Void)? {
+    get { self[CSVSaveKey.self] }
+    set { self[CSVSaveKey.self] = newValue }
+  }
+}
+
 public struct CSVRootView: View {
   private let model: CSVModel
   @Environment(\.clipboardWriteAction) private var clipboardWrite
@@ -49,10 +60,8 @@ public struct CSVRootView: View {
         return model.shouldAllowTermination() ? .allow : .cancel
       }
     }
-    .panel(id: "csvui")
-    .keyCommand("Save", key: .character("s"), modifiers: .ctrl) {
-      handleSaveCommand()
-    }
+    .focusScope(containment: .open)
+    .focusedSceneValue(\.saveCSV, saveCommand)
   }
 
   public func shutdown() async { await model.shutdown() }
@@ -70,10 +79,6 @@ public struct CSVRootView: View {
         model.send(.dismissTransient)
         return .handled
       }
-      if keyPress == KeyPress(.character("s"), modifiers: .ctrl) {
-        model.send(.commitEditor)
-        return .handled
-      }
       return .ignored
     case .menu(let menu): return handleMenuKey(keyPress, menu: menu)
     case .confirmation: return handleConfirmationKey(keyPress)
@@ -86,12 +91,9 @@ public struct CSVRootView: View {
     }
   }
 
-  private func handleSaveCommand() {
-    if case .editing = model.state.mode {
-      model.send(.commitEditor)
-    } else if model.state.mode == .browse {
-      model.send(.save)
-    }
+  private var saveCommand: (@MainActor @Sendable () -> Void)? {
+    guard let action = model.saveCommandPresentation() else { return nil }
+    return { model.send(action) }
   }
 
   private func handleBrowseKey(_ keyPress: KeyPress) -> KeyPressResult {

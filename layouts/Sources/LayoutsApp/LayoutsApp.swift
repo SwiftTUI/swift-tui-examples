@@ -10,6 +10,11 @@ struct LayoutsApp: App, SwiftTUICommand {
     WindowGroup {
       LayoutsRoot()
     }
+    .keyCommands { values in
+      if let goBack = values.backToLayoutPicker {
+        KeyCommand("Back", key: .character("b"), modifiers: .ctrl, action: goBack)
+      }
+    }
   }
 }
 

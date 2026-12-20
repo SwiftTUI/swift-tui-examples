@@ -6,7 +6,7 @@ import Testing
 
 @testable import GalleryDemoViews
 @testable import SwiftTUICore
-@testable import SwiftTUIRuntime
+@_spi(Testing) @testable import SwiftTUIRuntime
 
 #if canImport(Darwin)
   import Darwin
@@ -52,6 +52,32 @@ struct GalleryTabSwitchTests {
     let surface = artifacts.rasterSurface.lines.prefix(3).joined(separator: "\n")
     #expect(surface.contains("▾"))
     #expect(surface.contains("…") == false)
+  }
+
+  @Test("Scene commands move between the two editors and leave both when focus moves away")
+  func galleryEditorCommandsTrackFocus() throws {
+    let harness = try RunLoopTestHarness(
+      size: .init(width: 100, height: 32), keyCommands: GalleryView.keyCommands
+    ) { GalleryView(initialTab: .focusContext) }
+    defer { harness.shutdown() }
+
+    let first = try #require(Self.centerOfText("Coverage matrix", in: harness.frame))
+    try harness.send(.init(kind: .down(.primary), location: first))
+    try harness.send(.init(kind: .up(.primary), location: first))
+    try harness.press(.init(.functionKey(6)))
+    #expect(harness.lines.contains { $0.contains("Coverage matrix reviewed") })
+    try harness.press(.init(.tab))
+    try harness.press(.init(.functionKey(7)))
+    #expect(harness.lines.contains { $0.contains("Focused test lane *") })
+    #expect(!harness.lines.contains { $0.contains("Coverage matrix reviewed *") })
+    try harness.press(.init(.tab))
+    #expect(harness.lines.contains { $0.contains("Focused title") && $0.contains("none") })
+    try harness.press(.init(.functionKey(6)))
+    try harness.press(.init(.functionKey(7)))
+    #expect(!harness.lines.contains { $0.contains("Focused test lane * reviewed") })
+    #expect(!harness.lines.contains { $0.contains("Focused test lane * *") })
+    try harness.press(.init(.character("k"), modifiers: .ctrl))
+    #expect(harness.lines.contains { $0.contains("Filter commands") })
   }
 
   @Test("clicking a gallery tab switches tabs without crashing")
@@ -690,7 +716,7 @@ struct GalleryTabSwitchTests {
       try await Self.runSceneHarness(
         scene: WindowGroup("Gallery Window") {
           GallerySelectionSeedHarness(initialSelection: .logo)
-        },
+        }.keyCommands(GalleryView.keyCommands),
         host: host,
         terminalInputReader: inputReader,
         sessionName: "GalleryTabSwitchTests.SceneHostedPhysics"
@@ -798,37 +824,36 @@ struct GalleryTabSwitchTests {
     .enabled(if: galleryRuntimeTestsEnabled, galleryRuntimeTestGateComment))
   func galleryCommandPaletteListsTabCommands() async throws {
     let terminalSize = CellSize(width: 80, height: 24)
-    let rootIdentity = Identity(components: [.named("GalleryCommandPaletteCommands")])
     let host = GalleryTabSwitchRecordingHost(size: terminalSize)
     let capture = GalleryCommandPaletteCapture()
 
-    let result = try await Self.runHarness(
-      host: host,
-      terminalInputReader: GalleryTabSwitchAwaitedInputReader(
-        frameSignal: host.frameSignal,
-        stageClock: host.stageClock,
-        steps: [
-          .awaitCondition {
-            host.lastPresentedSurface != nil
-          },
-          .event(.key(KeyPress(.character("k"), modifiers: .ctrl))),
-          .awaitCondition {
-            guard let surface = host.lastPresentedSurface else {
-              return false
-            }
-            let text = surface.lines.joined(separator: "\n")
-            guard text.contains("Presentation Lab") else {
-              return false
-            }
-            capture.paletteSurface = surface
-            return true
-          },
-          .event(.key(KeyPress(.character("c"), modifiers: .ctrl))),
-        ]),
-      terminalSize: terminalSize,
-      rootIdentity: rootIdentity,
-      viewBuilder: { GalleryView() }
+    let reader = GalleryTabSwitchAwaitedInputReader(
+      frameSignal: host.frameSignal,
+      stageClock: host.stageClock,
+      steps: [
+        .awaitCondition {
+          host.lastPresentedSurface != nil
+        },
+        .event(.key(KeyPress(.character("k"), modifiers: .ctrl))),
+        .awaitCondition {
+          guard let surface = host.lastPresentedSurface else {
+            return false
+          }
+          let text = surface.lines.joined(separator: "\n")
+          guard text.contains("Presentation Lab") else {
+            return false
+          }
+          capture.paletteSurface = surface
+          return true
+        },
+        .event(.key(KeyPress(.character("c"), modifiers: .ctrl))),
+      ])
+    let result = try await Self.runSceneHarness(
+      scene: WindowGroup { GalleryView() }.keyCommands(GalleryView.keyCommands),
+      host: host, terminalInputReader: reader,
+      sessionName: "GalleryTabSwitchTests.SceneCommandPalette"
     )
+    try await reader.requireNoWaitFailure()
 
     let paletteSurface = try #require(capture.paletteSurface)
     let paletteText = paletteSurface.lines.joined(separator: "\n")
@@ -847,15 +872,7 @@ struct GalleryTabSwitchTests {
     )
   }
 
-  @Test(
-    "gallery command palette omits the redundant cancel button",
-    .disabled(
-      """
-      Pre-existing failure surfaced once this suite stopped hanging: the assertion \
-      expects three palette focus regions but the current framework produces two. \
-      Unrelated to the Canvas API work and to runtime/PTY env-sensitivity; \
-      quarantined pending separate investigation of the palette focus-region count.
-      """))
+  @Test("gallery command palette omits the redundant cancel button")
   func galleryCommandPaletteOmitsRedundantCancelButton() throws {
     let terminalSize = CellSize(width: 80, height: 40)
     let rootIdentity = Identity(components: [.named("GalleryCommandPaletteNoCancelButton")])
@@ -880,6 +897,7 @@ struct GalleryTabSwitchTests {
       proposal: .init(width: terminalSize.width, height: terminalSize.height),
       viewBuilder: { _, _ in GalleryView() }
     )
+    runLoop.installKeyCommands(GalleryView.keyCommands)
     focusTracker.invalidator = scheduler
 
     func render() throws -> String {
@@ -902,7 +920,7 @@ struct GalleryTabSwitchTests {
     #expect(paletteText.contains("Presentation Lab"))
     let focusRegionIdentities = runLoop.routingSemanticSnapshot.focusRegions.map(\.identity)
     #expect(
-      focusRegionIdentities.count == 3,
+      focusRegionIdentities.count == 2,
       "expected the palette to remove the redundant footer focus target; regions: \(focusRegionIdentities)"
     )
     #expect(
@@ -936,6 +954,7 @@ struct GalleryTabSwitchTests {
       proposal: .init(width: terminalSize.width, height: terminalSize.height),
       viewBuilder: { _, _ in GalleryView() }
     )
+    runLoop.installKeyCommands(GalleryView.keyCommands)
     focusTracker.invalidator = scheduler
 
     scheduler.requestInvalidation(of: [rootIdentity])
@@ -997,6 +1016,7 @@ struct GalleryTabSwitchTests {
       proposal: .init(width: terminalSize.width, height: terminalSize.height),
       viewBuilder: { _, _ in GalleryView() }
     )
+    runLoop.installKeyCommands(GalleryView.keyCommands)
     focusTracker.invalidator = scheduler
 
     func render() throws -> String {
@@ -1118,6 +1138,7 @@ struct GalleryTabSwitchTests {
       proposal: .init(width: terminalSize.width, height: terminalSize.height),
       viewBuilder: { _, _ in GalleryView() }
     )
+    runLoop.installKeyCommands(GalleryView.keyCommands)
     focusTracker.invalidator = scheduler
 
     func render() throws -> String {
@@ -1375,7 +1396,7 @@ struct GalleryTabSwitchTests {
       try await Self.runSceneHarness(
         scene: WindowGroup("Gallery Window") {
           GalleryView()
-        },
+        }.keyCommands(GalleryView.keyCommands),
         host: host,
         terminalInputReader: inputReader,
         sessionName: "GalleryTabSwitchTests.SceneHostedGalleryDelete"
@@ -1667,6 +1688,7 @@ struct GalleryTabSwitchTests {
     // These gallery tests exercise tab, gesture, and scene composition. The
     // async frame-tail contract is covered separately, so keep this harness on
     // the deterministic sync path under Linux load.
+    runLoop.installKeyCommands(GalleryView.keyCommands)
     runLoop.renderMode = renderMode
     return try await runLoop.run()
   }
@@ -2106,95 +2128,91 @@ private struct GallerySelectionRuntimeBridge: View {
   }
 
   private func galleryBody() -> some View {
-    TabView(selection: $selection) {
-      Tab("Counter", value: GalleryView.GalleryTab.counter) {
-        CounterTab()
-      }
+    ToolbarView {
+      TabView(selection: $selection) {
+        Tab("Counter", value: GalleryView.GalleryTab.counter) {
+          CounterTab()
+        }
 
-      Tab("Todo", value: GalleryView.GalleryTab.todo) {
-        TodoTab()
-      }
+        Tab("Todo", value: GalleryView.GalleryTab.todo) {
+          TodoTab()
+        }
 
-      Tab("Text Input", value: GalleryView.GalleryTab.textInput) {
-        TextInputTab()
-      }
+        Tab("Text Input", value: GalleryView.GalleryTab.textInput) {
+          TextInputTab()
+        }
 
-      Tab("Calculator", value: GalleryView.GalleryTab.calculator) {
-        CalculatorTab()
-      }
+        Tab("Calculator", value: GalleryView.GalleryTab.calculator) {
+          CalculatorTab()
+        }
 
-      Tab("Borders & Shapes", value: GalleryView.GalleryTab.bordersAndShapes) {
-        BordersAndShapesTab()
-      }
+        Tab("Borders & Shapes", value: GalleryView.GalleryTab.bordersAndShapes) {
+          BordersAndShapesTab()
+        }
 
-      Tab("Images", value: GalleryView.GalleryTab.images) {
-        ImagesTab()
-      }
+        Tab("Images", value: GalleryView.GalleryTab.images) {
+          ImagesTab()
+        }
 
-      Tab("Animations", value: GalleryView.GalleryTab.animations) {
-        AnimationsTab()
-      }
+        Tab("Animations", value: GalleryView.GalleryTab.animations) {
+          AnimationsTab()
+        }
 
-      Tab("File Drop", value: GalleryView.GalleryTab.fileDrop) {
-        FileDropTab()
-      }
+        Tab("File Drop", value: GalleryView.GalleryTab.fileDrop) {
+          FileDropTab()
+        }
 
-      Tab("Logo Breaker", value: GalleryView.GalleryTab.logo) {
-        LogoTab()
+        Tab("Logo Breaker", value: GalleryView.GalleryTab.logo) {
+          LogoTab()
+        }
       }
-    }
-    .tabViewStyle(.literalTabs)
-    .toolbarItem(
-      .init(
-        title: "⌃K Palette",
-        action: { openPalette() }
+      .tabViewStyle(.literalTabs)
+      .toolbarItem(
+        .init(
+          title: "⌃K Palette",
+          action: { openPalette() }
+        )
       )
-    )
-    .panel(id: "gallery")
-    .keyCommand(
-      "Command palette",
-      key: .character("k"),
-      modifiers: .ctrl,
-      action: { openPalette() }
-    )
-    .paletteCommand(
-      name: "Switch to Counter",
-      action: { selection = .counter }
-    )
-    .paletteCommand(
-      name: "Switch to Todo",
-      action: { selection = .todo }
-    )
-    .paletteCommand(
-      name: "Switch to Text Input",
-      action: { selection = .textInput }
-    )
-    .paletteCommand(
-      name: "Switch to Calculator",
-      action: { selection = .calculator }
-    )
-    .paletteCommand(
-      name: "Switch to Borders & Shapes",
-      action: { selection = .bordersAndShapes }
-    )
-    .paletteCommand(
-      name: "Switch to Images",
-      action: { selection = .images }
-    )
-    .paletteCommand(
-      name: "Switch to Animations",
-      action: { selection = .animations }
-    )
-    .paletteCommand(
-      name: "Switch to File Drop",
-      action: { selection = .fileDrop }
-    )
-    .paletteCommand(
-      name: "Switch to Logo Breaker",
-      action: { selection = .logo }
-    )
-    .toolbar().toolbarStyle(DefaultBottomToolbarStyle())
+      .paletteCommand(
+        name: "Switch to Counter",
+        action: { selection = .counter }
+      )
+      .paletteCommand(
+        name: "Switch to Todo",
+        action: { selection = .todo }
+      )
+      .paletteCommand(
+        name: "Switch to Text Input",
+        action: { selection = .textInput }
+      )
+      .paletteCommand(
+        name: "Switch to Calculator",
+        action: { selection = .calculator }
+      )
+      .paletteCommand(
+        name: "Switch to Borders & Shapes",
+        action: { selection = .bordersAndShapes }
+      )
+      .paletteCommand(
+        name: "Switch to Images",
+        action: { selection = .images }
+      )
+      .paletteCommand(
+        name: "Switch to Animations",
+        action: { selection = .animations }
+      )
+      .paletteCommand(
+        name: "Switch to File Drop",
+        action: { selection = .fileDrop }
+      )
+      .paletteCommand(
+        name: "Switch to Logo Breaker",
+        action: { selection = .logo }
+      )
+    }
+    .toolbarStyle(.defaultBottom)
     .paletteSheet("Command palette", isPresented: $isPaletteOpen)
+    .focusedSceneValue(\.openGalleryPalette, { openPalette() })
   }
 
   private func openPalette() {

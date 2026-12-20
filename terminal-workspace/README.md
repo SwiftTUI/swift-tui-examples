@@ -13,7 +13,10 @@ swiftly run swift run --package-path terminal-workspace terminal-workspace
 - The example-owned `TerminalWorkspace` module provides a terminal workspace
   with tabs and split panes, built on the framework's public
   `SwiftTUITerminalView` embedding surface. Apps that want a workspace layer can
-  vendor `Sources/TerminalWorkspace` directly.
+  vendor `Sources/TerminalWorkspace` directly. Add
+  `.keyCommands { TerminalWorkspaceCommands() }` to the scene that hosts
+  `TerminalWorkspaceView`. The view supplies the actions through
+  `.focusedSceneValue`.
 - Retained terminal sessions have visible active-pane controls and a `Ctrl+K`
   command palette. The palette controls focus, splits, zoom, and the pane
   lifecycle. A custom `PaletteStyle` supplies the workspace header, substring
@@ -46,8 +49,8 @@ It does not support process detach and reattach.
 swiftly run swift test --package-path terminal-workspace
 ```
 
-The focused test makes sure that the initial development and operations
-workspace has the expected structure. It also covers the pane identifiers.
+The tests cover the initial layout, pane identifiers and retained sessions.
+They also open the palette with Ctrl+K, filter its rows and activate a command.
 
 ## See also
 

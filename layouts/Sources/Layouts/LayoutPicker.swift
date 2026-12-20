@@ -39,7 +39,6 @@ public struct LayoutPicker: View {
       Divider()
       footer
     }
-    .panel(id: "layouts.picker")
   }
 
   private func activate(_ id: LayoutEntry.ID?) {

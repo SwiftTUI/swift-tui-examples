@@ -67,7 +67,6 @@ struct PresentationLabTab: View {
       Spacer(minLength: 0)
     }
     .padding(2)
-    .panel(id: "presentation-lab")
     .paletteCommand(
       name: "Presentation Lab Sample Action",
       action: {

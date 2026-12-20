@@ -58,12 +58,8 @@ struct TerminalTooSmallView: View {
 /// Shows `content` when the terminal can hold it, and
 /// ``TerminalTooSmallView`` when it cannot.
 ///
-/// A view rather than an `if` written inline for one structural reason: the
-/// editor's stack is ninety lines long and lives inside a `body` whose root
-/// modifier chain is already at its resolve-stack budget. Wrapping the stack
-/// in a conditional here keeps the branch one line at the call site and the
-/// *chain* — the expensive part — untouched, and it puts the "what does too
-/// small look like" answer in one place instead of two.
+/// The gate keeps the editor's document and shortcuts mounted as the
+/// terminal resizes across the minimum usable dimensions.
 struct TerminalFitGate<Content: View>: View {
   let fits: Bool
   let available: CellSize

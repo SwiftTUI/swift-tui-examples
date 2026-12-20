@@ -510,6 +510,15 @@ public final class CSVModel {
     return true
   }
 
+  func saveCommandPresentation() -> CSVAction? {
+    _ = rootFocusRevision
+    switch _state.mode {
+    case .browse: return .save
+    case .editing: return .commitEditor
+    default: return nil
+    }
+  }
+
   func toolbarPresentation() -> CSVToolbarPresentation {
     _ = toolbarRevision
     let showShape = _state.viewport.width >= 72

@@ -71,7 +71,6 @@ public struct MrkdwnRootView: View {
     .task { @MainActor in
       await model.start()
     }
-    .panel(id: "mrkdwn")
   }
 
   public func shutdown() async {
@@ -96,29 +95,29 @@ public struct MrkdwnRootView: View {
         ScrollViewReader { proxy in
           let _ = proxyBox.adopt(proxy)
           MarkdownDocumentView(model: model)
-          .frame(
-            width: model.state.documentFrameWidth,
-            alignment: .topLeading
-          )
-          // A fixed pane height, not `maxHeight: .infinity`: the enclosing
-          // VStack's ideal pass measures a flexible pane at an unspecified
-          // height, and the scroll layout declares no measure viewport for an
-          // unknown axis — the document then realizes and measures every
-          // block on every frame instead of the visible window. The model
-          // already knows the pane height (the viewport minus the 4 chrome
-          // rows), so a fixed frame keeps every proposal the scroll view
-          // sees finite and the document windowed. Top-leading alignment keeps
-          // documents shorter than the pane anchored to the top instead of
-          // floating at the frame's default center.
-          .frame(
-            height: model.state.viewport.documentHeight,
-            alignment: .topLeading
-          )
-          .task(id: model.pendingScrollTarget) { @MainActor in
-            guard let target = model.pendingScrollTarget else { return }
-            _ = proxy.scrollTo(target, anchor: .top)
-            model.send(.clearScrollTarget)
-          }
+            .frame(
+              width: model.state.documentFrameWidth,
+              alignment: .topLeading
+            )
+            // A fixed pane height, not `maxHeight: .infinity`: the enclosing
+            // VStack's ideal pass measures a flexible pane at an unspecified
+            // height, and the scroll layout declares no measure viewport for an
+            // unknown axis — the document then realizes and measures every
+            // block on every frame instead of the visible window. The model
+            // already knows the pane height (the viewport minus the 4 chrome
+            // rows), so a fixed frame keeps every proposal the scroll view
+            // sees finite and the document windowed. Top-leading alignment keeps
+            // documents shorter than the pane anchored to the top instead of
+            // floating at the frame's default center.
+            .frame(
+              height: model.state.viewport.documentHeight,
+              alignment: .topLeading
+            )
+            .task(id: model.pendingScrollTarget) { @MainActor in
+              guard let target = model.pendingScrollTarget else { return }
+              _ = proxy.scrollTo(target, anchor: .top)
+              model.send(.clearScrollTarget)
+            }
         }
       }
       Divider()

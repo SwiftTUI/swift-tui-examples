@@ -28,6 +28,7 @@ struct GalleryDemoApp: App, SwiftTUICommand {
         initialStylesPage: stylesPage
       )
     }
+    .keyCommands(GalleryView.keyCommands)
   }
 
   /// The tab a page option implies when `--tab` is absent.

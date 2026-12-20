@@ -257,7 +257,7 @@ struct TerminalFitRuntimeTests {
       viewBuilder: { _, _ in
         EditorView(document: document, stateDirectory: fitStateDirectory)
       }
-    ).run()
+    ).runEditor()
   }
 }
 

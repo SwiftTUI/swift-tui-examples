@@ -13,6 +13,8 @@ import SwiftTUI
 /// It asks `DocumentLifecycle` to resolve an optional launch path and any
 /// recovery snapshot, then hands that same lifecycle to `EditorView`.
 public struct GIFEditor: View {
+  public typealias Commands = GIFEditorCommands
+
   let path: String?
   let stateDirectory: URL?
   @State private var lifecycle: DocumentLifecycle?

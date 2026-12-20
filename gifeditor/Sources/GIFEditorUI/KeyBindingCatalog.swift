@@ -84,10 +84,7 @@ struct EditorKeyChord: Hashable, Sendable {
     self.modifiers = modifiers
   }
 
-  /// A chord with no modifiers at all. These are the ones
-  /// `handleFocusedEditorKey` dispatches; SwiftTUI drops modifier-less
-  /// `keyCommand` registrations, so bare keys can only be served that
-  /// way.
+  /// The focused editor handles these unmodified keys.
   var isBare: Bool { modifiers.isEmpty }
 
   /// Conventional shortcut notation: a modified letter prints
@@ -294,12 +291,9 @@ enum KeyBindingSection: String, CaseIterable, Sendable {
 
 /// Which mechanism actually delivers a command's chord.
 enum KeyBindingDispatch: Sendable {
-  /// Served by `handleFocusedEditorKey`, off the focused view's
-  /// `onKeyPress(.any)`. SwiftTUI reserves modifier-less keys for its own
-  /// dispatch and silently drops bare `keyCommand` registrations, so this
-  /// is the only route a bare key has.
+  /// The focused editor handles unmodified text and navigation keys.
   case focusedKey
-  /// Registered as a `keyCommand` on the editor panel's action scope.
+  /// The scene installs modified shortcuts from the editor's published actions.
   case keyCommand
   /// Owned by the app's run loop, not by any view — `GIFEditorApp`
   /// declares it with `.exitOnKeys`. Listed so the reference is complete;
@@ -503,8 +497,7 @@ enum KeyBindingCatalog {
         dispatch: .focusedKey)
     // The shape tools take the two free lowercase letters that name them
     // — `r` for rectangle, `c` for circle, since `e` is already the
-    // eraser. Both are bare, like every other tool key, which also means
-    // neither costs the editor root a `keyCommand` layer.
+    // eraser. Both are bare, like every other tool key.
     case .selectRectangle:
       KeyBindingEntry(
         command, .tools, [.bare("r")], "Rectangle — span it from two corners",
@@ -694,11 +687,7 @@ enum KeyBindingCatalog {
 
     // MARK: Onion skin
     //
-    // All four are bare keys, which is a depth decision as much as an
-    // ergonomic one: bare keys ride the `onKeyPress(.any)` handler the
-    // editor root already wears, so a whole feature's worth of bindings
-    // adds *zero* nested `ModifiedContent` layers to a root chain that is
-    // already at its resolve-stack budget. `o` is the obvious letter and
+    // All four are bare keys. The letter o names onion skin and
     // was free — `Ctrl+O` opens a document, which is a different verb —
     // and `{` / `}` are the shifted siblings of the `[` / `]` brush-size
     // pair, so the bracket family means "count" throughout.
@@ -738,8 +727,7 @@ enum KeyBindingCatalog {
 
     // MARK: Clipboard
     //
-    // `X` rather than `Ctrl+X`: the shifted letter is free, it costs the
-    // editor root no `keyCommand` layer, and it puts cut in the same
+    // The shifted X is free and puts cut in the same
     // shifted family as the transforms it belongs with — bare `x` is
     // still the colour swap.
     case .cutSelection:

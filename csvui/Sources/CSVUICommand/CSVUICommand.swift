@@ -64,6 +64,11 @@ struct CSVUICommand: App, SwiftTUICommand {
       }
     }
     .exitOnKeys(CSVCommandCatalog.runtimeExitKeys)
+    .keyCommands { values in
+      if let save = values.saveCSV {
+        KeyCommand("Save", key: .character("s"), modifiers: .ctrl, action: save)
+      }
+    }
     .profiling()
   }
 

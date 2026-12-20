@@ -138,7 +138,7 @@ struct OnionSkinRuntimeTests {
       viewBuilder: { _, _ in
         EditorView(document: document, stateDirectory: onionSkinStateDirectory)
       }
-    ).run()
+    ).runEditor()
   }
 
   private func twoFrameDocument() -> GIFDocument {

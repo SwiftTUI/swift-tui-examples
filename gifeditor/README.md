@@ -25,6 +25,9 @@ document has unsaved work, the app asks for a decision.
   sub-cell pointer locations to GIF pixels for direct painting.
 - `SwiftTUIWebHostCLI` hosts the terminal app in a local browser session. One
   executable serves both surfaces without a separate web build.
+- The scene installs `.keyCommands { GIFEditor.Commands() }`. The editor publishes
+  the active document's actions through `.focusedSceneValue`. The canvas
+  handles bare keys with `.onKeyPress`.
 - One 80×24 screen contains sheets, a menu bar, a scrolling overlay, and an
   unsaved-changes guard.
 - The document is a pure value type with bounded undo and redo. The vendored

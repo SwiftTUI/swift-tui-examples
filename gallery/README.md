@@ -56,19 +56,41 @@ terminal workspace with a command palette.
 | Animations | Five pages (Basics, Transitions, Matched, Keyframes, Transactions) of numbered sections; each section states what to expect and prints the value it animates. `--animations-page <key>` opens a page directly |
 | File Drop | File-drop authoring surface |
 | Pointer Lab | SpatialTapGesture, DragGesture, long press, contentShape, and named coordinate spaces |
-| Focus Context | FocusedValue, FocusedBinding, and toolbar/status consumers of focused child state |
+| Focus Context | Conditional scene shortcuts and an editable binding for the active title |
 | Progress | Generic task-progress pane with spinner, shimmering title, subtask list, and hidden-item summary |
 
 ## Controls
 
 | Key | Action |
 | --- | --- |
-| `Ctrl+K` | Open the command palette |
+| `Ctrl+K` | Open the command palette on any tab |
+| `F6` / `F7` | Review or mark the current title in Focus Context |
 | `--tab <key>` | Launch directly on a named tab (CLI flag) |
 | `--animations-page <key>` | Launch the Animations tab on a page: `basics`, `transitions`, `matched`, `keyframes`, or `transactions` (CLI flag) |
 | `--styles-page <key>` | Launch the Styles tab on a page: `controls`, `values`, `containers`, `presentation`, or `scoping` (CLI flag) |
 
-The gallery exercises the same command and presentation surfaces that apps use.
+### Focus Context
+
+Start the Gallery with `--tab focus-context`. Click the first title and press
+`F6` to append “reviewed”. Press `Tab` and then `F7` to mark the second
+title with a star. Press `Tab` again. The current target reads “none” and
+both shortcuts disappear. `Ctrl+K` still opens the command palette.
+
+The two text fields publish their own title bindings with `.focusedValue`.
+The reusable [ReviewTitleCommands](Sources/GalleryDemoViews/FocusContextTab.swift)
+set uses `@FocusedValue` to read the current publisher. The inline `F7`
+declaration in [GalleryView.keyCommands](Sources/GalleryDemoViews/GalleryView.swift)
+reads the same binding from the builder’s `values` argument. Both declarations
+need a current publisher. Use `@FocusedValue` to read a published value and
+`@FocusedBinding` when a view needs to edit the underlying state, as the
+“Mark focused reviewed” button does.
+
+[GalleryDemoApp](Sources/GalleryDemo/GalleryDemoApp.swift) installs those
+commands on its window. The shell publishes its palette action with
+`.focusedSceneValue`, so it stays available between tabs and when no
+editor has focus. A single `ToolbarView` collects the current tab’s toolbar
+items and the shell’s palette button. The nearest `.paletteSheet` collects
+the searchable commands separately.
 
 ### Animations
 

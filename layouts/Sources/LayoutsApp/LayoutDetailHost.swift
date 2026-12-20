@@ -1,20 +1,19 @@
 import Layouts
 import SwiftTUI
 
-/// Full-screen detail host for one ``LayoutEntry``. Renders
-/// `entry.makeView()` filling the available space, with a 1-row
-/// footer and a ⌃B key command that calls `onBack` to return to the
-/// picker.
-///
-/// The host deliberately owns no sheet / alert / other presentation
-/// seam; individual layouts that demo presentations own their own
-/// dismiss handling. See `project_presentation_escape_dismiss.md`.
-///
-/// Why ⌃B instead of Esc: the framework reserves Esc (and other
-/// unmodified navigation keys) for presentation dismissal in
-/// `KeyCommandModifier`; consumer-bound single-key commands are
-/// silently dropped. ⌃B is the nearest idiomatic "back" chord in
-/// terminal UIs.
+private enum LayoutBackKey: FocusedValueKey {
+  typealias Value = @MainActor @Sendable () -> Void
+}
+
+extension FocusedValues {
+  var backToLayoutPicker: (@MainActor @Sendable () -> Void)? {
+    get { self[LayoutBackKey.self] }
+    set { self[LayoutBackKey.self] = newValue }
+  }
+}
+
+/// Publishes the picker action while this detail is visible. Layouts with
+/// a sheet or alert retain Escape for dismissing their own presentation.
 struct LayoutDetailHost: View {
   let entry: LayoutEntry
   let onBack: @MainActor @Sendable () -> Void
@@ -28,12 +27,6 @@ struct LayoutDetailHost: View {
         .foregroundStyle(.muted)
         .padding(.horizontal, 1)
     }
-    .panel(id: "layouts.detail.\(entry.id)")
-    .keyCommand(
-      "Back",
-      key: .character("b"),
-      modifiers: .ctrl,
-      action: onBack
-    )
+    .focusedSceneValue(\.backToLayoutPicker, onBack)
   }
 }

@@ -111,7 +111,7 @@ struct ShapeTransformRuntimeTests {
       viewBuilder: { _, _ in
         EditorView(document: document, stateDirectory: shapeRuntimeStateDirectory)
       }
-    ).run()
+    ).runEditor()
   }
 
   /// Two frames, so the frame-position key has somewhere to move to, and

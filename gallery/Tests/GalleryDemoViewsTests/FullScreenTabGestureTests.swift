@@ -735,10 +735,9 @@ struct LogoBreakerGestureTests {
     env.terminalSize = terminalSize
 
     let artifacts = DefaultRenderer().render(
-      LogoTab()
-        .toolbarItem(.init(title: "⌃K Palette", action: {}))
-        .panel(id: "gallery")
-        .toolbar().toolbarStyle(DefaultBottomToolbarStyle()),
+      ToolbarView {
+        LogoTab().toolbarItem(.init(title: "⌃K Palette", action: {}))
+      }.toolbarStyle(DefaultBottomToolbarStyle()),
       context: .init(
         identity: Identity(components: [.named("FullScreenToolbarVisibility")]),
         environmentValues: env
@@ -774,10 +773,9 @@ struct LogoBreakerGestureTests {
       terminalSize: terminalSize,
       rootIdentity: rootIdentity,
       viewBuilder: {
-        LogoTab()
-          .toolbarItem(.init(title: "⌃K Palette", action: {}))
-          .panel(id: "gallery")
-          .toolbar().toolbarStyle(DefaultBottomToolbarStyle())
+        ToolbarView {
+          LogoTab().toolbarItem(.init(title: "⌃K Palette", action: {}))
+        }.toolbarStyle(DefaultBottomToolbarStyle())
       },
       terminalInputReader: inputReader
     )

@@ -34,7 +34,7 @@ Thus, this catalog remains a focused layout reference.
 | --- | --- |
 | `↑` / `↓` | Move selection in the picker |
 | `⏎` | Open the selected layout |
-| `esc` | Pop back to the picker |
+| `⌃B` | Return from a layout to the picker |
 | `⌃C` | Quit |
 
 ## Test

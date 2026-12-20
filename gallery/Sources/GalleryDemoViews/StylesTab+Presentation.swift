@@ -69,7 +69,6 @@ struct PresentationPage: View {
       Divider()
       Text("state: last=\(lastPresentationEvent)").foregroundStyle(.separator)
     }
-    .panel(id: "styles-presentation")
     .paletteCommand(
       name: "Reset the presentation readout",
       action: { lastPresentationEvent = "reset from the palette" }

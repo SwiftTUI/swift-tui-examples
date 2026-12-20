@@ -45,7 +45,7 @@ struct CommandPaletteEquivalenceTests {
   /// No contributions at all — the "no commands" message.
   private struct EmptyScope: View {
     var body: some View {
-      Panel(id: "palette-host") { Text("base") }
+      Text("base")
         .paletteSheet("Commands", isPresented: .constant(true))
     }
   }
@@ -53,7 +53,7 @@ struct CommandPaletteEquivalenceTests {
   /// A described command, a bare command, and a disabled one.
   private struct MixedScope: View {
     var body: some View {
-      Panel(id: "palette-host") { Text("base") }
+      Text("base")
         .paletteCommand(
           name: "Open Counter",
           description: "Jump to the counter tab",
@@ -68,7 +68,7 @@ struct CommandPaletteEquivalenceTests {
   /// Two commands sharing a label, distinguished only by description.
   private struct DuplicateLabelScope: View {
     var body: some View {
-      Panel(id: "palette-host") { Text("base") }
+      Text("base")
         .paletteCommand(name: "Open", description: "first", action: {})
         .paletteCommand(name: "Open", description: "second", action: {})
         .paletteSheet("Commands", isPresented: .constant(true))

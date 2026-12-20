@@ -193,7 +193,7 @@ struct KeyBindingHelpRuntimeTests {
           stateDirectory: helpStateDirectory
         )
       }
-    ).run()
+    ).runEditor()
   }
 }
 

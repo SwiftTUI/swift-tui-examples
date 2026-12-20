@@ -38,13 +38,8 @@ struct KeyBindingCatalogTests {
     #expect(KeyBindingCatalog.commandsByChord.count == Self.allChords.count)
   }
 
-  /// A command's dispatch has to match the shape of its chords, because
-  /// SwiftTUI enforces exactly this at registration time: it silently
-  /// drops modifier-less `keyCommand`s (single keys are reserved for
-  /// framework dispatch), so a bare key can only be served through
-  /// `onKeyPress`, and a modified key registered as a focused key would
-  /// never be reached because `focusedCommand(for:)` filters on
-  /// `isBare`. Either mistake is a binding that silently does nothing.
+  /// The editor routes bare keys to its focused handler and modified
+  /// shortcuts to the scene. The catalog must agree with that split.
   @Test("dispatch matches chord shape")
   func dispatchMatchesChordShape() {
     for entry in KeyBindingCatalog.entries {
@@ -59,7 +54,7 @@ struct KeyBindingCatalogTests {
         #expect(
           bareCount == 0,
           """
-          \(entry.command.rawValue) is keyCommand dispatched but has a bare chord; \
+          \(entry.command.rawValue) uses scene commands but has a bare chord; \
           SwiftTUI drops modifier-less registrations
           """
         )
@@ -162,47 +157,15 @@ struct KeyBindingCatalogTests {
     }
   }
 
-  /// **The root-chain depth budget.**
-  ///
-  /// `EditorView`'s modifier chain resolves by recursing once per nested
-  /// `ModifiedContent` layer, and it has already overflowed the resolve
-  /// stack once — taking the whole editor down, not just the modifier
-  /// that overflowed it. Every `keyCommand` chord is one such layer;
-  /// every bare key rides the single `onKeyPress(.any)` handler the root
-  /// already wears and costs nothing.
-  ///
-  /// So this is not a tidiness check. A change that grows this number is
-  /// spending the editor's scarcest resource, and it should have to say
-  /// so out loud — while a change that adds a whole feature's worth of
-  /// bare keys leaves it alone.
-  @Test("the editor's chord count — its resolve-stack budget — is unchanged")
-  func chordDispatchedBindingsStayWithinTheirBudget() {
+  @Test("the editor declares all 42 scene shortcuts")
+  func sceneShortcutCount() {
     let chords = KeyBindingCatalog.entries
       .filter { $0.dispatch == .keyCommand }
       .flatMap(\.chords)
-    #expect(
-      chords.count == 42,
-      """
-      the root chain installs \(chords.count) keyCommand layers, not 42. \
-      Prefer a bare key (dispatch: .focusedKey) unless the chord is worth \
-      a nested ModifiedContent layer on a chain that has already \
-      overflowed the resolve stack once.
-      """
-    )
+    #expect(chords.count == 42)
   }
 
-  /// **The bypass check.**
-  ///
-  /// `keyCommand(_ command:chord:action:)` is what routes a binding
-  /// through the catalog, but SwiftTUI's own
-  /// `keyCommand(_ description:key:modifiers:)` is still visible and
-  /// still callable — nothing in the language can hide it. So the
-  /// remaining hole is closed here instead: a raw string-literal
-  /// `keyCommand` anywhere in `GIFEditorUI` is a shortcut that would
-  /// never reach the `?` overlay or `docs/KEYBINDINGS.md`, and it fails
-  /// the suite.
-  ///
-  /// Reads the sources; writes nothing.
+  /// A raw shortcut string bypasses both the help overlay and the generated docs.
   @Test("no binding site bypasses the catalog")
   func noBindingSiteBypassesTheCatalog() throws {
     let sources = try Self.everySourceFile()
@@ -212,10 +175,10 @@ struct KeyBindingCatalogTests {
       // The catalog-routed overload takes a `.command` case; only the
       // raw SwiftTUI one takes a description string.
       #expect(
-        !text.contains("keyCommand(\""),
+        !text.contains("KeyCommand(\""),
         """
-        \(name) registers a keyCommand with an inline description. Add the \
-        binding to KeyBindingCatalog and use `.keyCommand(.yourCommand)` \
+        \(name) registers a KeyCommand with an inline description. Add the \
+        binding to KeyBindingCatalog and use `KeyCommand(.yourCommand)` \
         instead, so the `?` overlay and docs/KEYBINDINGS.md see it.
         """
       )

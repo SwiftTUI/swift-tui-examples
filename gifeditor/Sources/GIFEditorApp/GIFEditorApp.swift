@@ -36,6 +36,7 @@ struct GIFEditorApp: App, SwiftTUICommand {
     .exitOnKeys([
       KeyPress(.character("q"), modifiers: .ctrl)
     ])
+    .keyCommands { GIFEditor.Commands() }
   }
 
   /// Routes `gifeditor info x.gif` to the `info` verb rather than to the

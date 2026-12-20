@@ -58,7 +58,7 @@ struct PresentationRuntimeTests {
           stateDirectory: sharedStateDirectory
         )
       }
-    ).run()
+    ).runEditor()
 
     let openedFrame = terminal.latestFrame ?? ""
     #expect(result.exitReason == .inputEnded)
@@ -104,7 +104,7 @@ struct PresentationRuntimeTests {
       viewBuilder: { _, _ in
         EditorView(document: playbackDocument(), stateDirectory: sharedStateDirectory)
       }
-    ).run()
+    ).runEditor()
 
     let duplicatedFrame = terminal.latestFrame ?? ""
     #expect(result.exitReason == .inputEnded)
@@ -153,7 +153,7 @@ struct PresentationRuntimeTests {
           stateDirectory: sharedStateDirectory
         )
       }
-    ).run()
+    ).runEditor()
 
     #expect(result.exitReason == .inputEnded)
     #expect(terminal.frames.contains { $0.contains("Export GIF") })
@@ -206,7 +206,7 @@ struct PresentationRuntimeTests {
           stateDirectory: sharedStateDirectory
         )
       }
-    ).run()
+    ).runEditor()
 
     let sheet = terminal.frames.last { $0.contains("Save project") } ?? ""
     #expect(result.exitReason == .inputEnded)
@@ -264,7 +264,7 @@ struct PresentationRuntimeTests {
           stateDirectory: directory
         )
       }
-    ).run()
+    ).runEditor()
 
     #expect(result.exitReason == .inputEnded)
     #expect(!terminal.frames.contains { $0.contains("Save project") }, "no prompt was needed")
@@ -324,7 +324,7 @@ struct PresentationRuntimeTests {
           autosaveInterval: .milliseconds(20)
         )
       }
-    ).run()
+    ).runEditor()
 
     #expect(result.exitReason == .inputEnded)
     let recovered = try #require(try AutosaveStore.recover(from: autosaveURL))
@@ -374,7 +374,7 @@ struct PresentationRuntimeTests {
           stateDirectory: sharedStateDirectory
         )
       }
-    ).run()
+    ).runEditor()
 
     #expect(result.exitReason == .inputEnded)
     #expect(terminal.frames.contains { $0.contains("Unsaved changes") })
@@ -419,7 +419,7 @@ struct PresentationRuntimeTests {
           stateDirectory: sharedStateDirectory
         )
       }
-    ).run()
+    ).runEditor()
 
     #expect(result.exitReason == .inputEnded)
     #expect(terminal.frames.contains { $0.contains("New document") })
@@ -518,7 +518,7 @@ struct PresentationRuntimeTests {
       viewBuilder: { _, _ in
         EditorView(lifecycle: lifecycle)
       }
-    ).run()
+    ).runEditor()
 
     let finalText = terminal.latestText
     #expect(result.exitReason == .inputEnded)
@@ -589,7 +589,7 @@ struct PresentationRuntimeTests {
           stateDirectory: sharedStateDirectory
         )
       }
-    ).run()
+    ).runEditor()
 
     let finalFrame = terminal.latestFrame ?? ""
     #expect(result.exitReason == .inputEnded)
@@ -635,7 +635,7 @@ struct PresentationRuntimeTests {
           stateDirectory: sharedStateDirectory
         )
       }
-    ).run()
+    ).runEditor()
 
     let sheet = terminal.frames.last { $0.contains("Open a GIF") } ?? ""
     #expect(result.exitReason == .inputEnded)
@@ -680,7 +680,7 @@ struct PresentationRuntimeTests {
       viewBuilder: { _, _ in
         EditorView(document: playbackDocument(), stateDirectory: sharedStateDirectory)
       }
-    ).run()
+    ).runEditor()
 
     #expect(result.exitReason == .inputEnded)
     #expect(terminal.frames.contains { $0.contains("Playback started") })
@@ -740,7 +740,7 @@ struct PresentationRuntimeTests {
           stateDirectory: sharedStateDirectory
         )
       }
-    ).run()
+    ).runEditor()
 
     let finalFrame = terminal.latestFrame ?? ""
     #expect(result.exitReason == .inputEnded)
@@ -792,7 +792,7 @@ struct PresentationRuntimeTests {
           stateDirectory: sharedStateDirectory
         )
       }
-    ).run()
+    ).runEditor()
 
     let finalFrame = terminal.latestFrame ?? ""
     #expect(result.exitReason == .inputEnded)
@@ -839,7 +839,7 @@ struct PresentationRuntimeTests {
           stateDirectory: sharedStateDirectory
         )
       }
-    ).run()
+    ).runEditor()
 
     #expect(result.exitReason == .inputEnded)
     #expect(terminal.frames.contains { $0.contains("Selection cleared") })
@@ -907,7 +907,7 @@ struct PresentationRuntimeTests {
           stateDirectory: directory
         )
       }
-    ).run()
+    ).runEditor()
 
     #expect(result.exitReason == .inputEnded)
     #expect(terminal.frames.contains { $0.contains("Keyboard shortcuts") })
@@ -967,7 +967,7 @@ struct PresentationRuntimeTests {
             stateDirectory: directory
           )
         }
-      ).run()
+      ).runEditor()
       return terminal.frames
     }
 

@@ -129,11 +129,6 @@ struct OnionSkinTests {
 
   // MARK: - The catalog
 
-  /// The four bindings are all *bare* keys, and that is a structural claim,
-  /// not a taste one: bare keys ride the `onKeyPress(.any)` handler the
-  /// editor root already wears, so a whole feature's worth of shortcuts adds
-  /// zero nested `ModifiedContent` layers to a root chain that is already at
-  /// its resolve-stack budget. A `keyCommand` here would cost one layer each.
   @Test("onion skin is a catalog section of four bare keys")
   func catalogExposesTheOnionSkinSection() {
     #expect(KeyBindingCatalog.populatedSections.contains(.onionSkin))
@@ -148,7 +143,7 @@ struct OnionSkinTests {
     #expect(entries.map(\.display) == ["o", "O", "{", "}"])
     #expect(
       entries.allSatisfy { $0.dispatch == .focusedKey },
-      "an onion-skin keyCommand would add a layer to the editor root's chain"
+      "the canvas should handle the unmodified onion-skin keys"
     )
     #expect(entries.allSatisfy { $0.chords.allSatisfy(\.isBare) })
 
