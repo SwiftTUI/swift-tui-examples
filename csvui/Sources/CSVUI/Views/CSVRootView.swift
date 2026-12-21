@@ -91,9 +91,13 @@ public struct CSVRootView: View {
     }
   }
 
-  private var saveCommand: (@MainActor @Sendable () -> Void)? {
-    guard let action = model.saveCommandPresentation() else { return nil }
-    return { model.send(action) }
+  var saveCommand: (@MainActor @Sendable () -> Void)? {
+    guard model.saveCommandPresentation() != nil else { return nil }
+    // Two Ctrl-S presses can arrive before a new frame publishes the browse command.
+    return { [model] in
+      guard let action = model.saveCommandPresentation() else { return }
+      model.send(action)
+    }
   }
 
   private func handleBrowseKey(_ keyPress: KeyPress) -> KeyPressResult {

@@ -24,6 +24,23 @@ struct CSVViewContractTests {
     #expect(model.saveCommandPresentation() == .save)
   }
 
+  @Test("two Save presses before the next frame commit the edit and open Save As")
+  func consecutiveSaveCommands() throws {
+    let model = CSVModel(document: try wideDocument(rows: 1, columns: 1))
+    model.send(.updateViewport(CSVViewport(width: 80, height: 24)))
+    model.send(.beginEditCell)
+    model.send(.updateEditor("edited"))
+    let view = CSVRootView(model: model)
+    let save = try #require(view.saveCommand)
+
+    save()
+    #expect(model.state.mode == .browse)
+    #expect(model.state.isDirty)
+    save()
+    #expect(model.state.mode == .saveAs)
+    #expect(view.saveCommand == nil)
+  }
+
   @Test("grid and selection presentations are immutable rendered values")
   func immutableGridPresentation() throws {
     func requirePresentationValue<T: Equatable & Sendable>(_: T) {}

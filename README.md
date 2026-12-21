@@ -13,8 +13,8 @@ Pick by what you want to see, then run one command:
 
 - **The most in one window**: run [`gallery`](gallery) for tabs, controls,
   charts, images, animated GIFs, popovers, and physics in a single terminal app.
-- **One source on every host**: clone the `1.0.0-alpha.3` tag of
-  [the counter demo](https://github.com/SwiftTUI/swift-tui-counter-demo/tree/1.0.0-alpha.3)
+- **One source on every host**: clone the `1.0.0-alpha.4` tag of
+  [the counter demo](https://github.com/SwiftTUI/swift-tui-counter-demo/tree/1.0.0-alpha.4)
   to run the same `CounterView` in a terminal or the browser.
 - **The smallest possible start**: read [`minimal`](minimal), one
   `RenderOnce.print(...)` with no app runtime and no argument parser.
@@ -42,13 +42,13 @@ Run from the repo root unless a local README says otherwise.
 ## Quick start
 
 ```bash
-git clone -b 1.0.0-alpha.3 https://github.com/SwiftTUI/swift-tui-examples.git
+git clone -b 1.0.0-alpha.4 https://github.com/SwiftTUI/swift-tui-examples.git
 cd swift-tui-examples
 swiftly run swift run --package-path gallery gallery-demo   # the full workbench
 swiftly run swift run --package-path minimal minimal        # the smallest path
 ```
 
-The Swift packages select `1.0.0-alpha.4` for Core and `1.0.0-alpha.3` for the other SwiftTUI packages. Keep the exact
+The Swift packages select `1.0.0-alpha.5` for Core and `1.0.0-alpha.4` for the other SwiftTUI packages. Keep the exact
 pins when adapting an example. APIs may change between alphas. The committed
 locks select the tested revisions. No other checkout is needed. Third-party
 dependencies such as `swift-markdown` retain their release requirements.
@@ -74,7 +74,7 @@ dependencies such as `swift-markdown` retain their release requirements.
 | [gifcat](gifcat) | Terminal | `SwiftTUIAnimatedImage` playback, source GIF delays, regular-size image attachments, and row-major tiling of multiple GIFs | `swiftly run swift run --package-path gifcat gifcat gifeditor/nyan.gif` |
 | [gifeditor](gifeditor) | Terminal+Web | Full GIF editor: half-cell canvas, palette, tools, layers, timeline, pointer input, undo/redo, and GIF import/export | `swiftly run swift run --package-path gifeditor gifeditor` |
 | [preview-readiness](preview-readiness) | Terminal | Real terminal input, tab state, animation completions and image opacity | `swiftly run swift run --package-path preview-readiness preview-readiness-terminal` |
-| [swift-tui-counter-demo](https://github.com/SwiftTUI/swift-tui-counter-demo) | Terminal+Web | One shared `CounterView` runs in the terminal and ships as a static WASI browser bundle (the swifttui.sh live demo) | `git clone -b 1.0.0-alpha.3 https://github.com/SwiftTUI/swift-tui-counter-demo.git` |
+| [swift-tui-counter-demo](https://github.com/SwiftTUI/swift-tui-counter-demo) | Terminal+Web | One shared `CounterView` runs in the terminal and ships as a static WASI browser bundle (the swifttui.sh live demo) | `git clone -b 1.0.0-alpha.4 https://github.com/SwiftTUI/swift-tui-counter-demo.git` |
 | [WebHostExample](WebHostExample) | Terminal+Web | Smallest `SwiftTUI` convenience app: terminal by default, localhost browser host with `--web` | `swiftly run swift run --package-path WebHostExample WebHostExample --web` |
 
 ## By product
