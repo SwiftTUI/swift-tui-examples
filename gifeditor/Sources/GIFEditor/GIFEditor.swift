@@ -27,19 +27,23 @@ public struct GIFEditor: View {
 
   public var body: some View {
     _ = revision
-    content
-      .task(id: path) {
-        @MainActor in
-        lifecycle = nil
-        let prepared = await DocumentLifecycle.launch(
-          path: path,
-          stateDirectory: stateDirectory
-        )
-        guard !Task.isCancelled else {
-          return
-        }
-        lifecycle = prepared
+    // Keep the launch task on one node as loading gives way to recovery
+    // or the editor. Restarting it there replaces the active document.
+    ZStack(alignment: .topLeading) {
+      content
+    }
+    .task(id: path) {
+      @MainActor in
+      lifecycle = nil
+      let prepared = await DocumentLifecycle.launch(
+        path: path,
+        stateDirectory: stateDirectory
+      )
+      guard !Task.isCancelled else {
+        return
       }
+      lifecycle = prepared
+    }
   }
 
   @ViewBuilder

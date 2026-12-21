@@ -1,6 +1,8 @@
 import Foundation
+import GIFEditor
 import GIFEditorCore
 import SwiftTUI
+@_spi(Launch) import SwiftTUIRuntime
 @_spi(Testing) import SwiftTUITestSupport
 import Testing
 
@@ -600,46 +602,49 @@ struct PresentationRuntimeTests {
     #expect(finalFrame.contains("Palette"))
   }
 
-  /// `Ctrl+O` raises the open sheet, with the path field and the
-  /// completion affordance that stands in for a picker.
-  @Test("Ctrl+O opens the open sheet", .timeLimit(.minutes(5)))
+  /// Mount the launch task as well as the editor. A task that restarts when
+  /// the canvas replaces the loading view can replace the command's document.
+  @Test("Ctrl+O opens the file sheet on the first ready canvas", .timeLimit(.minutes(5)))
   func ctrlOOpensTheOpenSheet() async throws {
     let terminal = GIFEditorPresentationRecordingTerminalHost(
       surfaceSize: .init(width: 80, height: 24)
     )
-    let rootIdentity = Identity(components: ["gifeditor.presentation-runtime.open-sheet"])
-
+    let scene = WindowGroup {
+      GIFEditor(stateDirectory: sharedStateDirectory)
+    }
+    .keyCommands { GIFEditor.Commands() }
+    let window = try #require(collectWindowSceneSelections(from: scene).first)
+    let issues = RuntimeIssueCollector()
     let inputReader = GIFEditorPresentationInputReader(
       frameSignal: terminal.frameSignal,
       steps: [
+        .awaitCondition { terminal.latestText.contains("Ready") },
         .press(KeyPress(.character("o"), modifiers: .ctrl)),
         .awaitCondition {
-          terminal.latestFrame?.contains("Open a GIF") == true
+          // The relaunch loop also reports a missing task registration.
+          terminal.latestText.contains("Open a GIF") || !issues.issues.isEmpty
         },
       ])
 
-    let result = try await RunLoop(
-      rootIdentity: rootIdentity,
+    let resources = SceneSessionResources(
       host: terminal,
       terminalInputReader: inputReader,
-      signalReader: GIFEditorPresentationEmptySignalReader(),
+      signalReader: GIFEditorPresentationEmptySignalReader()
+    )
+    resources.runtimeIssueSink = issues.sink
+    let result = try await window.run(
+      sessionName: "gifeditor.presentation-runtime.open-sheet",
+      resources: resources,
       sceneStateStore: SceneStateStore(
-        initialState: 0,
-        invalidationIdentities: [rootIdentity]
+        initialState: SceneSessionState(),
+        invalidationIdentities: [window.rootIdentity]
       ),
-      focusTracker: FocusTracker(invalidationIdentities: [rootIdentity]),
-      proposal: .init(width: 80, height: 24),
-      viewBuilder: { _, _ in
-        EditorView(
-          document: GIFDocument.blank(size: .init(width: 8, height: 8)),
-          stateDirectory: sharedStateDirectory
-        )
-      }
-    ).runEditor()
+      focusTracker: FocusTracker(invalidationIdentities: [window.rootIdentity])
+    )
 
-    let sheet = terminal.frames.last { $0.contains("Open a GIF") } ?? ""
+    let sheet = terminal.latestText
     #expect(result.exitReason == .inputEnded)
-    #expect(!sheet.isEmpty)
+    #expect(sheet.contains("Open a GIF"))
     #expect(sheet.contains("Complete"))
     #expect(sheet.contains("Recent"))
   }
