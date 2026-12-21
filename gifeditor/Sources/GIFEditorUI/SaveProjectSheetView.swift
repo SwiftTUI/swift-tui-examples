@@ -73,7 +73,7 @@ struct SaveProjectSheetView: View {
           pathFocused = true
         }
         .textFieldStyle(.plain)
-        .frame(width: 58, alignment: .leading)
+        .frame(minWidth: 8, idealWidth: 58, maxWidth: 58, alignment: .leading)
     }
   }
 

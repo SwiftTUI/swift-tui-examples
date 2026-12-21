@@ -14,6 +14,9 @@ struct GalleryDemoApp: App, SwiftTUICommand {
   @Option(help: "Open the gallery on a specific tab.")
   var tab: GalleryView.GalleryTab?
 
+  @Flag(help: "Run the compact Presentation Lab without the gallery shell.")
+  var presentationLab = false
+
   @Option(help: "Open the Animations tab on a specific page (implies --tab animations).")
   var animationsPage: AnimationsPage?
 
@@ -22,11 +25,15 @@ struct GalleryDemoApp: App, SwiftTUICommand {
 
   var body: some Scene {
     WindowGroup {
-      GalleryView(
-        initialTab: tab ?? impliedTab,
-        initialAnimationsPage: animationsPage,
-        initialStylesPage: stylesPage
-      )
+      if presentationLab {
+        PresentationWorkspace()
+      } else {
+        GalleryView(
+          initialTab: tab ?? impliedTab,
+          initialAnimationsPage: animationsPage,
+          initialStylesPage: stylesPage
+        )
+      }
     }
     .keyCommands(GalleryView.keyCommands)
   }
