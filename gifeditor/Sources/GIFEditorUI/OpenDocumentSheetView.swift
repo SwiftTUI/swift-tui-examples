@@ -78,7 +78,7 @@ struct OpenDocumentSheetView: View {
             pathFocused = true
           }
           .textFieldStyle(.plain)
-          .frame(width: 52, alignment: .leading)
+          .frame(minWidth: 8, idealWidth: 52, maxWidth: 52, alignment: .leading)
         Button("Complete", action: complete)
           .buttonStyle(.plain)
           .fixedSize(horizontal: true, vertical: true)

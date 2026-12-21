@@ -5,7 +5,7 @@ let package = Package(
   name: "hot-reload",
   platforms: [.macOS(.v15)],
   dependencies: [
-    .package(url: "https://github.com/SwiftTUI/swift-tui.git", exact: "1.0.0-alpha.4")
+    .package(url: "https://github.com/SwiftTUI/swift-tui.git", exact: "1.0.0-alpha.5")
   ],
   targets: [
     .executableTarget(

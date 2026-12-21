@@ -10,14 +10,15 @@ import SwiftTUI
 /// Carries the file-lifecycle presentations — the unsaved-changes guard
 /// and the New / Open / Save As sheets — on a view node of its own.
 ///
-/// Presentations hoist to the terminal surface, so these sheets can share
-/// a zero-size host without affecting the editor's layout.
+/// The file panel uses the scene viewport. Its zero-size declaration
+/// leaves the editor's layout alone, including when the terminal shrinks.
 ///
 /// The parameter list is long and flat on purpose. Every one of these is
 /// state `EditorView` owns and this view only forwards; bundling them
 /// into a context struct would hide which of them are bindings that
 /// write back.
 struct FilePresentationHost: View {
+  @Environment(\.terminalSize) private var terminalSize
   @Binding var isUnsavedChangesPresented: Bool
   @Binding var fileSheet: FileSheet?
   @Binding var openPathText: String
@@ -58,9 +59,42 @@ struct FilePresentationHost: View {
           Text(EditorView.unsavedChangesMessage(for: pendingAction))
         }
       )
-      .sheet(item: $fileSheet) { sheet in
-        content(for: sheet)
+      .presentation("File", item: $fileSheet, layout: fileLayout) { sheet in
+        filePanel(for: sheet)
       }
+  }
+
+  /// Filling a small terminal keeps the same form and its current field active.
+  private var fileLayout: PresentationLayout {
+    if terminalSize.width < 76 || terminalSize.height < 24 {
+      .fill
+    } else {
+      .container(width: .cells(74), height: .cells(23))
+    }
+  }
+
+  /// Keep the close action above the scrollable form. The panel accommodates
+  /// the path and completion button side by side in an 80-column terminal
+  /// and provides up to 20 rows for the form in its centered layout.
+  private func filePanel(for sheet: FileSheet) -> some View {
+    VStack(alignment: .leading, spacing: 0) {
+      HStack(spacing: 1) {
+        Text("File").bold()
+        Spacer(minLength: 0)
+        Button("×", role: .close, action: onCancelSheet)
+          .buttonStyle(.borderedProminent)
+          .accessibilityLabel("Close file panel")
+      }
+      .frame(height: 1, alignment: .leading)
+      .padding(.horizontal, 1)
+      .background(.terminalRow(.accent, isSelected: true))
+      ScrollView(.vertical) {
+        content(for: sheet).padding(1)
+      }
+      .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    }
+    .padding(1)
+    .border(.terminalBorder(.accent))
   }
 
   @ViewBuilder

@@ -8,6 +8,7 @@ struct PresentationLabTab: View {
   @State private var showPopover = false
   @State private var showTip = false
   @State private var showPalette = false
+  @State private var showLayouts = false
   @State private var showPopoverDetails = false
   @State private var selectedPopoverTool: PresentationLabPopoverTool?
   @State private var showPopoverDemoTip = false
@@ -52,6 +53,7 @@ struct PresentationLabTab: View {
       .focusSection()
       ControlGroup("Command surface") {
         Button("Palette") { showPalette = true }
+        Button("Layouts") { showLayouts = true }
       }
       Divider()
       booleanPopoverSection
@@ -74,6 +76,9 @@ struct PresentationLabTab: View {
       }
     )
     .paletteSheet("Presentation commands", isPresented: $showPalette)
+    .presentation("Layouts", isPresented: $showLayouts, layout: .fill) {
+      PresentationWorkspace()
+    }
     .alert(
       "Build gate updated",
       isPresented: $showAlert,

@@ -28,8 +28,12 @@ document has unsaved work, the app asks for a decision.
 - The scene installs `.keyCommands { GIFEditor.Commands() }`. The editor publishes
   the active document's actions through `.focusedSceneValue`. The canvas
   handles bare keys with `.onKeyPress`.
-- One 80×24 screen contains sheets, a menu bar, a scrolling overlay, and an
-  unsaved-changes guard.
+- [FilePresentationHost](Sources/GIFEditorUI/FilePresentationHost.swift) uses one
+  `.presentation(item:layout:)` for New, Open and Save As. Press `Ctrl+O`,
+  type part of a path and narrow the terminal below 76 columns. The same form
+  expands to fill the viewport. The form scrolls under a fixed close button.
+  Press `Esc` to return to the editor. A separate `confirmationDialog` handles
+  unsaved changes.
 - The document is a pure value type with bounded undo and redo. The vendored
   `EditorGIF` bridge encodes and decodes GIF89a data. Tests can make sure that
   canvas behavior and round-trip fidelity are correct without a UI.

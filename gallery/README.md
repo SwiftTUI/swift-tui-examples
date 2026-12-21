@@ -17,6 +17,23 @@ swiftly run swift run --package-path gallery gallery-demo --web
 Pass `--tab <key>` to open a specific tab for screenshots or manual checks. For
 example, pass `--tab images`. Run `gallery-demo --help` for all tab keys.
 
+### Presentation Lab
+
+Open **Layouts** on the Presentation Lab tab, or pass `--presentation-lab`
+to run the workspace on its own. The same flag works with `--reader` and
+`--web`. The package selects Core `1.0.0-alpha.6`, which provides
+[`PresentationLayout`](https://github.com/SwiftTUI/swift-tui-core/blob/1.0.0-alpha.6/docs/PRESENTATION.md).
+
+Choose **Edit Notes**, type a draft and switch between **Sheet**, **Cover**
+and **Beside**. Open **Review**, then press Escape twice. The first Escape
+returns to the draft and the second closes the editor. **Search files** pins
+a panel to three edges. **Inspector** changes width, paint and focus policy
+while open. **Show notices** stacks two timed messages and puts a passive
+notice in the right half. **Delete copy** offers a keyboard-accessible Undo.
+**Track source** moves a row to the edge and out of view. Its hint disappears
+while its interactive card stays available. **Motion off** toggles entry
+motion for the editor and entry and exit motion for search.
+
 ## Demonstrates
 
 - `SwiftTUI` provides the full app surface. The example uses automatic controls,

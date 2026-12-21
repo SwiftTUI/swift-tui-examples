@@ -1,7 +1,7 @@
 # Compatibility policy
 
 The 1.0.0 alpha uses exact SwiftTUI version requirements. Use
-`1.0.0-alpha.5` for Core and `1.0.0-alpha.4` for the other SwiftTUI packages. APIs and package boundaries
+`1.0.0-alpha.6` for Core and `1.0.0-alpha.5` for the other SwiftTUI packages. APIs and package boundaries
 can change between alphas. The policy below describes the 0.x line.
 
 This repository versions independently. From 0.21.0 onward, supported contracts

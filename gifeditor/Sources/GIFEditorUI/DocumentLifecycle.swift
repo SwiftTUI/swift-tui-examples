@@ -25,12 +25,9 @@ enum PendingDocumentAction: Hashable, Sendable {
 
 /// Which file-lifecycle sheet is up.
 ///
-/// A single `.sheet(item:)` rather than one `isPresented` sheet per
-/// verb. The three are mutually exclusive by construction, and an enum
-/// makes that a fact rather than three booleans that could disagree.
-/// The unsaved-changes guard deliberately does *not* live here: it is a
-/// `confirmationDialog`, a different presentation kind, so the guard can
-/// hand off to a sheet without the two fighting over one slot.
+/// A single `.presentation(item:layout:)` makes the three file forms mutually
+/// exclusive. The unsaved-changes guard uses `confirmationDialog` so it can
+/// hand off to one of these forms after the user chooses an action.
 enum FileSheet: Identifiable, Equatable, Sendable {
   case new
   case open
