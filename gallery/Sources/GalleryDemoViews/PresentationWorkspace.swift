@@ -30,69 +30,83 @@ public struct PresentationWorkspace: View {
   @State private var motion = false
   @Environment(\.dismiss) private var dismiss
   @Environment(\.isPresented) private var isPresented
+  @Environment(\.terminalSize) private var terminalSize
 
   public init() {}
 
+  // Keep the lower leading corner free for both toast rows on short screens.
+  private var controls: AnyLayout {
+    if terminalSize.height < 22 && terminalSize.width >= 40 {
+      AnyLayout(HStackLayout(alignment: .top, spacing: 1))
+    } else {
+      AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
+    }
+  }
+
   public var body: some View {
-    VStack(alignment: .leading, spacing: 0) {
-      Text("Presentation Lab").bold()
-      Text(hasCopy ? "Notes and copy" : "Notes only").foregroundStyle(.muted)
-      Button("Edit Notes") {
-        placement = .source
-        file = File(id: "Notes")
-      }
-      .frame(width: 20, alignment: .leading)
-      .presentation(
-        "File editor", item: $file, layout: placement.layout,
-        backdrop: placement == .source ? .unchanged : .dim(0.35),
-        transition: motion ? .asymmetric(insertion: slide, removal: .identity) : nil,
-        onDismiss: { dismissals += 1 }
-      ) { file in
-        Editor(name: file.id, placement: $placement)
-      }
-      Button("Search files") { search = true }
-        .presentation(
-          "Search files", isPresented: $search,
-          layout: .container(pinned: [.top, .horizontal], height: .fit(max: 6)),
-          transition: motion ? slide : nil
-        ) { Search() }
-      Button("Inspector") { inspector.toggle() }
-        .presentation(
-          "File inspector", isPresented: $inspector,
-          layout: .container(pinned: [.trailing, .vertical], width: .cells(expanded ? 36 : 22)),
-          interaction: expanded ? .modal : .modeless,
-          backdrop: expanded ? .dim(0.4) : .unchanged,
-          surfaceBackground: .terminalSurface(expanded ? .accent : .neutral),
-          onDismiss: { expanded = false }
-        ) {
-          VStack(alignment: .leading) {
-            Text("Notes").bold()
-            Text("Plain text")
-            Button(expanded ? "Make modeless" : "Make modal") { expanded.toggle() }
-            Button("Close inspector") { inspector = false }
-          }.padding(1)
+    controls {
+      VStack(alignment: .leading, spacing: 0) {
+        Text("Presentation Lab").bold()
+        Text(hasCopy ? "Notes and copy" : "Notes only").foregroundStyle(.muted)
+        Button("Edit Notes") {
+          placement = .source
+          file = File(id: "Notes")
         }
-      Button("Show notices") {
-        saved = true
-        queued = true
-        copied = true
-      }
-      Button("Clear notices") {
-        saved = false
-        queued = false
-        copied = false
-      }
-      Button(hasCopy ? "Delete copy" : "Make copy") {
-        hasCopy.toggle()
-        showUndo = !hasCopy
-      }
-      Button("Track source") { tracking = true }
-        .presentation("Track source", isPresented: $tracking, layout: .fill) {
-          MovingSourceDemo()
+        .frame(width: 20, alignment: .leading)
+        .presentation(
+          "File editor", item: $file, layout: placement.layout,
+          backdrop: placement == .source ? .unchanged : .dim(0.35),
+          transition: motion ? .asymmetric(insertion: slide, removal: .identity) : nil,
+          onDismiss: { dismissals += 1 }
+        ) { file in
+          Editor(name: file.id, placement: $placement)
         }
-      Button(motion ? "Motion on" : "Motion off") { motion.toggle() }
-      Text("Editors closed \(dismissals)")
-      if isPresented { Button("Back to gallery") { dismiss() } }
+        Button("Inspector") { inspector.toggle() }
+          .presentation(
+            "File inspector", isPresented: $inspector,
+            layout: .container(pinned: [.trailing, .vertical], width: .cells(expanded ? 36 : 22)),
+            interaction: expanded ? .modal : .modeless,
+            backdrop: expanded ? .dim(0.4) : .unchanged,
+            surfaceBackground: .terminalSurface(expanded ? .accent : .neutral),
+            onDismiss: { expanded = false }
+          ) {
+            VStack(alignment: .leading) {
+              Text("Notes").bold()
+              Text("Plain text")
+              Button(expanded ? "Make modeless" : "Make modal") { expanded.toggle() }
+              Button("Close inspector") { inspector = false }
+            }.padding(1)
+          }
+      }
+      VStack(alignment: .leading, spacing: 0) {
+        Button("Search files") { search = true }
+          .presentation(
+            "Search files", isPresented: $search,
+            layout: .container(pinned: [.top, .horizontal], height: .fit(max: 6)),
+            transition: motion ? slide : nil
+          ) { Search() }
+        Button("Show notices") {
+          saved = true
+          queued = true
+          copied = true
+        }
+        Button("Clear notices") {
+          saved = false
+          queued = false
+          copied = false
+        }
+        Button(hasCopy ? "Delete copy" : "Make copy") {
+          hasCopy.toggle()
+          showUndo = !hasCopy
+        }
+        Button("Track source") { tracking = true }
+          .presentation("Track source", isPresented: $tracking, layout: .fill) {
+            MovingSourceDemo()
+          }
+        Button(motion ? "Motion on" : "Motion off") { motion.toggle() }
+        Text("Editors closed \(dismissals)")
+        if isPresented { Button("Back to gallery") { dismiss() } }
+      }
     }
     .buttonStyle(.plain)
     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
