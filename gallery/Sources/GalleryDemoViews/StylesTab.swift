@@ -112,7 +112,10 @@ public struct StylesTab: View {
   public var body: some View {
     VStack(alignment: .leading, spacing: 1) {
       header
-      pagePicker
+      // The segmented picker needs one label row and a three-row box.
+      // Allocate those rows before measuring its stretchable dividers.
+      GeometryReader { _ in pagePicker }
+        .frame(height: 4)
       Divider()
       pageContent
     }
@@ -137,9 +140,6 @@ public struct StylesTab: View {
       }
     }
     .pickerStyle(.segmented)
-    // The segmented body is height-greedy (its inter-segment dividers
-    // stretch), so pin it to its natural rows: label plus a three-row box.
-    .frame(height: 4)
   }
 
   @ViewBuilder
