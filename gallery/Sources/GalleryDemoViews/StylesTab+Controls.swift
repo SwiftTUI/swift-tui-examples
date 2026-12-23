@@ -11,18 +11,22 @@ struct ControlsPage: View {
   @Binding var pickerChoice: String
 
   var body: some View {
-    stylePageScroll {
-      buttonSection
-      Divider()
-      toggleSection
-      Divider()
-      textFieldSection
-      Divider()
-      pickerSection
-      Divider()
-      linkSection
-      Divider()
-      labelSection
+    // Wait for the page stack to allocate the viewport before measuring the
+    // controls. Keeping every section mounted preserves focus across scrolling.
+    GeometryReader { _ in
+      stylePageScroll {
+        buttonSection
+        Divider()
+        toggleSection
+        Divider()
+        textFieldSection
+        Divider()
+        pickerSection
+        Divider()
+        linkSection
+        Divider()
+        labelSection
+      }
     }
   }
 
