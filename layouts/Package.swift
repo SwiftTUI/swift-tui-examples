@@ -23,10 +23,10 @@ let package = Package(
     ),
   ],
   dependencies: [
-    .package(url: "https://github.com/SwiftTUI/swift-tui.git", exact: "1.0.0-alpha.6"),
-    .package(url: "https://github.com/SwiftTUI/swift-tui-core.git", exact: "1.0.0-alpha.7"),
+    .package(url: "https://github.com/SwiftTUI/swift-tui.git", exact: "1.0.0-alpha.7"),
+    .package(url: "https://github.com/SwiftTUI/swift-tui-core.git", exact: "1.0.0-alpha.8"),
     .package(
-      url: "https://github.com/SwiftTUI/swift-tui-charts.git", exact: "1.0.0-alpha.6"),
+      url: "https://github.com/SwiftTUI/swift-tui-charts.git", exact: "1.0.0-alpha.7"),
   ],
   targets: [
     .executableTarget(

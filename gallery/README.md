@@ -21,8 +21,8 @@ example, pass `--tab images`. Run `gallery-demo --help` for all tab keys.
 
 Open **Layouts** on the Presentation Lab tab, or pass `--presentation-lab`
 to run the workspace on its own. The same flag works with `--reader` and
-`--web`. The package selects Core `1.0.0-alpha.7`, which provides
-[`PresentationLayout`](https://github.com/SwiftTUI/swift-tui-core/blob/1.0.0-alpha.7/docs/PRESENTATION.md).
+`--web`. The package selects Core `1.0.0-alpha.8`, which provides
+[`PresentationLayout`](https://github.com/SwiftTUI/swift-tui-core/blob/1.0.0-alpha.8/docs/PRESENTATION.md).
 
 Choose **Edit Notes**, type a draft and switch between **Sheet**, **Cover**
 and **Beside**. Open **Review**, then press Escape twice. The first Escape

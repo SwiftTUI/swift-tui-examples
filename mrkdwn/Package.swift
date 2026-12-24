@@ -23,11 +23,11 @@ let package = Package(
   dependencies: [
     .package(
       url: "https://github.com/SwiftTUI/swift-tui.git",
-      exact: "1.0.0-alpha.6"
+      exact: "1.0.0-alpha.7"
     ),
     .package(
       url: "https://github.com/SwiftTUI/swift-tui-core.git",
-      exact: "1.0.0-alpha.7"
+      exact: "1.0.0-alpha.8"
     ),
     .package(
       url: "https://github.com/swiftlang/swift-markdown.git",
