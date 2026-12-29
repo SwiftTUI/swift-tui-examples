@@ -1,3 +1,4 @@
+import SwiftTUICharts
 import SwiftTUIRuntime
 
 /// The timelines section 12 of the Animations tab can chart. The raw value is
@@ -21,8 +22,6 @@ struct CurveStrip {
   static let sampleInterval = Duration.milliseconds(50)
   /// Rows in the strip; each row holds eight levels (partial blocks).
   static let rows = 6
-  /// Block characters by fill level, empty to full.
-  static let glyphs: [Character] = [" ", "▁", "▂", "▃", "▄", "▅", "▆", "▇", "█"]
 
   let kind: CurveStripKind
   let timeline: KeyframeTimeline<Double>
@@ -94,51 +93,18 @@ struct CurveStrip {
     samples.max() ?? 0
   }
 
-  /// The strip's rows, top first. Values are normalized to the sampled range
-  /// so the strip always uses its full height; every column keeps at least
-  /// one level so the line never vanishes.
-  var lines: [String] {
-    let samples = samples
-    let low = minimum
-    let span = max(maximum - low, 0.0001)
-    let levels = Self.rows * 8
-    let heights = samples.map { sample in
-      1 + Int(((sample - low) / span * Double(levels - 1)).rounded())
-    }
-    let boundaryColumns = Set(
-      boundaries.map { boundary in
-        Int((boundary / Self.sampleInterval).rounded())
-      }
-    )
-    return (0..<Self.rows).map { row in
-      let base = (Self.rows - 1 - row) * 8
-      var line = ""
-      for (column, height) in heights.enumerated() {
-        let fill = min(max(height - base, 0), 8)
-        // A boundary rules every empty cell of its column and always owns
-        // the top cell, so a full-height column still shows its tick.
-        if boundaryColumns.contains(column), fill == 0 || row == 0 {
-          line.append("|")
-        } else {
-          line.append(Self.glyphs[fill])
-        }
-      }
-      return line
-    }
+  var ruleColumns: Set<Int> {
+    Set(boundaries.map { Int(($0 / Self.sampleInterval).rounded()) })
   }
 }
 
-/// The rendered strip: one `Text` per row.
 struct CurveStripView: View {
   let kind: CurveStripKind
 
   var body: some View {
     let strip = CurveStrip(kind: kind)
-    VStack(alignment: .leading, spacing: 0) {
-      ForEach(Array(strip.lines.enumerated()), id: \.offset) { row in
-        Text(row.element)
-          .foregroundStyle(Color.cyan)
-      }
-    }
+    SwiftTUICharts.Sparkline(
+      values: strip.samples, height: CurveStrip.rows, ruleColumns: strip.ruleColumns,
+      tone: .info, label: { EmptyView() }, summary: { EmptyView() })
   }
 }
