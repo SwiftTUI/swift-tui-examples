@@ -3,14 +3,8 @@ import Testing
 
 @testable import GalleryDemoViews
 
-// The shell's root modifier chain is ~25 layers deep (one per palette
-// command), and the resolver copies the wrapped value once per layer, so the
-// gallery lives near the resolve stack's limit. Adding the nineteenth tab
-// overflowed the 8 MB main-thread stack while rendering the Presentation Lab
-// tab until the tab tuple moved below `GalleryShellContent`. Rendering every
-// tab through the shell pins that margin: a future tab, modifier, or heavier
-// tab value that crosses the limit fails here with a signal instead of in a
-// user's terminal.
+// Keep the shell small even as the registry grows. A deeply wrapped tuple of
+// nineteen tabs previously exhausted the main-thread stack on Presentation Lab.
 @MainActor
 @Suite
 struct GalleryShellDepthTests {

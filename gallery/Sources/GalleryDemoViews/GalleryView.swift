@@ -24,13 +24,8 @@ public struct GalleryView: View {
   }
 
   public var body: some View {
-    // The shell's root chain below is ~25 modifier layers deep (one per
-    // palette command), and the resolver copies the wrapped value once per
-    // layer. Keeping the whole tab tuple inside `GalleryShellContent` (a
-    // value a few words wide) instead of directly under the chain is what
-    // keeps that resolve inside the 8 MB main-thread stack: the tuple alone
-    // is ~14 KB, and the nineteenth tab tipped the Presentation Lab render
-    // over the limit when the tuple sat under the chain.
+    // Keep tab construction below the small shell boundary. Commands are
+    // siblings, so adding a descriptor does not deepen the modifier chain.
     ToolbarView {
       GalleryShellContent(
         selection: $selection,
@@ -44,24 +39,14 @@ public struct GalleryView: View {
           action: { showPalette = true }
         )
       )
-      .galleryTabPaletteCommand(.logo, selection: $selection)
-      .galleryTabPaletteCommand(.counter, selection: $selection)
-      .galleryTabPaletteCommand(.styles, selection: $selection)
-      .galleryTabPaletteCommand(.life, selection: $selection)
-      .galleryTabPaletteCommand(.todo, selection: $selection)
-      .galleryTabPaletteCommand(.formsAndContainers, selection: $selection)
-      .galleryTabPaletteCommand(.textInput, selection: $selection)
-      .galleryTabPaletteCommand(.scrollControl, selection: $selection)
-      .galleryTabPaletteCommand(.calculator, selection: $selection)
-      .galleryTabPaletteCommand(.bordersAndShapes, selection: $selection)
-      .galleryTabPaletteCommand(.presentationLab, selection: $selection)
-      .galleryTabPaletteCommand(.navigationCollections, selection: $selection)
-      .galleryTabPaletteCommand(.images, selection: $selection)
-      .galleryTabPaletteCommand(.animations, selection: $selection)
-      .galleryTabPaletteCommand(.fileDrop, selection: $selection)
-      .galleryTabPaletteCommand(.pointerLab, selection: $selection)
-      .galleryTabPaletteCommand(.focusContext, selection: $selection)
-      .galleryTabPaletteCommand(.taskProgress, selection: $selection)
+      .background {
+        ForEach(Self.tabDescriptors) { descriptor in
+          Text("").frame(width: 0, height: 0)
+            .paletteCommand(name: descriptor.title) {
+              selection = descriptor.value
+            }
+        }
+      }
     }
     .toolbarStyle(.defaultBottom)
     .paletteSheet("Command palette", isPresented: $showPalette)
@@ -80,81 +65,13 @@ private struct GalleryShellContent: View {
 
   var body: some View {
     TabView(selection: $selection) {
-      Tab(GalleryView.descriptor(for: .logo).title, value: GalleryView.GalleryTab.logo) {
-        LogoTab()
-      }
-      Tab(GalleryView.descriptor(for: .counter).title, value: GalleryView.GalleryTab.counter) {
-        CounterTab()
-      }
-      Tab(GalleryView.descriptor(for: .styles).title, value: GalleryView.GalleryTab.styles) {
-        StylesTabHost(initialPage: initialStylesPage)
-      }
-      Tab(GalleryView.descriptor(for: .life).title, value: GalleryView.GalleryTab.life) {
-        LifeTab(model: lifeModel)
-      }
-      Tab(GalleryView.descriptor(for: .todo).title, value: GalleryView.GalleryTab.todo) {
-        TodoTab()
-      }
-      Tab(
-        GalleryView.descriptor(for: .formsAndContainers).title,
-        value: GalleryView.GalleryTab.formsAndContainers
-      ) {
-        FormsAndContainersTab()
-      }
-      Tab(GalleryView.descriptor(for: .textInput).title, value: GalleryView.GalleryTab.textInput) {
-        TextInputTab()
-      }
-      Tab(
-        GalleryView.descriptor(for: .scrollControl).title,
-        value: GalleryView.GalleryTab.scrollControl
-      ) {
-        ScrollControlTab()
-      }
-      Tab(GalleryView.descriptor(for: .calculator).title, value: GalleryView.GalleryTab.calculator)
-      {
-        CalculatorTab()
-      }
-      Tab(
-        GalleryView.descriptor(for: .bordersAndShapes).title,
-        value: GalleryView.GalleryTab.bordersAndShapes
-      ) {
-        BordersAndShapesTab()
-      }
-      Tab(
-        GalleryView.descriptor(for: .presentationLab).title,
-        value: GalleryView.GalleryTab.presentationLab
-      ) {
-        PresentationLabTab()
-      }
-      Tab(
-        GalleryView.descriptor(for: .navigationCollections).title,
-        value: GalleryView.GalleryTab.navigationCollections
-      ) {
-        NavigationCollectionsTab()
-      }
-      Tab(GalleryView.descriptor(for: .images).title, value: GalleryView.GalleryTab.images) {
-        ImagesTab()
-      }
-      Tab(GalleryView.descriptor(for: .animations).title, value: GalleryView.GalleryTab.animations)
-      {
-        AnimationsTab(initialPage: initialAnimationsPage)
-      }
-      Tab(GalleryView.descriptor(for: .fileDrop).title, value: GalleryView.GalleryTab.fileDrop) {
-        FileDropTab()
-      }
-      Tab(GalleryView.descriptor(for: .pointerLab).title, value: GalleryView.GalleryTab.pointerLab)
-      {
-        PointerLabTab()
-      }
-      Tab(
-        GalleryView.descriptor(for: .focusContext).title, value: GalleryView.GalleryTab.focusContext
-      ) {
-        FocusContextTab()
-      }
-      Tab(
-        GalleryView.descriptor(for: .taskProgress).title, value: GalleryView.GalleryTab.taskProgress
-      ) {
-        TaskProgressTab()
+      ForEach(GalleryView.tabDescriptors) { descriptor in
+        Tab(descriptor.title, value: descriptor.value) {
+          descriptor.content(
+            in: .init(
+              lifeModel: lifeModel, animationsPage: initialAnimationsPage,
+              stylesPage: initialStylesPage))
+        }
       }
     }
     .tabViewStyle(.literalTabs)
@@ -201,6 +118,12 @@ extension GalleryView {
     }
   }
 
+  struct TabContext {
+    var lifeModel: LifeModel?
+    var animationsPage: AnimationsPage = .basics
+    var stylesPage: StylesPage = .controls
+  }
+
   struct GalleryTabDescriptor: Identifiable, Sendable {
     let value: GalleryTab
     let title: String
@@ -209,19 +132,19 @@ extension GalleryView {
 
     var id: GalleryTab { value }
 
+    @MainActor var content: some View { content(in: TabContext()) }
+
     @MainActor @ViewBuilder
-    var content: some View {
+    func content(in context: TabContext) -> some View {
       switch value {
       case .logo:
         LogoTab()
       case .counter:
         CounterTab()
       case .styles:
-        StylesTabHost()
+        StylesTabHost(initialPage: context.stylesPage)
       case .life:
-        // Descriptor content is a standalone snapshot of the tab (no owning
-        // gallery above it), so it brings its own model.
-        LifeTab(model: LifeModel())
+        LifeTab(model: context.lifeModel ?? LifeModel())
       case .todo:
         TodoTab()
       case .formsAndContainers:
@@ -241,7 +164,7 @@ extension GalleryView {
       case .images:
         ImagesTab()
       case .animations:
-        AnimationsTab()
+        AnimationsTab(initialPage: context.animationsPage)
       case .fileDrop:
         FileDropTab()
       case .pointerLab:
@@ -395,20 +318,6 @@ extension GalleryView {
       preconditionFailure("missing descriptor for \(tab)")
     }
     return descriptor
-  }
-}
-
-extension View where Self: Sendable {
-  @MainActor
-  fileprivate func galleryTabPaletteCommand(
-    _ tab: GalleryView.GalleryTab,
-    selection: Binding<GalleryView.GalleryTab>
-  ) -> some View & Sendable {
-    let descriptor = GalleryView.descriptor(for: tab)
-    return paletteCommand(
-      name: descriptor.title,
-      action: { selection.wrappedValue = tab }
-    )
   }
 }
 
