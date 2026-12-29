@@ -157,6 +157,8 @@ for argument in "$@"; do
   esac
 done
 
+python3 "$repo_root/Scripts/check_glyphs.py"
+
 run_linux_suite() {
   [ "$suite" = "all" ] || [ "$suite" = "linux" ]
 }
