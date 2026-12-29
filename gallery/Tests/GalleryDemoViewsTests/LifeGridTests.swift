@@ -200,11 +200,34 @@ struct LifeZoomTests {
 
   // MARK: - capability gating
 
-  @Test("braille and halfCell require Unicode; squareCell does not")
+  @Test("Zoom choices match the glyph tier")
   func capabilityGating() {
-    #expect(LifeZoom.braille.requiresUnicode)
-    #expect(LifeZoom.halfCell.requiresUnicode)
-    #expect(!LifeZoom.squareCell.requiresUnicode)
+    #expect(LifeZoom.choices(for: .ascii) == [.squareCell])
+    #expect(LifeZoom.choices(for: .basic) == [.halfCell, .squareCell])
+    #expect(LifeZoom.choices(for: .standard) == LifeZoom.allCases)
+    #expect(LifeZoom.choices(for: .legacy) == LifeZoom.allCases)
+  }
+
+  @Test @MainActor func changingTierKeepsSelectionAndPaintingInSync() {
+    let model = LifeModel()
+    model.zoom = .braille
+    for (tier, expected, x, y) in [
+      (GlyphTier.standard, LifeZoom.braille, 5, 7), (.basic, .halfCell, 2, 3),
+      (.ascii, .squareCell, 1, 1), (.legacy, .braille, 5, 7),
+    ] {
+      let zoom = model.zoom.resolved(for: tier)
+      #expect(zoom == expected)
+      #expect(LifeZoom.choices(for: tier).contains(zoom))
+      let dims = zoom.gridDimensions(for: .init(width: 20, height: 10))
+      model.fit(width: dims.width, height: dims.height)
+      model.grid.clear()
+      model.paintMode = nil
+      model.stampedCells.removeAll()
+      model.handlePaint(at: .init(x: 2.75, y: 1.75), zoom: zoom, gridSize: dims)
+      #expect(model.grid.at(x, y))
+      #expect(model.grid.population == 1)
+      #expect(model.zoom == .braille)
+    }
   }
 }
 

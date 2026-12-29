@@ -4,13 +4,13 @@ import SwiftTUIRuntime
 /// of game cells into a single terminal cell tile.
 ///
 /// - ``braille``: 2×4 game cells per terminal cell (8× density). Uses
-///   Unicode braille block U+2800–U+28FF. Skipped on ASCII-only profiles.
+///   Unicode braille block U+2800–U+28FF. Available from the standard tier.
 /// - ``halfCell``: 1×2 game cells per terminal cell (2× density). Uses
 ///   half-block glyphs ▀ ▄ █. Skipped on ASCII-only profiles.
 /// - ``squareCell``: 1×1 game cell per *two* terminal cells. The
 ///   doubled width compensates for the typical 2:1 cell aspect ratio so
 ///   each game cell looks square. Always available — alive cells render
-///   as `██` (Unicode) or `[]` (ASCII fallback).
+///   as two adjacent full cells.
 enum LifeZoom: Int, CaseIterable, Hashable, Sendable {
   case braille = 0
   case halfCell = 1
@@ -24,14 +24,17 @@ enum LifeZoom: Int, CaseIterable, Hashable, Sendable {
     }
   }
 
-  /// Whether this zoom level requires the host terminal to advertise
-  /// Unicode glyph support. ASCII-only sessions should skip levels that
-  /// return `true`.
-  var requiresUnicode: Bool {
-    switch self {
-    case .braille, .halfCell: return true
-    case .squareCell: return false
+  static func choices(for tier: GlyphTier) -> [Self] {
+    switch tier {
+    case .ascii: [.squareCell]
+    case .basic: [.halfCell, .squareCell]
+    case .standard, .legacy: allCases
     }
+  }
+
+  /// Keep the user's preference when a temporary host needs a coarser grid.
+  func resolved(for tier: GlyphTier) -> Self {
+    Self.choices(for: tier).first { $0.rawValue >= rawValue } ?? .squareCell
   }
 
   /// Game cells along each axis inside a single terminal-cell tile.

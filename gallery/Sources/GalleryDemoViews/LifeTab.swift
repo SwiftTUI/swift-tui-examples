@@ -15,11 +15,8 @@ import SwiftTUIRuntime
 ///     opposite of the starting cell's state. So starting on an alive
 ///     cell erases; starting on a dead cell stamps.
 ///
-/// **Capability gating** is enforced by the `Picker` options: when a
-/// host environment one day exposes a `glyphLevel` value, modes that
-/// require Unicode are filtered out for ASCII-only profiles. Today the
-/// demo trusts the iframe / WASI host to advertise Unicode, which the
-/// browser always does.
+/// The picker, board geometry and pointer mapping share one effective zoom.
+/// A change of host capabilities preserves the preferred zoom.
 ///
 /// **State shape**: game state lives in an `@Observable` model so the
 /// auto-tick's `grid` writes invalidate only the views that *read* the
@@ -35,6 +32,7 @@ import SwiftTUIRuntime
 /// would report `tab.dormantStateUnsupportedValue` on every departure.
 public struct LifeTab: View {
   private let model: LifeModel
+  @Environment(\.glyphTier) private var tier
 
   /// The gallery composes the tab from inside this module (the model type is
   /// internal); the owning view passes the model it holds in `@State`.
@@ -43,12 +41,13 @@ public struct LifeTab: View {
   }
 
   public var body: some View {
+    let zoom = model.zoom.resolved(for: tier)
     VStack(alignment: .leading, spacing: 0) {
-      LifeHeader(model: model)
+      LifeHeader(model: model, zoom: zoom)
       Divider()
-      LifeBoard(model: model)
+      LifeBoard(model: model, zoom: zoom)
       Divider()
-      LifeControls(model: model)
+      LifeControls(model: model, tier: tier)
     }
     .task(id: AutoTickKey(running: model.isRunning, intervalMs: Int(model.tickIntervalMs))) {
       @MainActor in
@@ -85,9 +84,20 @@ final class LifeModel {
   var paintMode: Bool? = nil
   var stampedCells: Set<Int> = []
 
+  func fit(width: Int, height: Int) {
+    guard width != lastFitWidth || height != lastFitHeight else { return }
+    grid.resize(width: width, height: height)
+    lastFitWidth = width
+    lastFitHeight = height
+    if !didSeedDefault {
+      didSeedDefault = true
+      grid.seedDefault()
+    }
+  }
+
   // MARK: Drag painting
 
-  func handlePaint(at point: Point, gridSize: (width: Int, height: Int)) {
+  func handlePaint(at point: Point, zoom: LifeZoom, gridSize: (width: Int, height: Int)) {
     guard let cell = zoom.gameCell(at: point, gridSize: gridSize) else { return }
     let index = cell.y * LifeGrid.maxWidth + cell.x
 
@@ -125,6 +135,7 @@ final class LifeModel {
 
 private struct LifeHeader: View {
   let model: LifeModel
+  let zoom: LifeZoom
 
   var body: some View {
     HStack(spacing: 1) {
@@ -134,7 +145,7 @@ private struct LifeHeader: View {
       Text("·").foregroundStyle(.separator)
       Text("gen \(model.grid.generation)").foregroundStyle(.muted)
       Spacer()
-      Text(model.zoom.label).foregroundStyle(.tint)
+      Text(zoom.label).foregroundStyle(.tint)
     }
     .padding(.horizontal, 1)
   }
@@ -144,21 +155,22 @@ private struct LifeHeader: View {
 
 private struct LifeBoard: View {
   let model: LifeModel
+  let zoom: LifeZoom
 
   var body: some View {
     GeometryReader { proxy in
-      let dims = model.zoom.gridDimensions(for: proxy.size)
-      let termSize = model.zoom.terminalSize(
+      let dims = zoom.gridDimensions(for: proxy.size)
+      let termSize = zoom.terminalSize(
         forGameWidth: dims.width, gameHeight: dims.height
       )
       let drawing = LifeDrawing(
         cells: LifeRenderer.snapshot(of: model.grid, width: dims.width, height: dims.height),
         width: dims.width,
         height: dims.height,
-        zoom: model.zoom
+        zoom: zoom
       )
 
-      Canvas(drawing, grid: model.zoom.canvasGrid)
+      Canvas(drawing, grid: zoom.canvasGrid)
         .foregroundStyle(.tint)
         .frame(width: termSize.width, height: termSize.height, alignment: .topLeading)
         .contentShape(
@@ -170,7 +182,7 @@ private struct LifeBoard: View {
         .gesture(
           DragGesture(minimumDistance: 0)
             .onChanged { value in
-              model.handlePaint(at: value.location, gridSize: dims)
+              model.handlePaint(at: value.location, zoom: zoom, gridSize: dims)
             }
             .onEnded { _ in
               model.paintMode = nil
@@ -178,24 +190,14 @@ private struct LifeBoard: View {
             }
         )
         .onAppear {
-          guard !model.didSeedDefault else { return }
-          model.didSeedDefault = true
-          model.grid.resize(width: dims.width, height: dims.height)
-          model.grid.seedDefault()
-          model.lastFitWidth = dims.width
-          model.lastFitHeight = dims.height
+          model.fit(width: dims.width, height: dims.height)
         }
-        .onChange(of: dims.width) { _, newValue in
-          if newValue != model.lastFitWidth {
-            model.lastFitWidth = newValue
-            model.grid.resize(width: dims.width, height: dims.height)
-          }
+        .onChange(of: zoom) { _, _ in
+          model.paintMode = nil
+          model.stampedCells.removeAll(keepingCapacity: true)
         }
-        .onChange(of: dims.height) { _, newValue in
-          if newValue != model.lastFitHeight {
-            model.lastFitHeight = newValue
-            model.grid.resize(width: dims.width, height: dims.height)
-          }
+        .onChange(of: CellSize(width: dims.width, height: dims.height)) { _, size in
+          model.fit(width: size.width, height: size.height)
         }
     }
     .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -205,7 +207,8 @@ private struct LifeBoard: View {
 // MARK: - Controls
 
 private struct LifeControls: View {
-  @Bindable var model: LifeModel
+  let model: LifeModel
+  let tier: GlyphTier
 
   var body: some View {
     HStack(spacing: 2) {
@@ -229,8 +232,14 @@ private struct LifeControls: View {
 
       Spacer()
 
-      Picker("Zoom", selection: $model.zoom) {
-        ForEach(LifeZoom.allCases, id: \.self) { level in
+      Picker(
+        "Zoom",
+        selection: Binding(
+          get: { model.zoom.resolved(for: tier) },
+          set: { model.zoom = $0 }
+        )
+      ) {
+        ForEach(LifeZoom.choices(for: tier), id: \.self) { level in
           Text(level.label).tag(level)
         }
       }
