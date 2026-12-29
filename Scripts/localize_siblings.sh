@@ -4,16 +4,17 @@ set -euo pipefail
 # Framework HEAD seam (plan 2026-08-25-001 Stage 3e).
 #
 # Builds and tests this repository's examples against the main branches of
-# the framework, Charts and TerminalView. This is the seam where a
+# Core, the launcher, Charts, Effects and TerminalView. This is the seam where a
 # framework change first meets real consumer code, and the one
 # place the identity-churn bug class historically surfaced (org survey F22).
 #
 # The committed manifests are never touched. The script copies the repository
-# into a throwaway work directory, clones (or accepts) the three siblings, and
+# into a throwaway work directory, clones (or accepts) the five siblings, and
 # rewrites the COPY's Package.swift files so every
 #   .package(url: "https://github.com/SwiftTUI/swift-tui-core(.git)?", <requirement>)
 #   .package(url: "https://github.com/SwiftTUI/swift-tui(.git)?", <requirement>)
 #   .package(url: "https://github.com/SwiftTUI/swift-tui-charts(.git)?", <requirement>)
+#   .package(url: "https://github.com/SwiftTUI/swift-tui-effects(.git)?", <requirement>)
 #   .package(url: "https://github.com/SwiftTUI/swift-tui-terminal-view(.git)?", <requirement>)
 # becomes a local `path:` dependency. The libraries' swift-tui pins are
 # localized the same way, so all siblings resolve to one swift-tui tree. The
@@ -29,10 +30,10 @@ set -euo pipefail
 #
 # Usage:
 #   Scripts/localize_siblings.sh --work-dir <dir> [--swift-tui <checkout>] [--core <checkout>]
-#       [--charts <checkout>] [--terminal-view <checkout>] [--scratch <swiftpm-scratch>] [--no-check]
+#       [--charts <checkout>] [--effects <checkout>] [--terminal-view <checkout>] [--scratch <swiftpm-scratch>] [--no-check]
 #       [-- <check_examples.sh arguments>]
 #
-# Without --core/--swift-tui/--charts/--terminal-view the siblings are cloned (depth 1, branch main)
+# Without --core/--swift-tui/--charts/--effects/--terminal-view the siblings are cloned (depth 1, branch main)
 # into <work-dir>. With them, existing checkouts are used as-is (local runs).
 # The SwiftPM scratch is stamped with the three sibling revisions and purged
 # when any changes: SwiftPM does not invalidate consumer objects whose
@@ -64,6 +65,7 @@ work_dir=""
 swift_tui_checkout=""
 core_checkout=""
 charts_checkout=""
+effects_checkout=""
 terminal_view_checkout=""
 scratch_dir=""
 run_check=1
@@ -89,6 +91,11 @@ while [[ $# -gt 0 ]]; do
     --charts)
       [[ $# -ge 2 ]] || fail "--charts needs a value"
       charts_checkout=$2
+      shift 2
+      ;;
+    --effects)
+      [[ $# -ge 2 ]] || fail "--effects needs a value"
+      effects_checkout=$2
       shift 2
       ;;
     --terminal-view)
@@ -162,15 +169,21 @@ if [[ -z "$charts_checkout" ]]; then
   charts_checkout="$work_dir/checkouts/swift-tui-charts"
   clone_sibling swift-tui-charts "$charts_checkout"
 fi
+if [[ -z "$effects_checkout" ]]; then
+  effects_checkout="$work_dir/checkouts/swift-tui-effects"
+  clone_sibling swift-tui-effects "$effects_checkout"
+fi
 if [[ -z "$terminal_view_checkout" ]]; then
   terminal_view_checkout="$work_dir/checkouts/swift-tui-terminal-view"
   clone_sibling swift-tui-terminal-view "$terminal_view_checkout"
 fi
 [[ -f "$swift_tui_checkout/Package.swift" ]] || fail "not a swift-tui checkout: $swift_tui_checkout"
 [[ -f "$charts_checkout/Package.swift" ]] || fail "not a swift-tui-charts checkout: $charts_checkout"
+[[ -f "$effects_checkout/Package.swift" ]] || fail "not a swift-tui-effects checkout: $effects_checkout"
 [[ -f "$terminal_view_checkout/Package.swift" ]] || fail "not a swift-tui-terminal-view checkout: $terminal_view_checkout"
 swift_tui_checkout="$(cd "$swift_tui_checkout" && pwd)"
 charts_checkout="$(cd "$charts_checkout" && pwd)"
+effects_checkout="$(cd "$effects_checkout" && pwd)"
 terminal_view_checkout="$(cd "$terminal_view_checkout" && pwd)"
 
 revision_of() {
@@ -180,9 +193,11 @@ swift_tui_revision="$(revision_of "$swift_tui_checkout")"
 core_revision="$(revision_of "$core_checkout")"
 log "swift-tui-core = $core_revision ($core_checkout)"
 charts_revision="$(revision_of "$charts_checkout")"
+effects_revision="$(revision_of "$effects_checkout")"
 terminal_view_revision="$(revision_of "$terminal_view_checkout")"
 log "swift-tui        = $swift_tui_revision ($swift_tui_checkout)"
 log "swift-tui-charts = $charts_revision ($charts_checkout)"
+log "swift-tui-effects = $effects_revision ($effects_checkout)"
 log "swift-tui-terminal-view = $terminal_view_revision ($terminal_view_checkout)"
 
 # Only localize manifests in the disposable directory.
@@ -198,8 +213,10 @@ core_checkout="$work_dir/swift-tui-core"
 copy_library "$swift_tui_checkout" "$work_dir/swift-tui"
 swift_tui_checkout="$work_dir/swift-tui"
 copy_library "$charts_checkout" "$work_dir/swift-tui-charts"
+copy_library "$effects_checkout" "$work_dir/swift-tui-effects"
 copy_library "$terminal_view_checkout" "$work_dir/swift-tui-terminal-view"
 charts_checkout="$work_dir/swift-tui-charts"
+effects_checkout="$work_dir/swift-tui-effects"
 terminal_view_checkout="$work_dir/swift-tui-terminal-view"
 
 # Throwaway copy of this repository. Everything the gate reads comes from the
@@ -217,7 +234,7 @@ mkdir -p "$examples_copy"
 # across several (the csvui/mrkdwn/charts manifests use the multi-line form).
 localize_manifest() {
   manifest=$1
-  python3 - "$manifest" "$swift_tui_checkout" "$charts_checkout" "$terminal_view_checkout" "$core_checkout" <<'PY'
+  python3 - "$manifest" "$swift_tui_checkout" "$charts_checkout" "$terminal_view_checkout" "$core_checkout" "$effects_checkout" <<'PY'
 import pathlib
 import re
 import sys
@@ -227,6 +244,7 @@ swift_tui = sys.argv[2]
 charts = sys.argv[3]
 terminal_view = sys.argv[4]
 core = sys.argv[5]
+effects = sys.argv[6]
 text = manifest.read_text(encoding="utf-8")
 
 requirement = r'(?:exact:\s*"[^"]+"|from:\s*"[^"]+"|\.upToNext(?:Minor|Major)\(from:\s*"[^"]+"\))'
@@ -258,15 +276,17 @@ def localize(slug, path):
 terminal_view_count = localize("swift-tui-terminal-view", terminal_view)
 core_count = localize("swift-tui-core", core)
 charts_count = localize("swift-tui-charts", charts)
+effects_count = localize("swift-tui-effects", effects)
 swift_tui_count = localize("swift-tui", swift_tui)
 manifest.write_text(text, encoding="utf-8")
-print(f"{manifest}: swift-tui-core x{core_count}, swift-tui x{swift_tui_count}, swift-tui-charts x{charts_count}, swift-tui-terminal-view x{terminal_view_count}")
+print(f"{manifest}: swift-tui-core x{core_count}, swift-tui x{swift_tui_count}, swift-tui-charts x{charts_count}, swift-tui-effects x{effects_count}, swift-tui-terminal-view x{terminal_view_count}")
 PY
 }
 
 log "localizing sibling dependencies"
 localize_manifest "$swift_tui_checkout/Package.swift"
 localize_manifest "$charts_checkout/Package.swift"
+localize_manifest "$effects_checkout/Package.swift"
 localize_manifest "$terminal_view_checkout/Package.swift"
 while IFS= read -r -d '' manifest; do
   localize_manifest "$manifest"
@@ -276,8 +296,8 @@ done < <(find "$examples_copy" -type d -name .build -prune -o -name Package.swif
 # recognise must stop the run, not build the tag under a HEAD label.
 log "verifying no remote sibling survived"
 surviving="$(
-  grep -rn --exclude-dir=.build --include=Package.swift -E 'github\.com/SwiftTUI/swift-tui(-core|-charts|-terminal-view)?(\.git)?"' \
-    "$examples_copy" "$swift_tui_checkout/Package.swift" "$charts_checkout/Package.swift" "$terminal_view_checkout/Package.swift" 2>/dev/null || true
+  grep -rn --exclude-dir=.build --include=Package.swift -E 'github\.com/SwiftTUI/swift-tui(-core|-charts|-effects|-terminal-view)?(\.git)?"' \
+    "$examples_copy" "$swift_tui_checkout/Package.swift" "$charts_checkout/Package.swift" "$effects_checkout/Package.swift" "$terminal_view_checkout/Package.swift" 2>/dev/null || true
 )"
 if [[ -n "$surviving" ]]; then
   printf '%s\n' "$surviving" >&2
@@ -285,7 +305,7 @@ if [[ -n "$surviving" ]]; then
 fi
 # Sanity check in the other direction: the rewrite must have produced local
 # path dependencies, or the grep above proved nothing.
-localized_count="$(grep -rl --include=Package.swift -E '\.package\(name: "swift-tui(-core|-charts|-terminal-view)?", path: ' "$examples_copy" | wc -l | tr -d '[:space:]')"
+localized_count="$(grep -rl --include=Package.swift -E '\.package\(name: "swift-tui(-core|-charts|-effects|-terminal-view)?", path: ' "$examples_copy" | wc -l | tr -d '[:space:]')"
 [[ "$localized_count" -gt 0 ]] || fail "no manifest was localized; the examples copy at $examples_copy has no sibling dependencies?"
 log "localized $localized_count example manifest(s)"
 
@@ -293,7 +313,7 @@ log "localized $localized_count example manifest(s)"
 if [[ -n "$scratch_dir" ]]; then
   mkdir -p "$(dirname "$scratch_dir")"
   stamp_file="$scratch_dir/.swifttui-sibling-revisions"
-  stamp="swift-tui-core=$core_revision"$'\n'"swift-tui=$swift_tui_revision"$'\n'"swift-tui-charts=$charts_revision"$'\n'"swift-tui-terminal-view=$terminal_view_revision"
+  stamp="swift-tui-core=$core_revision"$'\n'"swift-tui=$swift_tui_revision"$'\n'"swift-tui-charts=$charts_revision"$'\n'"swift-tui-effects=$effects_revision"$'\n'"swift-tui-terminal-view=$terminal_view_revision"
   if [[ -e "$scratch_dir" && "$(cat "$stamp_file" 2>/dev/null || true)" != "$stamp" ]]; then
     log "sibling revisions changed; purging SwiftPM scratch $scratch_dir"
     rm -rf "$scratch_dir"
@@ -311,6 +331,7 @@ log "running the framework-seam gate in the localized copy"
 cd "$examples_copy"
 export SWIFTTUI_CHECKOUT="$swift_tui_checkout"
 export SWIFTTUI_CHARTS_CHECKOUT="$charts_checkout"
+export SWIFTTUI_EFFECTS_CHECKOUT="$effects_checkout"
 export SWIFTTUI_TERMINAL_VIEW_CHECKOUT="$terminal_view_checkout"
 if [[ -n "$scratch_dir" ]]; then
   export SWIFTTUI_EXAMPLES_SWIFTPM_SCRATCH="$scratch_dir"

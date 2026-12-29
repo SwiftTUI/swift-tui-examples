@@ -331,7 +331,7 @@ private struct BordersAndShapesCanvasSection: View {
       Text("6. Canvas sparkline — 20 data points in a 30×4 frame")
         .foregroundStyle(.muted)
       Canvas(
-        Sparkline(
+        CanvasTrendDrawing(
           values: [
             0.2, 0.5, 0.8, 0.6, 0.9, 1.0, 0.7, 0.5, 0.3, 0.6,
             0.4, 0.8, 0.9, 0.7, 0.5, 0.4, 0.6, 0.8, 0.5, 0.3,
@@ -450,7 +450,7 @@ private enum GradientDirection: Hashable, CaseIterable {
 /// Minimal ``CanvasDrawing`` that plots an array of values as a polyline in
 /// continuous cell space. Scales both axes to fit the canvas context, leaving
 /// enough in-cell margin for the final sample to land inside the active grid.
-struct Sparkline: CanvasDrawing, Equatable {
+struct CanvasTrendDrawing: CanvasDrawing, Equatable {
   let values: [Double]
 
   func draw(into context: inout CanvasContext) {

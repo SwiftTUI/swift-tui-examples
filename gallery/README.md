@@ -75,6 +75,7 @@ terminal workspace with a command palette.
 | Pointer Lab | SpatialTapGesture, DragGesture, long press, contentShape, and named coordinate spaces |
 | Focus Context | Conditional scene shortcuts and an editable binding for the active title |
 | Progress | Generic task-progress pane with spinner, shimmering title, subtask list, and hidden-item summary |
+| Glyphs | Try frames, patterns, metrics, controls, shadows and image sampling at each glyph tier. Use Samples to switch pages and Ctrl-G to toggle code. |
 
 ## Controls
 

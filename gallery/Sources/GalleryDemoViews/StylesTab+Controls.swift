@@ -2,7 +2,7 @@ import SwiftTUIRuntime
 
 /// The Controls page: the six control families a form is made of (sections
 /// 1 to 6). Each section renders the built-ins in the order the `built-ins:`
-/// line names them, then the same control under one custom conformance from
+/// line names them, followed where applicable by a custom conformance from
 /// `StylesTab+CustomStyles.swift`.
 struct ControlsPage: View {
   @Binding var buttonPresses: Int
@@ -66,7 +66,7 @@ struct ControlsPage: View {
   private var toggleSection: some View {
     VStack(alignment: .leading, spacing: 0) {
       styleSectionTitle(2, "ToggleStyle")
-      styleBuiltinsLine([".automatic", ".checkbox", ".button"])
+      styleBuiltinsLine([".automatic", ".checkbox", ".button", ".switch"])
       HStack(spacing: 2) {
         Toggle("Automatic", isOn: $toggleOn)
         Toggle("Checkbox", isOn: $toggleOn)
@@ -75,9 +75,8 @@ struct ControlsPage: View {
           .toggleStyle(.button)
       }
       .focusSection()
-      styleCustomLine("RailToggleStyle")
-      Toggle("Rail", isOn: $toggleOn)
-        .toggleStyle(RailToggleStyle())
+      Toggle("Switch", isOn: $toggleOn)
+        .toggleStyle(.switch)
       Text("state: isOn=\(toggleOn)").foregroundStyle(.separator)
     }
   }
@@ -87,7 +86,7 @@ struct ControlsPage: View {
   private var textFieldSection: some View {
     VStack(alignment: .leading, spacing: 0) {
       styleSectionTitle(3, "TextFieldStyle")
-      styleBuiltinsLine([".automatic", ".plain", ".roundedBorder"])
+      styleBuiltinsLine([".automatic", ".plain", ".roundedBorder", ".underlined"])
       VStack(alignment: .leading, spacing: 0) {
         TextField("Automatic", text: $fieldText)
         TextField("Plain", text: $fieldText)
@@ -96,9 +95,8 @@ struct ControlsPage: View {
           .textFieldStyle(.roundedBorder)
       }
       .frame(width: 32, alignment: .leading)
-      styleCustomLine("UnderlinedTextFieldStyle")
       TextField("Underlined", text: $fieldText)
-        .textFieldStyle(UnderlinedTextFieldStyle())
+        .textFieldStyle(.underlined)
         .frame(width: 32, alignment: .leading)
       Text("state: text=\(fieldText)").foregroundStyle(.separator)
     }
@@ -109,7 +107,9 @@ struct ControlsPage: View {
   private var pickerSection: some View {
     VStack(alignment: .leading, spacing: 0) {
       styleSectionTitle(4, "PickerStyle")
-      styleBuiltinsLine([".automatic", ".inline", ".segmented", ".radioGroup", ".menu"])
+      styleBuiltinsLine([
+        ".automatic", ".inline", ".segmented", ".compactSegmented", ".radioGroup", ".menu",
+      ])
       HStack(alignment: .top, spacing: 2) {
         Picker("Inline", selection: $pickerChoice) { pickerOptions }
           .pickerStyle(.inline)
@@ -122,6 +122,8 @@ struct ControlsPage: View {
           .pickerStyle(.menu)
       }
       .focusSection()
+      Picker("One row", selection: $pickerChoice) { pickerOptions }
+        .pickerStyle(.compactSegmented)
       styleCustomLine("CompactPickerStyle")
       Picker("Compact", selection: $pickerChoice) { pickerOptions }
         .pickerStyle(CompactPickerStyle())

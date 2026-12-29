@@ -64,7 +64,7 @@ struct StylesTabPagesTests {
   /// checked by name and not just by count.
   private static let customsByPage: [StylesPage: [String]] = [
     .controls: [
-      "BadgeButtonStyle", "RailToggleStyle", "UnderlinedTextFieldStyle", "CompactPickerStyle",
+      "BadgeButtonStyle", "CompactPickerStyle",
       "InfoLinkStyle", "CaptionLabelStyle",
     ],
     .values: [
@@ -130,8 +130,11 @@ struct StylesTabPagesTests {
     let surface = Self.renderLines(StylesTab(), size: Self.sectionsSize)
       .joined(separator: "\n")
     #expect(surface.contains("1. ButtonStyle"))
-    for title in ["Automatic", "Plain", "Bordered", "Prominent", "Link", "Badge"] {
-      #expect(surface.contains(title), "the button row is missing \(title)")
+    for title in [
+      "Automatic", "Plain", "Bordered", "Prominent", "Link", "Badge", "Switch", "Underlined",
+      "One row",
+    ] {
+      #expect(surface.contains(title), "the Controls page is missing \(title)")
     }
     #expect(surface.contains("state: presses=0"))
   }

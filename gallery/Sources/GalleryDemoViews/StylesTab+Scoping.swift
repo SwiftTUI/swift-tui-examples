@@ -103,8 +103,8 @@ struct ScopingPage: View {
     case .custom:
       content()
         .buttonStyle(BadgeButtonStyle())
-        .toggleStyle(RailToggleStyle())
-        .textFieldStyle(UnderlinedTextFieldStyle())
+        .toggleStyle(.switch)
+        .textFieldStyle(.underlined)
         .sliderStyle(BlockSliderStyle())
         .stepperStyle(BracketStepperStyle())
         .progressViewStyle(BlockProgressViewStyle())

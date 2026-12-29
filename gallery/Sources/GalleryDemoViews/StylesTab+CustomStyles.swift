@@ -33,41 +33,6 @@ struct BadgeButtonStyle: ButtonStyle, Equatable {
   }
 }
 
-/// A toggle drawn as a two-cell rail with the knob at the active end.
-struct RailToggleStyle: ToggleStyle, Equatable {
-  func makeBody(configuration: ToggleStyleConfiguration) -> some View {
-    let theme = configuration.styleEnvironment.theme
-    return HStack(spacing: 1) {
-      Text(configuration.isOn ? "●━━" : "━━○")
-        .foregroundStyle(theme.color(for: configuration.isOn ? .success : .muted))
-      configuration.label
-      if configuration.isFocused && configuration.showsFocusEffect {
-        Text("◂").foregroundStyle(theme.color(for: .tint))
-      }
-    }
-  }
-}
-
-/// A text field with the editing content on one line and a rule beneath it
-/// that brightens while the field is focused. The rule is chrome; the
-/// protected `fieldContent` slot keeps editing, caret, and paste behaviour.
-struct UnderlinedTextFieldStyle: TextFieldStyle, Equatable {
-  func makeBody(configuration: TextFieldStyleConfiguration) -> some View {
-    let theme = configuration.styleEnvironment.theme
-    let showsFocus = configuration.isFocused && configuration.showsFocusEffect
-    return VStack(alignment: .leading, spacing: 0) {
-      HStack(spacing: 1) {
-        if configuration.showsLabel {
-          configuration.label
-        }
-        configuration.fieldContent
-      }
-      Text(String(repeating: showsFocus ? "━" : "─", count: 24))
-        .foregroundStyle(theme.color(for: showsFocus ? .tint : .muted))
-    }
-  }
-}
-
 /// A picker that lists every option on its own row, bracketing the selected
 /// one. Each row is wrapped in `option.route`, so a click selects by
 /// occurrence; the arrow keys keep working because the picker owns them.

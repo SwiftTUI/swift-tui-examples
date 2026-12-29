@@ -29,6 +29,7 @@ struct GalleryMetadataTests {
         "Pointer Lab",
         "Focus Context",
         "Progress",
+        "Glyphs",
       ]
     )
     #expect(Set(descriptors.map(\.value)).count == descriptors.count)

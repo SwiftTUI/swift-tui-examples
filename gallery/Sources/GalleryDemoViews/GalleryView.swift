@@ -98,6 +98,7 @@ extension GalleryView {
     case pointerLab
     case focusContext
     case taskProgress
+    case glyphs
 
     /// The stable command-line key for this tab. One key per case.
     public var key: String {
@@ -173,6 +174,8 @@ extension GalleryView {
         FocusContextTab()
       case .taskProgress:
         TaskProgressTab()
+      case .glyphs:
+        GlyphsTab()
       }
     }
   }
@@ -310,6 +313,10 @@ extension GalleryView {
       title: "Progress",
       key: "task-progress",
       coverageTags: ["spinner", "timeline-view", "task-status"]
+    ),
+    .init(
+      value: .glyphs, title: "Glyphs", key: "glyphs",
+      coverageTags: ["glyph-tier", "borders", "shadows", "mosaics", "metrics", "chrome"]
     ),
   ]
 

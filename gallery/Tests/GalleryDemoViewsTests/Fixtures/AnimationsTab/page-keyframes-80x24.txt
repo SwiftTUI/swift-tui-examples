@@ -4,15 +4,15 @@
  animates.
 
  Page
- ╭─────────────────────────────────────────────────────────╮
+ ╭───────┬─────────────┬─────────┬───────────┬─────────────╮
  │Basics │ Transitions │ Matched │ Keyframes │ Transactions│
- ╰─────────────────────────────────────────────────────────╯
+ ╰───────┴─────────────┴─────────┴───────────┴─────────────╯
 
  ──────────────────────────────────────────────────────────────────────────────
 
- 7. PhaseAnimator auto-cycles through phases on its own                       ▐
- expect: dots cycle red/yellow/green/cyan, stepping 0 to 20 cells; 2.6 s per  ▐
- loop, never stops                                                            ▐
+ 7. PhaseAnimator auto-cycles through phases on its own                       █
+ expect: dots cycle red/yellow/green/cyan, stepping 0 to 20 cells; 2.6 s per  █
+ loop, never stops                                                            ▆
  ●●●●●●●●●●●●●●●●
  state: phase=red offsetX=0
 

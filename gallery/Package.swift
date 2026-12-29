@@ -23,6 +23,7 @@ let package = Package(
     .package(url: "https://github.com/SwiftTUI/swift-tui-core.git", exact: "1.0.0-alpha.8"),
     .package(
       url: "https://github.com/SwiftTUI/swift-tui-charts.git", exact: "1.0.0-alpha.7"),
+    .package(url: "https://github.com/SwiftTUI/swift-tui-effects.git", exact: "1.0.0-alpha.7"),
   ],
   targets: [
     .executableTarget(
@@ -38,6 +39,7 @@ let package = Package(
         .product(name: "SwiftTUIRuntime", package: "swift-tui-core"),
         .product(name: "SwiftTUIAnimatedImage", package: "swift-tui-core"),
         .product(name: "SwiftTUICharts", package: "swift-tui-charts"),
+        .product(name: "SwiftTUIEffects", package: "swift-tui-effects"),
       ]
     ),
     .testTarget(

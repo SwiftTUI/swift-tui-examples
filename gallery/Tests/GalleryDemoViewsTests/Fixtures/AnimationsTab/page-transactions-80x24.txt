@@ -4,14 +4,14 @@
  animates.
 
  Page
- ╭─────────────────────────────────────────────────────────╮
+ ╭───────┬─────────────┬─────────┬───────────┬─────────────╮
  │Basics │ Transitions │ Matched │ Keyframes │ Transactions│
- ╰─────────────────────────────────────────────────────────╯
+ ╰───────┴─────────────┴─────────┴───────────┴─────────────╯
 
  ──────────────────────────────────────────────────────────────────────────────
 
- 14. withTransaction(\.disablesAnimations, true) inside withAnimation         ▐
- expect: the left button cross-fades the bar green/magenta over 1.2 s; the    ▐
+ 14. withTransaction(\.disablesAnimations, true) inside withAnimation         █
+ expect: the left button cross-fades the bar green/magenta over 1.2 s; the    █
  right button flips it instantly
   animate    snap
  ██████████████████████████████

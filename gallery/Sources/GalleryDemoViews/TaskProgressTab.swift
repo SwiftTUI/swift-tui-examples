@@ -1,3 +1,4 @@
+import SwiftTUIEffects
 import SwiftTUIRuntime
 
 #if os(Linux)
@@ -91,21 +92,8 @@ public struct TaskProgressState: Sendable, Hashable {
 /// title, subtask list with per-state markers and strikethrough, and an `… +N`
 /// summary line.
 ///
-/// The panel takes a frozen `TaskProgressState`.  The two animations —
-/// the spinner glyph rotation and the title shimmer — are driven by
-/// platform primitives:
-///
-/// - `Spinner()` under `.spinnerStyle(.asteriskCycle)` owns the glyph
-///   cycle (240 ms is the built-in's own cadence) and automatically
-///   pauses under reduce-motion.
-/// - `TimelineView(.animation)` re-evaluates the title's
-///   `foregroundStyle(LinearGradient(…))` at the platform's animation
-///   cadence, producing a moving highlight across the text without
-///   per-character composition.
-///
-/// Color interpolation between the base coral, mid, and peak shine
-/// tones uses `Color.interpolated(to:progress:method:)` from
-/// `SwiftTUICore`.
+/// The panel renders the supplied snapshot. Spinner and the shared shimmer
+/// follow the host clock and become static when motion is reduced.
 public struct TaskProgressPanel: View {
   public let state: TaskProgressState
 
@@ -141,37 +129,11 @@ public struct TaskProgressPanel: View {
     }
   }
 
-  // The shimmer is a `LinearGradient` whose stops slide horizontally
-  // across the text bounds over time.  Because SwiftTUI's rasterizer
-  // samples a `LinearGradient` foregroundStyle at each occupied cell
-  // position (see `Rasterizer+ColorResolution.swift` → `.sampled`)
-  // there is no per-character composition — the whole title is one
-  // `Text` and its bold attribute persists through the gradient fill.
-  // Tracks the panel's own "epoch" so the shimmer phase is computed
-  // against a stable origin rather than the monotonic clock's absolute
-  // value (which is arbitrary across processes).
-  @State private var shimmerOrigin: MonotonicInstant = .now()
-
   private var shimmeringTitle: some View {
-    TimelineView(.animation) { context in
-      shimmerContent(at: context.instant)
-    }
-  }
-
-  // Extracted so the closure handed to `TimelineView` is a single
-  // expression — Swift's inference for `@ViewBuilder` closures
-  // currently struggles when the closure has multiple `let`
-  // bindings that produce intermediate non-View values.
-  private func shimmerContent(at instant: MonotonicInstant) -> some View {
-    let elapsed = shimmerOrigin.duration(to: instant).totalSeconds
-    let head = Self.shineHead(for: elapsed)
-    let gradient = Self.shineGradient(head: head)
-    return HStack(spacing: 0) {
-      Text(state.title)
-        .bold()
-        .foregroundStyle(gradient)
-      Text(Self.titleEllipsis)
-        .foregroundStyle(Self.titleBase)
+    HStack(spacing: 0) {
+      Text(state.title).bold().foregroundStyle(Self.titleBase)
+        .shimmer(width: 9, speed: 14, tone: Self.titlePeakShine)
+      Text(Self.titleEllipsis).foregroundStyle(Self.titleBase)
     }
   }
 
@@ -255,57 +217,9 @@ public struct TaskProgressPanel: View {
     }
   }
 
-  // MARK: - Animation tuning
-
-  // One full shimmer pass (off-screen → across → off-screen) per
-  // 2.5 s.  Combined with the `TimelineView(.animation)` cadence
-  // (~50 ms / 20 fps) this gives roughly 50 frames per traversal.
-  private static let shimmerCycleSeconds: Double = 2.5
-
-  /// Returns the normalized horizontal position of the shine center
-  /// at time `t`, in the extended range `-0.15 … 1.15`.  Values
-  /// outside `0…1` correspond to the shine being off-screen, which
-  /// lets the visible cycle start and end smoothly.
-  private static func shineHead(for t: Double) -> Double {
-    let phase =
-      t.truncatingRemainder(dividingBy: shimmerCycleSeconds)
-      / shimmerCycleSeconds
-    return phase * 1.30 - 0.15
-  }
-
-  /// Constructs a 7-stop linear gradient with a moving peak shine.
-  /// `Gradient.Stop`'s init clamps each location into `0…1`, so
-  /// extended `head` values cleanly fold the shine off-screen
-  /// without the caller needing to special-case them.
-  private static func shineGradient(head: Double) -> LinearGradient {
-    let halfWidth = 0.12
-    let stops: [Gradient.Stop] = [
-      .init(color: titleBase, location: 0),
-      .init(color: titleBase, location: head - halfWidth),
-      .init(color: titleMidShine, location: head - halfWidth * 0.5),
-      .init(color: titlePeakShine, location: head),
-      .init(color: titleMidShine, location: head + halfWidth * 0.5),
-      .init(color: titleBase, location: head + halfWidth),
-      .init(color: titleBase, location: 1),
-    ]
-    return LinearGradient(
-      gradient: Gradient(stops: stops),
-      startPoint: .leading,
-      endPoint: .trailing
-    )
-  }
-
   // MARK: - Palette
-  //
-  // Mid and peak shine tones are computed via `Color.interpolated` —
-  // a single coral hue in three luminance steps.  This keeps the
-  // shimmer palette consistent if the base color is tweaked later.
 
   private static let titleBase = Color(red: 0.85, green: 0.46, blue: 0.34)
-  private static let titleMidShine = titleBase.interpolated(
-    to: Color(red: 1.0, green: 1.0, blue: 1.0),
-    progress: 0.40
-  )
   private static let titlePeakShine = titleBase.interpolated(
     to: Color(red: 1.0, green: 1.0, blue: 1.0),
     progress: 0.85

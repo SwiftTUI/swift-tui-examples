@@ -4,15 +4,15 @@
  animates.
 
  Page
- ╭─────────────────────────────────────────────────────────╮
+ ╭───────┬─────────────┬─────────┬───────────┬─────────────╮
  │Basics │ Transitions │ Matched │ Keyframes │ Transactions│
- ╰─────────────────────────────────────────────────────────╯
+ ╰───────┴─────────────┴─────────┴───────────┴─────────────╯
 
  ──────────────────────────────────────────────────────────────────────────────
 
- 1. withAnimation foreground color                                            ▐
- expect: the bar cross-fades red to blue (or back) over 1.5 s with the chosen ▐
- curve                                                                        ▐
+ 1. withAnimation foreground color                                            █
+ expect: the bar cross-fades red to blue (or back) over 1.5 s with the chosen █
+ curve                                                                        ▄
   linear   easeInOut   spring   bouncy
  ┌────────────────────────────┐
  │████████████████████████████│

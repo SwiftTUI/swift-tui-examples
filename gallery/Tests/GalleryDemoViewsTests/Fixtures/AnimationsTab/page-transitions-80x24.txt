@@ -4,18 +4,18 @@
  animates.
 
  Page
- ╭─────────────────────────────────────────────────────────╮
+ ╭───────┬─────────────┬─────────┬───────────┬─────────────╮
  │Basics │ Transitions │ Matched │ Keyframes │ Transactions│
- ╰─────────────────────────────────────────────────────────╯
+ ╰───────┴─────────────┴─────────┴───────────┴─────────────╯
 
  ──────────────────────────────────────────────────────────────────────────────
 
- 2. .transition(...) insertion and removal                                    ▐
- expect: FADE dissolves in place; SLIDE moves in from the left and out to the ▐
- right; 1.2 s each                                                            ▐
-  fade out    slide out                                                       ▐
- ╔════════════╗  ╔══════════════╗                                             ▐
- ║▛▀▘▞▀▖▛▀▖▛▀▘║  ║▞▀▖▌  ▜▘▛▀▖▛▀▘║                                             ▐
+ 2. .transition(...) insertion and removal                                    █
+ expect: FADE dissolves in place; SLIDE moves in from the left and out to the █
+ right; 1.2 s each                                                            █
+  fade out    slide out                                                       █
+ ╔════════════╗  ╔══════════════╗                                             █
+ ║▛▀▘▞▀▖▛▀▖▛▀▘║  ║▞▀▖▌  ▜▘▛▀▖▛▀▘║                                             ▂
  ║▙▄ ▙▄▌▌ ▌▙▄ ║  ║▚▄ ▌  ▐ ▌ ▌▙▄ ║
  ║▌  ▌ ▌▌ ▌▌  ║  ║▖ ▌▌  ▐ ▌ ▌▌  ║
  ║▘  ▘ ▘▀▀ ▀▀▘║  ║▝▀ ▀▀▘▀▘▀▀ ▀▀▘║

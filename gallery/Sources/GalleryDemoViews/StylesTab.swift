@@ -22,8 +22,8 @@ public enum StylesPage: String, CaseIterable, Hashable, Sendable {
 }
 
 /// A paged workbench for the style system: every one of SwiftTUI's open style
-/// families, its built-in styles side by side, and one custom conformance per
-/// family so the open-protocol contract is visible, not just claimed.
+/// families, its built-in styles side by side, and custom conformances for
+/// families where the gallery shows a separate treatment.
 ///
 /// Every section follows one template so a reader can verify it without the
 /// source:
@@ -32,7 +32,7 @@ public enum StylesPage: String, CaseIterable, Hashable, Sendable {
 /// N. <FamilyStyle>                               muted
 ///    built-ins: .a · .b · .c                     separator
 ///    <the built-ins, one control each, in that order>
-///    custom: <ConformanceName>                   separator
+///    custom: <ConformanceName> (where shown)     separator
 ///    <the same control under the custom style>
 /// ```
 ///
