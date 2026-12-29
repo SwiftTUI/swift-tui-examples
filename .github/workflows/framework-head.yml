@@ -1,7 +1,7 @@
 name: Framework HEAD seam
 
-# Check the examples against the framework, Charts and TerminalView every
-# six hours. Skip a run when all four repositories match the last green run.
+# Check the examples against Core, the launcher, Charts, Effects and Terminal View
+# every six hours. Skip a run when all six repositories match the last green run.
 #
 # The committed manifests are never modified: Scripts/localize_siblings.sh
 # clones the siblings, copies this repository into a throwaway directory,
@@ -95,7 +95,7 @@ jobs:
 
       # Keyed on the probe's input key (examples + sibling SHAs)
       # with a prefix fallback. The localize script stamps the scratch with
-      # the three sibling revisions and purges it whenever one moves, so a
+      # all five sibling revisions and purges it whenever one moves, so a
       # prefix hit only buys an incremental build when the framework did not
       # change — SwiftPM does not invalidate consumer objects across module
       # surgery in a local sibling.

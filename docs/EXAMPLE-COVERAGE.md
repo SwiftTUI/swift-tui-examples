@@ -71,7 +71,7 @@ The terminal and browser/WASI counter lives in a separate repository,
   (`--package <name>` selects one). The two lanes read one suite partition,
   `Scripts/lib/example_suites.sh`.
 - The six-hourly `Framework HEAD seam` workflow runs `check:linux` against
-  the main branches of SwiftTUI Core, SwiftTUI, Charts and TerminalView through
+  the main branches of Core, the launcher, Charts, Effects and Terminal View through
   `Scripts/localize_siblings.sh`. Only a disposable copy uses local paths.
 - Every gate step runs under `Scripts/lib/step_watchdog.sh`: a step silent
   for the bound (600 s builds, 300 s tests; 600 s on the slower macOS lane)

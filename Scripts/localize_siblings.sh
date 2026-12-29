@@ -35,8 +35,8 @@ set -euo pipefail
 #
 # Without --core/--swift-tui/--charts/--effects/--terminal-view the siblings are cloned (depth 1, branch main)
 # into <work-dir>. With them, existing checkouts are used as-is (local runs).
-# The SwiftPM scratch is stamped with the three sibling revisions and purged
-# when any changes: SwiftPM does not invalidate consumer objects whose
+# The script records all five sibling revisions in the SwiftPM scratch
+# directory and purges it when any revision changes. SwiftPM can reuse objects whose
 # mangled references name a type's previous module, so a scratch reused across
 # framework module surgery links garbage (struct growth -> far SIGSEGV).
 
