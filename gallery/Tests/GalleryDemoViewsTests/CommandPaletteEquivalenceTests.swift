@@ -12,6 +12,9 @@ import Testing
 /// byte-for-byte — that is what "cell-for-cell equivalent" has to mean to
 /// be a measurement rather than a claim.
 ///
+/// The 30-column fixture reflects the bounded filter frame and single-row
+/// labels. The pre-migration palette clipped the right edge on this surface.
+///
 /// The fixtures drive the *declaration* path (`paletteCommand(...)`
 /// contributions absorbed by `paletteSheet(...)`) rather than constructing
 /// `CommandPaletteList` directly, for two reasons: `ActivePaletteCommand`
@@ -147,11 +150,11 @@ struct CommandPaletteEquivalenceTests {
   private static let narrowSurface = """
 
 
-      ╭───────────────────────────
-      │Filter commands…
-      ╰───────────────────────────
-      ────────────────────────────
-       > Open Counter    Jump to t
+      ╭────────────────────────╮
+      │Filter commands…        │
+      ╰────────────────────────╯
+      ──────────────────────────
+       > Open Counter  Jump to …
          Open Todo
          Disabled Command
 
