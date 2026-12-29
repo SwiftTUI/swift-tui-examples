@@ -55,7 +55,7 @@ public struct EditorView: View {
   @State private var showsToolDock = true
   @State private var showsRightPanel = true
   @State private var showsTimeline = true
-  @State private var pixelGridMode: CanvasPixelGridMode = .verticalHalfBlock
+  @State private var pixelGridMode: EditorGridMode = .verticalHalfBlock
   // Zoom and pan are a view concern, not a document one, so they live here
   // beside `pixelGridMode` rather than in the view model. `canvasCellBudget`
   // is the reference box the `GeometryReader` writes its measurement into;

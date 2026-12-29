@@ -4,7 +4,7 @@ import Testing
 
 @testable import GIFEditorUI
 
-private let allModes: [CanvasPixelGridMode] = [.fullCell, .verticalHalfBlock]
+private let allModes: [EditorGridMode] = [.fullCell, .verticalHalfBlock]
 private let magnifications = [1, 2, 4]
 
 private func subCellPrecision() -> PointerPrecision {
@@ -329,7 +329,7 @@ struct CanvasViewportClampingTests {
   private let canvas = GIFEditorCore.PixelSize(width: 64, height: 64)
   private let budget = CellSize(width: 16, height: 8)
 
-  private func context(_ mode: CanvasPixelGridMode = .verticalHalfBlock)
+  private func context(_ mode: EditorGridMode = .verticalHalfBlock)
     -> CanvasViewportContext
   {
     CanvasViewportContext(canvasSize: canvas, cellBudget: budget, mode: mode)
@@ -456,7 +456,7 @@ struct CanvasViewportFollowTests {
   private let canvas = GIFEditorCore.PixelSize(width: 96, height: 96)
   private let budget = CellSize(width: 20, height: 10)
 
-  private func context(_ mode: CanvasPixelGridMode) -> CanvasViewportContext {
+  private func context(_ mode: EditorGridMode) -> CanvasViewportContext {
     CanvasViewportContext(canvasSize: canvas, cellBudget: budget, mode: mode)
   }
 

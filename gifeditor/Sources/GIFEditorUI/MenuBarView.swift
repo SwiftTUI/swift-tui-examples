@@ -24,7 +24,7 @@ struct MenuBarView: View {
   @Binding var showsToolDock: Bool
   @Binding var showsRightPanel: Bool
   @Binding var showsTimeline: Bool
-  @Binding var pixelGridMode: CanvasPixelGridMode
+  @Binding var pixelGridMode: EditorGridMode
   @Binding var isResizeSheetPresented: Bool
   let refresh: @MainActor @Sendable () -> Void
 
@@ -68,7 +68,7 @@ struct MenuBarDropdownView: View {
   @Binding var showsToolDock: Bool
   @Binding var showsRightPanel: Bool
   @Binding var showsTimeline: Bool
-  @Binding var pixelGridMode: CanvasPixelGridMode
+  @Binding var pixelGridMode: EditorGridMode
   @Binding var isResizeSheetPresented: Bool
   /// The onion-skin settings the View menu toggles.
   ///

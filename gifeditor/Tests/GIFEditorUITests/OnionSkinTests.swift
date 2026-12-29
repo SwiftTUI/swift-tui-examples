@@ -264,7 +264,7 @@ struct OnionSkinTests {
     ]
   )
   func ghostsChangeOnlyGhostedTransparentPixels(zoom: CanvasZoom) {
-    for mode in [CanvasPixelGridMode.fullCell, .verticalHalfBlock] {
+    for mode in [EditorGridMode.fullCell, .verticalHalfBlock] {
       let size = GIFEditorCore.PixelSize(width: 4, height: 4)
       // Current frame: a diagonal of solid red, everything else transparent.
       var current: [EditorColor?] = Array(repeating: nil, count: size.area)

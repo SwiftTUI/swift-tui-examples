@@ -28,7 +28,7 @@ struct CanvasView: View {
   let selection: Selection?
   let pendingMarqueeAnchor: GIFEditorCore.PixelPoint?
   let pendingGradientAnchor: GIFEditorCore.PixelPoint?
-  var mode: CanvasPixelGridMode = .verticalHalfBlock
+  var mode: EditorGridMode = .verticalHalfBlock
   var viewport: CanvasViewport? = nil
   var ghosts: [CanvasGhostLayer] = []
   /// The checkerboard shades and overlay-mark colors, resolved against the
@@ -63,7 +63,7 @@ struct CanvasSurfaceView: View {
   let selection: Selection?
   let pendingMarqueeAnchor: GIFEditorCore.PixelPoint?
   let pendingGradientAnchor: GIFEditorCore.PixelPoint?
-  var mode: CanvasPixelGridMode = .verticalHalfBlock
+  var mode: EditorGridMode = .verticalHalfBlock
   var viewport: CanvasViewport
   /// Onion-skin layers, farthest ghost first. Empty when onion skin is off,
   /// which is the only state that has to cost nothing.
@@ -83,7 +83,7 @@ struct CanvasSurfaceView: View {
         width: logical.width,
         height: logical.height,
         pixels: resolved,
-        mode: mode
+        mode: mode.canvasMode
       )
 
       Canvas(
@@ -187,7 +187,7 @@ private struct CanvasOverlayDrawing: CanvasDrawing, Equatable {
   var selection: Selection?
   var pendingMarqueeAnchor: GIFEditorCore.PixelPoint?
   var pendingGradientAnchor: GIFEditorCore.PixelPoint?
-  var mode: CanvasPixelGridMode
+  var mode: EditorGridMode
   var theme: EditorTheme = .fallback
 
   func draw(into context: inout CanvasContext) {
@@ -412,7 +412,7 @@ private enum OverlayMark: Equatable {
 
   /// The glyph used at `1×`, where a source pixel owns one cell (`.fullCell`)
   /// or one half of one (`.verticalHalfBlock`).
-  func solidCharacter(mode: CanvasPixelGridMode, isTopHalf: Bool) -> Character {
+  func solidCharacter(mode: EditorGridMode, isTopHalf: Bool) -> Character {
     switch mode {
     case .fullCell:
       switch self {
@@ -431,7 +431,7 @@ struct InteractiveCanvasView: View {
   let cells: [EditorColor?]
   let model: EditingSession
   let refresh: @MainActor @Sendable () -> Void
-  var mode: CanvasPixelGridMode = .verticalHalfBlock
+  var mode: EditorGridMode = .verticalHalfBlock
   var viewport: CanvasViewport? = nil
   /// Onion-skin layers, farthest ghost first. Display only — the drag
   /// handlers below address source pixels through the viewport and the model,

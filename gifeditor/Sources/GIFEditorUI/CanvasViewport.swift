@@ -1,6 +1,24 @@
 import GIFEditorCore
 import SwiftTUI
 
+/// One brush column always corresponds to one canvas column. Denser
+/// read-only mosaic formats have no matching editor cursor or hit map.
+enum EditorGridMode: CaseIterable, Sendable {
+  case fullCell
+  case verticalHalfBlock
+
+  var canvasMode: CanvasPixelGridMode {
+    switch self {
+    case .fullCell: .fullCell
+    case .verticalHalfBlock: .verticalHalfBlock
+    }
+  }
+
+  func cellHeight(for rows: Int) -> Int {
+    canvasMode.cellHeight(for: rows)
+  }
+}
+
 /// The zoom steps the editor offers.
 ///
 /// Integer multiples only: `Canvas.pixelGrid` maps *logical* pixels to cells
@@ -81,12 +99,12 @@ enum CanvasZoom: Equatable, Sendable {
 struct CanvasViewportContext: Equatable, Sendable {
   var canvasSize: GIFEditorCore.PixelSize
   var cellBudget: CellSize
-  var mode: CanvasPixelGridMode
+  var mode: EditorGridMode
 
   init(
     canvasSize: GIFEditorCore.PixelSize,
     cellBudget: CellSize,
-    mode: CanvasPixelGridMode
+    mode: EditorGridMode
   ) {
     self.canvasSize = canvasSize
     self.cellBudget = cellBudget
@@ -297,7 +315,7 @@ struct CanvasViewport: Equatable, Sendable {
     CanvasViewport(zoom: .magnified(1), origin: .zero, visibleSize: size)
   }
 
-  static func ySubdivisions(for mode: CanvasPixelGridMode) -> Int {
+  static func ySubdivisions(for mode: EditorGridMode) -> Int {
     switch mode {
     case .fullCell: 1
     case .verticalHalfBlock: 2
@@ -417,7 +435,7 @@ struct CanvasViewport: Equatable, Sendable {
   }
 
   /// Terminal-cell extent of the rendered grid.
-  func cellSize(mode: CanvasPixelGridMode) -> CellSize {
+  func cellSize(mode: EditorGridMode) -> CellSize {
     let logical = logicalSize
     return CellSize(width: logical.width, height: mode.cellHeight(for: logical.height))
   }
@@ -455,7 +473,7 @@ struct CanvasViewport: Equatable, Sendable {
   /// At `.verticalHalfBlock` and `1×` this is a *half* cell tall, which is why
   /// it is expressed as a `CellRect` of height 1 whose glyph covers only one
   /// half — the overlay picks the half via ``halfBlockGlyphIsTop(forLogicalY:)``.
-  func cellRect(forSource point: GIFEditorCore.PixelPoint, mode: CanvasPixelGridMode) -> CellRect {
+  func cellRect(forSource point: GIFEditorCore.PixelPoint, mode: EditorGridMode) -> CellRect {
     let subdivisions = Self.ySubdivisions(for: mode)
     let logical = logicalOrigin(forSource: point)
     let blockWidth = zoom.magnification
@@ -470,8 +488,7 @@ struct CanvasViewport: Equatable, Sendable {
 
   /// Top-left cell of a source pixel's block. Replaces the old hardcoded
   /// `point.y / 2`.
-  func cellPoint(forSource point: GIFEditorCore.PixelPoint, mode: CanvasPixelGridMode) -> CellPoint
-  {
+  func cellPoint(forSource point: GIFEditorCore.PixelPoint, mode: EditorGridMode) -> CellPoint {
     cellRect(forSource: point, mode: mode).origin
   }
 
@@ -493,7 +510,7 @@ struct CanvasViewport: Equatable, Sendable {
   func sourcePoint(
     forLocalCell point: Point,
     precision: PointerPrecision,
-    mode: CanvasPixelGridMode
+    mode: EditorGridMode
   ) -> GIFEditorCore.PixelPoint {
     let location = Self.pointerLocation(point, precision: precision)
     let logical = logicalSize
@@ -510,7 +527,7 @@ struct CanvasViewport: Equatable, Sendable {
   /// The local-cell point that addresses a given logical pixel — the inverse
   /// direction, used by the pointer round-trip tests and by nothing in
   /// production. Returns the logical pixel's top-left corner.
-  func localCellPoint(forLogicalX x: Int, y: Int, mode: CanvasPixelGridMode) -> Point {
+  func localCellPoint(forLogicalX x: Int, y: Int, mode: EditorGridMode) -> Point {
     let subdivisions = Self.ySubdivisions(for: mode)
     return Point(x: Double(x), y: Double(y) / Double(subdivisions))
   }

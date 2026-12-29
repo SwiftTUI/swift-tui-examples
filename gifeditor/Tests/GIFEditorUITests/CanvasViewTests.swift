@@ -371,7 +371,7 @@ struct CanvasViewTests {
 private struct InteractiveCanvasHarnessView: View {
   let model: EditingSession
   let size: GIFEditorCore.PixelSize
-  var mode: CanvasPixelGridMode = .verticalHalfBlock
+  var mode: EditorGridMode = .verticalHalfBlock
 
   @State private var revision = 0
 
