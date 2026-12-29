@@ -52,7 +52,7 @@ struct LogoTab: View {
           await runGameLoop(in: fieldBounds, metrics: metrics)
         }
     }
-    .border(.tint, set: .rounded)
+    .border(.tint, style: .rounded)
   }
 
   private func dragGesture(

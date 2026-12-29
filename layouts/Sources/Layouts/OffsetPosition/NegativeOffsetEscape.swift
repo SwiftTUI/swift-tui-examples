@@ -24,6 +24,6 @@ public struct NegativeOffsetEscape: View {
       }
     }
     .padding(4)
-    .border(set: .single)
+    .border(style: .single)
   }
 }

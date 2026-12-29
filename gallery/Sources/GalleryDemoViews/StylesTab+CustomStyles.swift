@@ -246,7 +246,7 @@ struct BannerControlGroupStyle: ControlGroupStyle, Equatable {
       }
     }
     .padding(.horizontal, 1)
-    .border(set: .double)
+    .border(style: .double)
   }
 }
 

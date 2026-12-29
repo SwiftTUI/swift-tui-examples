@@ -1,17 +1,6 @@
 import SwiftTUIRuntime
 
-/// Two bordered boxes side-by-side that share the same `BorderBlend`
-/// palette but differ only in the static `phase` parameter:
-///
-///   - LEFT:  phase = 0.0 — the blend starts at its first color
-///     (`.red`) at the top-left corner and walks clockwise around the
-///     perimeter from there.
-///   - RIGHT: phase = 0.5 — the blend is rotated by half a perimeter,
-///     so the top-left corner now samples the blend at `t = 0.5`
-///     (approximately the midpoint between `.green` and `.cyan`).
-///
-/// No animation is driven; the contrast is static. The header
-/// `"Border blend static phase"` is the catalog marker.
+/// The same conic gradient at two static angles, half a turn apart.
 public struct BorderBlendStaticPhase: View {
   public init() {}
 
@@ -24,9 +13,8 @@ public struct BorderBlendStaticPhase: View {
           Text("X")
             .padding(2)
             .border(
-              blend: BorderBlend([.red, .yellow, .green, .cyan]),
-              set: .rounded,
-              phase: 0.0
+              .conicGradient(colors: [.red, .yellow, .green, .cyan], angle: .degrees(0)),
+              style: .rounded
             )
         }
         VStack(alignment: .leading, spacing: 0) {
@@ -34,9 +22,8 @@ public struct BorderBlendStaticPhase: View {
           Text("X")
             .padding(2)
             .border(
-              blend: BorderBlend([.red, .yellow, .green, .cyan]),
-              set: .rounded,
-              phase: 0.5
+              .conicGradient(colors: [.red, .yellow, .green, .cyan], angle: .degrees(180)),
+              style: .rounded
             )
         }
       }

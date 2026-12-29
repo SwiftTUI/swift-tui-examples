@@ -57,7 +57,7 @@ extension AnimationsTab {
       Text("████████████████████████████")
         .foregroundStyle(colorBlue ? Color.blue : Color.red)
         .padding(1)
-        .border(set: .single)
+        .border(style: .single)
       stateLine("colorBlue=\(colorBlue) curve=\(curveLabel)")
     }
   }

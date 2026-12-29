@@ -71,7 +71,7 @@ struct NavigationCollectionsTab: View {
           ForEach(0..<8, id: \.self) { index in
             Text("H\(index)")
               .padding(1)
-              .border(set: .single)
+              .border(style: .single)
           }
         }
         LazyVStack(alignment: .leading, spacing: 0) {

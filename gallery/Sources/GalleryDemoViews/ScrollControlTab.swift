@@ -82,7 +82,7 @@ struct ScrollControlTab: View {
       }
     }
     .frame(width: 72, height: 8, alignment: .topLeading)
-    .border(set: .rounded)
+    .border(style: .rounded)
   }
 
   private func row(

@@ -6,17 +6,7 @@ import Testing
 @MainActor
 @Suite
 struct PerSideBorderColorsBehaviourTests {
-  /// Pins per-side foreground colors on a `.heavy` border applied via
-  /// `BorderEdgeStyle(top: .red, right: .yellow, bottom: .green, left: .blue)`.
-  ///
-  /// The renderer emits glyphs like `━ ┃ ┏ ┓ ┗ ┛`; each side's run
-  /// carries its declared color through to the `RasterCell.style`
-  /// foreground. The assertion inspects each non-corner edge cell:
-  ///
-  ///   - top row cell (between corners)    → red
-  ///   - bottom row cell (between corners) → green
-  ///   - left column cell (between corners)  → blue
-  ///   - right column cell (between corners) → yellow
+  /// The four edge strokes join into one ring. Each edge keeps its color.
   @Test("each edge glyph carries its declared per-side color")
   func edgeCellsCarryDeclaredColors() {
     let raster = render(PerSideBorderColors(), width: 30, height: 12).rasterSurface

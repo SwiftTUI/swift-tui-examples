@@ -1,18 +1,7 @@
 import SwiftUI
 
-/// A single bordered box with each of the four sides painted a
-/// different color.
-///
-/// SwiftUI port: the original used SwiftTUI's
-/// `BorderEdgeStyle(top:right:bottom:left:)` plus a `.heavy` border
-/// set — neither has a one-liner SwiftUI equivalent. This port
-/// reaches the divergence by stacking four `.overlay` rectangles, one
-/// per edge, each a single-cell-thick stroke (`cell(1)`) so the result
-/// reads as a four-color *border frame* — not filled quadrant bands.
-/// That matches SwiftTUI's one-cell `.heavy` ring: readers comparing
-/// rasters should expect SwiftUI to paint thin colored strokes rather
-/// than `━ ┃ ┏ ┓ ┗ ┛` glyphs. (The padding stays `cell(2)`; only the
-/// stroke thickness is one cell.)
+/// Four overlays color the edges of one rectangle. The terminal example
+/// stacks four heavy border strokes over the same padded content.
 public struct PerSideBorderColors: View {
   public init() {}
 

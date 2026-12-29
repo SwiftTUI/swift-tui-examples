@@ -37,7 +37,7 @@ struct BordersAndShapesMeshGradientSection: View {
       Rectangle()
         .fill(mesh)
         .frame(width: 18, height: 6)
-        .border(set: .rounded)
+        .border(style: .rounded)
     }
   }
 
@@ -119,7 +119,7 @@ struct MeshGradientCrafter: View {
         Rectangle()
           .fill(mesh)
           .frame(width: 30, height: 9)
-          .border(set: .rounded)
+          .border(style: .rounded)
         VStack(alignment: .leading, spacing: 0) {
           Picker("Point", selection: $selectedPoint) {
             ForEach(0..<Self.pointNames.count, id: \.self) { index in

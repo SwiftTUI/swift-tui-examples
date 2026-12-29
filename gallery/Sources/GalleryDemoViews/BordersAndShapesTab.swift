@@ -4,16 +4,14 @@ import SwiftTUIRuntime
 /// exercises a distinct slice of the API surface so the tab doubles as a visual
 /// smoke test for:
 ///
-///   1. A chasing-light perimeter gradient driven by an animated
-///      ``BorderBlend`` phase via `withAnimation(.repeatForever)`.
+///   1. A chasing light driven by a rotating conic gradient.
 ///   2. Interactive view-level ``BlendMode`` compositing — a flat
 ///      yellow circle (R) overlapping a true-color blue-gradient
 ///      circle (L), with a ``Picker`` menu selecting R's blend mode,
 ///      plus two `compositingGroup` effect-ordering cards.
 ///   3. The built-in ``BorderSet`` catalog — a grid of small bordered
 ///      cards, one per built-in set, so every glyph family is visible.
-///   4. Per-side ``BorderEdgeStyle`` foregrounds — a traffic-light card
-///      and a CSS-shorthand two-color card.
+///   4. Stacked borders with different paints on each side.
 ///   5. Curved shapes — ``Circle``, ``Ellipse``, and ``Capsule`` across
 ///      fill / strokeBorder / ``TileStyle`` variants, including a
 ///      ``PhaseAnimator``-driven gradient that smoothly rotates
@@ -30,7 +28,7 @@ import SwiftTUIRuntime
 ///      cards plus a nine-point editor that copies a complete Swift
 ///      definition through the active host's clipboard.
 struct BordersAndShapesTab: View {
-  @State private var gradientPhase: Double = 0
+  @State private var gradientAngle: Double = 0
 
   var body: some View {
     ScrollView {
@@ -61,22 +59,24 @@ struct BordersAndShapesTab: View {
 
   private var chasingLightSection: some View {
     VStack(alignment: .leading, spacing: 0) {
-      Text("1. BorderBlend + animated phase — chasing-light perimeter")
+      Text("1. Rotating conic gradient — chasing light")
         .foregroundStyle(.muted)
       Text("chasing light")
         .padding(1)
         .frame(width: 30, height: 3)
         .border(
-          blend: BorderBlend([.red, .yellow, .green, .cyan, .blue, .magenta, .red]),
-          set: .rounded,
-          phase: gradientPhase
+          .conicGradient(
+            colors: [.red, .yellow, .green, .cyan, .blue, .magenta, .red],
+            angle: .degrees(gradientAngle)
+          ),
+          style: .rounded
         )
         .onAppear {
           withAnimation(
             .linear(duration: .milliseconds(3000))
               .repeatForever(autoreverses: false)
           ) {
-            gradientPhase = 1.0
+            gradientAngle = 360
           }
         }
     }
@@ -168,7 +168,7 @@ private struct BordersAndShapesBlendModesSection: View {
         orderedEffectPair(groupBeforeBlend: groupBeforeBlend)
       }
       .frame(width: 16, height: 2)
-      .border(set: .single)
+      .border(style: .single)
       Text(label).foregroundStyle(.separator)
     }
   }
@@ -198,10 +198,10 @@ private struct BordersAndShapesBlendModesSection: View {
 }
 
 private struct BordersAndShapesCatalogSection: View {
-  private func borderCard(_ label: String, set: BorderSet) -> some View {
+  private func borderCard(_ label: String, style: StrokeStyle) -> some View {
     Text(label)
       .padding(.horizontal, 1)
-      .border(set: set)
+      .border(style: style)
   }
 
   var body: some View {
@@ -209,22 +209,22 @@ private struct BordersAndShapesCatalogSection: View {
       Text("3. Built-in BorderSet catalog").foregroundStyle(.muted)
       VStack(alignment: .leading, spacing: 1) {
         HStack(spacing: 2) {
-          borderCard("single", set: .single)
-          borderCard("rounded", set: .rounded)
-          borderCard("double", set: .double)
-          borderCard("heavy", set: .heavy)
+          borderCard("single", style: .single)
+          borderCard("rounded", style: .rounded)
+          borderCard("double", style: .double)
+          borderCard("heavy", style: .heavy)
         }
         HStack(spacing: 2) {
-          borderCard("block", set: .block)
-          borderCard("outerHalf", set: .outerHalfBlock)
-          borderCard("innerHalf", set: .innerHalfBlock)
-          borderCard("ascii", set: .ascii)
+          borderCard("block", style: .block)
+          borderCard("outerHalf", style: .outerHalfBlock)
+          borderCard("innerHalf", style: .innerHalfBlock)
+          borderCard("ascii", style: .ascii)
         }
         HStack(spacing: 2) {
-          borderCard("singleDbl", set: .singleDouble)
-          borderCard("doubleSgl", set: .doubleSingle)
-          borderCard("dashed", set: .dashed)
-          borderCard("dashedHvy", set: .dashedHeavy)
+          borderCard("singleDbl", style: .singleDouble)
+          borderCard("doubleSgl", style: .doubleSingle)
+          borderCard("dashed", style: .dashed)
+          borderCard("dashedHvy", style: .dashedHeavy)
         }
       }
     }
@@ -234,20 +234,18 @@ private struct BordersAndShapesCatalogSection: View {
 private struct BordersAndShapesEdgeStyleSection: View {
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
-      Text("4. Per-side colors via BorderEdgeStyle").foregroundStyle(.muted)
+      Text("4. Per-side colors with stacked borders").foregroundStyle(.muted)
       HStack(spacing: 3) {
         Text("traffic light")
           .padding(1)
-          .border(
-            BorderEdgeStyle(top: .red, right: .yellow, bottom: .green, left: .blue),
-            set: .heavy
-          )
+          .border(.red, style: .heavy, sides: .top)
+          .border(.yellow, style: .heavy, sides: .trailing)
+          .border(.green, style: .heavy, sides: .bottom)
+          .border(.blue, style: .heavy, sides: .leading)
         Text("top/btm vs left/right")
           .padding(1)
-          .border(
-            BorderEdgeStyle(topBottom: .cyan, leftRight: .magenta),
-            set: .rounded
-          )
+          .border(.cyan, style: .rounded, sides: [.top, .bottom])
+          .border(.magenta, style: .rounded, sides: [.leading, .trailing])
       }
     }
   }

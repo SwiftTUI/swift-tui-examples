@@ -11,7 +11,7 @@ struct PointerLabTab: View {
       Divider()
       Text("Pointer target")
         .frame(width: 44, height: 6, alignment: .center)
-        .border(set: .rounded)
+        .border(style: .rounded)
         .contentShape(
           CellRect(
             origin: .init(x: 0, y: 0),

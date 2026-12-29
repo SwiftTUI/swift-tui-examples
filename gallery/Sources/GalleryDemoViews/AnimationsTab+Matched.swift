@@ -98,7 +98,7 @@ extension AnimationsTab {
     // badge box is the slot plus one cell on every side.
     .padding(1)
     .background(Color.yellow)
-    .border(set: .single)
+    .border(style: .single)
     // Both slots' instances carry the transition, so the swap cross-fades
     // along the matched path: the departing badge's exit overlay travels to
     // the new slot while the arriving one fades in from the old slot.
@@ -115,7 +115,7 @@ extension AnimationsTab {
     Text("(empty)")
       .frame(width: size.width, height: size.height)
       .padding(1)
-      .border(set: .single)
+      .border(style: .single)
       .foregroundStyle(.muted)
   }
 
@@ -204,13 +204,13 @@ extension AnimationsTab {
         Text("CARD")
           .frame(width: Self.adoptionCardSize.width, height: Self.adoptionCardSize.height)
           .padding(1)
-          .border(set: .single)
+          .border(style: .single)
           .matchedGeometryEffect(id: "card", in: badgeNamespace)
       } else {
         Text("(empty)")
           .frame(width: Self.adoptionCardSize.width, height: Self.adoptionCardSize.height)
           .padding(1)
-          .border(set: .single)
+          .border(style: .single)
           .foregroundStyle(.muted)
       }
     }

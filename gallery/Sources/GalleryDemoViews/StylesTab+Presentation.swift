@@ -252,7 +252,7 @@ private struct CoverStyleSection: View {
     }
     .padding(1)
     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-    .border(set: .rounded)
+    .border(style: .rounded)
   }
 }
 

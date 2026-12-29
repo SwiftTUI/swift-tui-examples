@@ -16,7 +16,7 @@ public struct OverlayAlignmentBadge: View {
       Text("Overlay alignment badge").foregroundStyle(.muted)
       Text("box content")
         .frame(width: 20, height: 5)
-        .border(set: .single)
+        .border(style: .single)
         .overlay(alignment: .bottomTrailing) {
           Text("●").foregroundStyle(Color.red)
         }

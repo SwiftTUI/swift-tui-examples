@@ -193,7 +193,7 @@ public enum LayoutCatalog {
       id: "borders.per-side-border-colors",
       category: .bordersOverlays,
       title: "Per-side border colors",
-      blurb: "BorderEdgeStyle 4-color",
+      blurb: "four colors on four joined sides",
       marker: "Per-side border colors",
       tier: .behaviour,
       makeView: { AnyView(PerSideBorderColors()) }
@@ -202,7 +202,7 @@ public enum LayoutCatalog {
       id: "borders.border-blend-static-phase",
       category: .bordersOverlays,
       title: "Border blend static phase",
-      blurb: "phase 0 vs 0.5; no RunLoop",
+      blurb: "conic gradients half a turn apart",
       marker: "Border blend static phase",
       tier: .behaviour,
       makeView: { AnyView(BorderBlendStaticPhase()) }

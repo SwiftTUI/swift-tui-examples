@@ -1,15 +1,7 @@
 import SwiftUI
 
-/// Two bordered boxes side-by-side that share the same `BorderBlend`
-/// palette but differ only in the static `phase` parameter.
-///
-/// SwiftUI port: the original used SwiftTUI's `BorderBlend(_:)` —
-/// a perimeter 1D gradient sampled clockwise around the rectangle
-/// with an animatable `phase`. SwiftUI has no direct equivalent. The
-/// closest one-liner is an `AngularGradient` overlay clipped to a
-/// rectangle stroke. Layout shape (two side-by-side bordered boxes)
-/// is preserved; the visual effect of `phase` shifts the gradient's
-/// starting angle.
+/// Two angular gradients share a palette and differ by half a turn.
+/// The terminal example uses a conic gradient on each rounded border.
 public struct BorderBlendStaticPhase: View {
   public init() {}
 

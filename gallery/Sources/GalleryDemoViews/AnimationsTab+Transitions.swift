@@ -45,7 +45,7 @@ extension AnimationsTab {
           }
           .padding(1)
           .clipped()
-          .border(set: .double)
+          .border(style: .double)
         // Slide transition: .transition(.slide) is an asymmetric
         // move(edge: .leading) in, move(edge: .trailing) out, which
         // exercises the placed-level overlay injection path.
@@ -60,7 +60,7 @@ extension AnimationsTab {
           }
           .padding(1)
           .clipped()
-          .border(set: .double)
+          .border(style: .double)
       }
       stateLine("showFade=\(showOpacityFigure) showSlide=\(showSlideFigure)")
     }

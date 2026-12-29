@@ -313,7 +313,7 @@ struct ContainersPage: View {
       }
     }
     .frame(width: 24, height: 4)
-    .border(set: .single)
+    .border(style: .single)
   }
 
   // MARK: - 21. TabViewStyle
