@@ -20,8 +20,10 @@ public enum CommandCatalog {
     .init(keys: "q / Control-C", title: "Quit"),
   ]
 
+  // A bare scene exit key terminates before a focused editor can insert it.
+  // The root handles q in browse mode so the search field can author it.
+  public static let quitKey = KeyPress(.character("q"))
   public static let runtimeExitKeys: [KeyPress] = [
-    KeyPress(.character("q")),
-    KeyPress(.character("c"), modifiers: .ctrl),
+    KeyPress(.character("c"), modifiers: .ctrl)
   ]
 }

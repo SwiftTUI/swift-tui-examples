@@ -248,6 +248,33 @@ private actor SupersededSearchProbe {
 @MainActor
 @Suite("viewer model and shell")
 struct ViewerModelAndRenderTests {
+  @Test("modal search edits and replaces a selection, submits and cancels")
+  func typedSearch() async throws {
+    let model = makeModel("# Intro\n\nquick query")
+    await model.start()
+    model.updateViewport(.init(width: 80, height: 12))
+    model.send(.beginSearch)
+    let toolbar = try RunLoopTestHarness(size: .init(width: 80, height: 1)) {
+      StatusView(model: model)
+    }
+    defer { toolbar.shutdown() }
+    try toolbar.press(.init(.character("q")))
+    try toolbar.press(.init(.character("x")))
+    try toolbar.press(.init(.arrowLeft, modifiers: .shift))
+    try toolbar.press(.init(.character("u")))
+    #expect(model.state.searchQuery == "qu")
+    try toolbar.press(.init(.return))
+    #expect(!model.state.searchVisible)
+    model.send(.beginSearch)
+    let reopened = try RunLoopTestHarness(size: .init(width: 80, height: 1)) {
+      StatusView(model: model)
+    }
+    defer { reopened.shutdown() }
+    try reopened.press(.init(.escape))
+    #expect(!model.state.searchVisible)
+    await model.shutdown()
+  }
+
   @Test("search and heading actions mutate semantic state")
   func searchAndHeadings() async {
     let model = makeModel(
@@ -583,27 +610,23 @@ struct ViewerModelAndRenderTests {
       ),
       proposal: ProposedSize(width: size.width, height: size.height)
     )
-    #expect(searching.rasterSurface.lines[size.height - 1].contains("/First▏"))
+    #expect(searching.rasterSurface.lines[size.height - 1].contains("/First"))
+    let searchField = try #require(
+      searching.semanticSnapshot.accessibilityNodes.first {
+        $0.role == .textField && $0.label == "Search"
+      })
+    #expect(searchField.textInput != nil)
 
     let longQuery = String(repeating: "prefix-", count: 20) + "visible-suffix"
     model.send(.updateSearch(longQuery))
     for width in [100, 60] {
       let toolbarSize = ViewerSize(width: width, height: size.height)
       model.updateViewport(toolbarSize)
-      var toolbarEnvironment = EnvironmentValues()
-      toolbarEnvironment.terminalSize = CellSize(
-        width: toolbarSize.width,
-        height: toolbarSize.height
-      )
-      let toolbar = ViewTestRenderer().render(
-        MrkdwnRootView(model: model),
-        context: .init(
-          identity: Identity(components: [.named("MrkdwnSearchToolbar")]),
-          environmentValues: toolbarEnvironment
-        ),
-        proposal: ProposedSize(width: toolbarSize.width, height: toolbarSize.height)
-      )
-      #expect(toolbar.rasterSurface.lines[toolbarSize.height - 1].contains("visible-suffix▏"))
+      let toolbar = try RunLoopTestHarness(size: .init(width: width, height: 1)) {
+        StatusView(model: model)
+      }
+      #expect(toolbar.lines.first?.contains("visible-suffix") == true, "\(toolbar.lines)")
+      toolbar.shutdown()
     }
 
     await model.shutdown()

@@ -20,6 +20,7 @@ private final class ScrollProxyBox {
 public struct MrkdwnRootView: View {
   private let model: ViewerModel
   @State private var proxyBox = ScrollProxyBox()
+  @Environment(\.requestTermination) private var requestTermination
 
   public init(model: ViewerModel) {
     self.model = model
@@ -121,7 +122,7 @@ public struct MrkdwnRootView: View {
         }
       }
       Divider()
-      StatusView(state: model.state)
+      StatusView(model: model)
     }
   }
 
@@ -191,24 +192,20 @@ public struct MrkdwnRootView: View {
   }
 
   private func handle(_ keyPress: KeyPress) -> KeyPressResult {
-    if CommandCatalog.runtimeExitKeys.contains(keyPress),
-      !model.state.searchVisible
-    {
-      return .ignored
+    // Let the focused editor own text, selection, submit and cancellation.
+    // Root commands would otherwise consume its navigation and printable keys.
+    if model.state.searchVisible { return .ignored }
+    if keyPress == CommandCatalog.quitKey {
+      requestTermination()
+      return .handled
     }
+    if CommandCatalog.runtimeExitKeys.contains(keyPress) { return .ignored }
     if model.state.helpVisible {
       if keyPress.key == .escape || keyPress == KeyPress(.character("?")) {
         model.send(.toggleHelp)
       }
       return .handled
     }
-    if model.state.searchVisible {
-      return handleSearch(keyPress)
-    }
-    if CommandCatalog.runtimeExitKeys.contains(keyPress) {
-      return .ignored
-    }
-
     let page = model.state.viewport.documentHeight
     switch keyPress {
     case KeyPress(.character("j")), KeyPress(.arrowDown):
@@ -254,32 +251,6 @@ public struct MrkdwnRootView: View {
       }
     default:
       return .ignored
-    }
-    return .handled
-  }
-
-  private func handleSearch(_ keyPress: KeyPress) -> KeyPressResult {
-    if keyPress == KeyPress(.character("c"), modifiers: .ctrl) {
-      return .ignored
-    }
-    guard keyPress.modifiers.isEmpty || keyPress.modifiers == .shift else {
-      return .handled
-    }
-    switch keyPress.key {
-    case .escape, .return:
-      model.send(.endSearch)
-    case .backspace:
-      model.send(.updateSearch(String(model.state.searchQuery.dropLast())))
-    case .space:
-      model.send(.updateSearch(model.state.searchQuery + " "))
-    case .character(let character):
-      let authored =
-        keyPress.modifiers == .shift
-        ? String(character).uppercased()
-        : String(character)
-      model.send(.updateSearch(model.state.searchQuery + authored))
-    default:
-      return .handled
     }
     return .handled
   }
@@ -368,16 +339,33 @@ private struct OutlineView: View {
   }
 }
 
-private struct StatusView: View {
-  var state: ViewerState
+struct StatusView: View {
+  let model: ViewerModel
+  @FocusState private var searchFocused: Bool
+  private var state: ViewerState { model.state }
 
   var body: some View {
     HStack(spacing: 1) {
       if state.searchVisible {
-        Text("/\(state.searchQuery)▏")
-          .foregroundStyle(state.theme.searchMatch.swiftTUIColor)
-          .lineLimit(1)
-          .truncationMode(.head)
+        HStack(spacing: 0) {
+          Text("/").foregroundStyle(state.theme.searchMatch.swiftTUIColor)
+          TextField(
+            "Search",
+            text: Binding(
+              get: { model.state.searchQuery }, set: { model.send(.updateSearch($0)) })
+          )
+          .textFieldStyle(.underlined)
+          .focused($searchFocused)
+          .defaultFocus($searchFocused)
+          .onSubmit { model.send(.endSearch) }
+          .onKeyPress(.escape) { _ in
+            model.send(.endSearch)
+            return .handled
+          }
+        }
+        .frame(
+          width: max(8, state.viewport.width - (state.viewport.width >= 80 ? 54 : 28)),
+          height: 1, alignment: .leading)
         Text(activeSearchSummary)
           .foregroundStyle(state.theme.muted.swiftTUIColor)
           .lineLimit(1)

@@ -51,6 +51,11 @@ Search runs outside the UI actor. A bounded document scan retains the first
 1,000 matches. Search input and result counts stay in the bottom toolbar. If
 the scan discards more matches, the toolbar shows a `+`.
 
+Press `/` to focus the underlined search field. Arrow keys move the caret,
+Shift-Arrow selects text, and printable keys such as `q` edit the query.
+Enter or Escape returns to the document and keeps the current matches.
+Outside search, `q` quits.
+
 ## Keys
 
 | Keys | Action |
