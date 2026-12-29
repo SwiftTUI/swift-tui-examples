@@ -451,11 +451,9 @@ struct HeavyTableStyle: TableStyle, Equatable {
   func resolveStyle(for configuration: TableStyleConfiguration) -> ResolvedTableStyle {
     var style = ResolvedTableStyle.bordered
     style.snapshotLabel = "HeavyTableStyle"
+    let pen: BorderSet = configuration.styleEnvironment.glyphTier == .ascii ? .ascii : .heavy
     style.borderGlyphs = TableBorderGlyphs(
-      topLeft: "┏", top: "━", topJoin: "┳", topRight: "┓",
-      left: "┃", columnJoin: "┃", right: "┃",
-      middleLeft: "┣", middle: "━", middleJoin: "╋", middleRight: "┫",
-      bottomLeft: "┗", bottom: "━", bottomJoin: "┻", bottomRight: "┛"
+      outline: pen, columns: pen, headerRule: pen, rowRule: pen
     )
     style.borderStyle = .semantic(.warning)
     style.headerForegroundStyle = .semantic(.tint)
