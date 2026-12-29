@@ -29,8 +29,10 @@ class DevelopmentDependencies(unittest.TestCase):
                     directory = Path(tmp)
                     original = dependency["requirement"]
                     state = pin["state"]
+                    prefix, number = state["version"].rsplit(".", 1)
+                    other_alpha = f"{prefix}.{int(number) + 1}"
                     for kind, value in (("branch", "main"), ("revision", "abc"), ("branch", BRANCH),
-                                        ("exact", "1.0.0-alpha.9")):
+                                        ("exact", other_alpha)):
                         dependency["requirement"] = {kind: [value]}
                         with self.assertRaises(check["ContractError"]):
                             check["validate_dump"](dump, None)
@@ -52,22 +54,23 @@ class DevelopmentDependencies(unittest.TestCase):
             script.write_bytes((ROOT / "Scripts/localize_siblings.sh").read_bytes())
             work = root / ".build" / "out"
             command = ["bash", str(script), "--work-dir", str(work), "--no-check"]
-            for option in ("swift-tui", "core", "charts", "terminal-view"):
+            for option in ("swift-tui", "core", "charts", "effects", "terminal-view"):
                 sibling = root / option
                 sibling.mkdir()
                 (sibling / "Package.swift").write_text("")
                 command.extend(["--" + option, str(sibling)])
-            for kind, value in (("exact", "1.0.0-alpha.7"), ("branch", BRANCH), ("branch", "main"), ("revision", "abc")):
+            for kind, value in (("exact", "1.0.0-alpha.8"), ("branch", BRANCH), ("branch", "main"), ("revision", "abc")):
                 (source / "Package.swift").write_text(
                     f'.package(url: "{URL}", {kind}: "{value}"),\n'
-                    f'.package(url: "{URL[:-4]}-core.git", exact: "1.0.0-alpha.8"),\n'
-                    f'.package(url: "{URL[:-4]}-charts.git", exact: "1.0.0-alpha.7"),\n'
-                    f'.package(url: "{URL[:-4]}-terminal-view.git", exact: "1.0.0-alpha.7")')
+                    f'.package(url: "{URL[:-4]}-core.git", exact: "1.0.0-alpha.9"),\n'
+                    f'.package(url: "{URL[:-4]}-charts.git", exact: "1.0.0-alpha.8"),\n'
+                    f'.package(url: "{URL[:-4]}-effects.git", exact: "1.0.0-alpha.8"),\n'
+                    f'.package(url: "{URL[:-4]}-terminal-view.git", exact: "1.0.0-alpha.8")')
                 result = subprocess.run(command, capture_output=True, text=True)
                 if kind == "exact":
                     self.assertEqual(result.returncode, 0, result.stderr)
                     manifest = (work / "swift-tui-examples/Package.swift").read_text()
-                    for name in ("swift-tui", "swift-tui-core", "swift-tui-charts", "swift-tui-terminal-view"):
+                    for name in ("swift-tui", "swift-tui-core", "swift-tui-charts", "swift-tui-effects", "swift-tui-terminal-view"):
                         self.assertIn(f'.package(name: "{name}", path:', manifest)
                 else:
                     self.assertNotEqual(result.returncode, 0)

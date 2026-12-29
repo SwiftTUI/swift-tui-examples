@@ -1,5 +1,5 @@
 {
-  "originHash" : "faf0d337ecfa36d582095416dcab197a612f1898a972dd24e946fce315521bf3",
+  "originHash" : "20f6e60ae4fa83bb2a764cc89a0513ed2e20f62cf3f60b597697e45514799f68",
   "pins" : [
     {
       "identity" : "swift-argument-parser",
@@ -42,8 +42,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/SwiftTUI/swift-tui.git",
       "state" : {
-        "revision" : "4df12340bb629293fe7f5369ca7f7aeac5d02bc9",
-        "version" : "1.0.0-alpha.7"
+        "revision" : "c26529e0c5673e12e4b0852d92d5ff49e4786fb8",
+        "version" : "1.0.0-alpha.8"
       }
     },
     {
@@ -51,8 +51,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/SwiftTUI/swift-tui-core.git",
       "state" : {
-        "revision" : "ff38ec65d359ee671ee704290dd5dfcffc2f1bab",
-        "version" : "1.0.0-alpha.8"
+        "revision" : "4d7ef862ec2cf7d11b8a2103a5ac5fbce6908ff6",
+        "version" : "1.0.0-alpha.9"
       }
     }
   ],
