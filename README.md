@@ -20,6 +20,8 @@ Pick by what you want to see, then run one command:
   `RenderOnce.print(...)` with no app runtime and no argument parser.
 - Try [text-editor](text-editor) for wrapping, search and spelling or
   [composer](composer) for keyboard shortcuts, toolbar actions and draft recall.
+- Try [history-search](history-search) to search saved shell commands by
+  typing a few letters into the bottom eight rows. Use `--demo` to try it with sample commands.
 - **A polished document reader**: run [`mrkdwn`](mrkdwn) for complete GFM
   compilation, responsive navigation, XDG theming, and bounded images.
 - **A terminal data workbench**: run [`csvui`](csvui) for lazy CSV/TSV viewing,
@@ -42,7 +44,7 @@ Run from the repo root unless a local README says otherwise.
 ## Quick start
 
 ```bash
-git clone -b 1.0.0-alpha.9 https://github.com/SwiftTUI/swift-tui-examples.git
+git clone https://github.com/SwiftTUI/swift-tui-examples.git
 cd swift-tui-examples
 swiftly run swift run --package-path gallery gallery-demo   # the full workbench
 swiftly run swift run --package-path minimal minimal        # the smallest path
@@ -62,6 +64,7 @@ dependencies such as `swift-markdown` retain their release requirements.
 | [equatable-demo](equatable-demo) | Terminal | Smallest `View.equatable()` usage: a stable panel is memoized (reused across frames) while a counter updates | `swiftly run swift run --package-path equatable-demo EquatableDemo` |
 | [text-editor](text-editor) | Terminal+Web | Plain text editing with word wrap, search, spelling, undo, a searchable Edit menu and shortcut hints from the active editor | `swiftly run swift run --package-path text-editor text-editor` |
 | [composer](composer) | Terminal+Web | Styled multiline message composer with custom submit shortcuts, keyboard-accessible actions and draft recall | `swiftly run swift run --package-path composer composer` |
+| [history-search](history-search) | Terminal | Fuzzy shell history search in a bottom-aligned `WindowGroup` with keyboard selection and optional shell bindings | `swiftly run swift run --package-path history-search history-search --demo` |
 | [argparse](argparse) | Terminal | `SwiftTUICommand` conformance, consumer flags, standard SwiftTUI flags, and completions in one app type | `swiftly run swift run --package-path argparse argparse-demo --help` |
 | [gallery](gallery) | Terminal+Web | Primary component workbench: tabs, controls, the style system (all 28 open style families, built-ins beside custom conformances), palette, text input, scroll commands, charts, images, animated GIFs, file drop, popovers, and logo-breaker physics | `swiftly run swift run --package-path gallery gallery-demo` |
 | [layouts](layouts) | Terminal | SwiftTUI layout catalog with behavior tests for stacks, frames, geometry, scrolling, overlays, shapes, matched geometry, and custom layouts | `swiftly run swift run --package-path layouts layouts-demo` |
@@ -85,7 +88,7 @@ Already know the package you need? Jump straight to an example that uses it.
 | --- | --- |
 | `SwiftTUI` convenience surface | [text-editor](text-editor), [composer](composer), [argparse](argparse), [gallery](gallery), [layouts](layouts), [sextant](sextant), [terminal-workspace](terminal-workspace), [mrkdwn](mrkdwn), [csvui](csvui), [gifcat](gifcat), [gifeditor](gifeditor), [WebHostExample](WebHostExample) |
 | `SwiftTUIRuntime` / host-managed scenes | [gallery](gallery), [preview-readiness](preview-readiness), [swift-tui-counter-demo](https://github.com/SwiftTUI/swift-tui-counter-demo) |
-| `SwiftTUICLI` / one-shot rendering and terminal launch | [minimal](minimal), [git-viz](git-viz), [preview-readiness](preview-readiness) |
+| `SwiftTUICLI` / one-shot rendering and terminal launch | [minimal](minimal), [history-search](history-search), [git-viz](git-viz), [preview-readiness](preview-readiness) |
 | `SwiftTUIArguments` / `SwiftTUICommand` | [argparse](argparse), [gallery](gallery), [gifeditor](gifeditor), [git-viz](git-viz) |
 | `SwiftTUICharts` (separate [`swift-tui-charts`](https://github.com/SwiftTUI/swift-tui-charts) package) | [git-viz](git-viz), [gallery](gallery), [layouts](layouts) |
 | `SwiftTUIAnimatedImage` | Included by `SwiftTUI`. Used directly by [gifcat](gifcat) and [gallery](gallery) |
@@ -106,11 +109,11 @@ Run checks locally with the pinned toolchain. The CI schedules below apply to `m
 - **Framework seam** (`bun run check:linux`, every push and pull request):
   builds the Linux-compatible packages in debug and runs the suites that
   exercise SwiftTUI behaviour — WebHostExample, mrkdwn's view/model/journey suites, csvui's
-  view-contract and journey suites, gallery, gifcat, text-editor and composer. Every step runs under a
+  view-contract and journey suites, gallery, gifcat, text-editor, composer and history-search. Every step runs under a
   silence watchdog (`Scripts/lib/step_watchdog.sh`), so a hang is killed with
   a thread dump after minutes instead of running to the job cap.
 - **App logic** (`bun run check:focused`, or `--package <name>` for one):
-  gifeditor, sextant, git-viz, terminal-workspace, and the mrkdwn/csvui
+  gifeditor, sextant, git-viz, terminal-workspace, history-search and the mrkdwn/csvui
   domain suites. These test the apps rather than the framework, so they run
   when their package changes, on dispatch, and on release tags.
 - **Framework HEAD seam** (`.github/workflows/framework-head.yml`, every six

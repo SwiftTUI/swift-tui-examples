@@ -75,6 +75,8 @@ jobs:
               - 'git-viz/**'
             terminal-workspace:
               - 'terminal-workspace/**'
+            history-search:
+              - 'history-search/**'
             mrkdwn:
               - 'mrkdwn/**'
             csvui:
@@ -96,7 +98,7 @@ jobs:
           LANE_CHANGED: ${{ steps.filter.outputs.lane }}
         run: |
           set -euo pipefail
-          all='["gifeditor","sextant","git-viz","terminal-workspace","mrkdwn","csvui"]'
+          all='["gifeditor","sextant","git-viz","terminal-workspace","history-search","mrkdwn","csvui"]'
           if [ "$EVENT_NAME" = "workflow_dispatch" ] || [ "${REF#refs/tags/}" != "$REF" ] || [ "$LANE_CHANGED" = "true" ]; then
             packages="$all"
           else

@@ -16,8 +16,8 @@ timeout_count=0
 
 # Every app-logic package, in the order the lane runs them when no --package
 # is given. The CI matrix runs one package per job (see
-# .github/workflows/test.yml `app-logic`); locally the default is all six.
-all_packages="gifeditor sextant git-viz terminal-workspace mrkdwn csvui"
+# .github/workflows/test.yml `app-logic`); locally the default is every package.
+all_packages="gifeditor sextant git-viz terminal-workspace history-search mrkdwn csvui"
 
 # Silence watchdog, same library and semantics as check_examples.sh. One
 # bound for these steps: each is a `swift test` whose compile phase streams
@@ -61,13 +61,12 @@ Usage: Scripts/check_examples_focused_tests.sh [--package <name>]... [--skip-bun
 
 The app-logic lane: runs the example packages' own domain-logic test suites —
 gifeditor (GIF/LZW/quantizer/project), sextant (filesystem, search, preview),
-git-viz, terminal-workspace, mrkdwn (compiler, links, theme, watcher), csvui
-(document core, model, lifecycle). These are real tests of the apps, not of
-the framework, so they run when their package changes and at tags rather than
-on every push; the framework-exercising suites run on every push in the
-framework-seam gate (Scripts/check_examples.sh).
+git-viz, terminal-workspace, history-search (files and ranking), mrkdwn (compiler,
+links, theme, watcher), csvui (document core, model, lifecycle). These suites
+run when their package changes and at tags. Scripts/check_examples.sh runs
+the suites that exercise the framework on every push.
 
-  --package <name>   Run one package (repeatable). Default: all six.
+  --package <name>   Run one package (repeatable). Default: all packages.
 
 Set SWIFTTUI_EXAMPLES_SWIFTPM_SCRATCH to reuse one sequential SwiftPM scratch
 directory across the example package tests. Do not share that directory across
@@ -417,6 +416,13 @@ for package_path in gifeditor sextant git-viz terminal-workspace; do
       run_swift test --package-path "$package_path"
   fi
 done
+
+if package_selected history-search; then
+  run_step \
+    "Test history-search (history and ranking)" \
+    "$repo_root" \
+    run_swift test --package-path history-search --skip "$history_framework_suites"
+fi
 
 if package_selected mrkdwn; then
   run_step \

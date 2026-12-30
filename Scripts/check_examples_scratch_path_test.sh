@@ -390,6 +390,11 @@ if ! grep -Fq -- "build --package-path preview-readiness --scratch-path $scratch
   exit 1
 fi
 
+if ! grep -Fq -- "test --package-path history-search --no-parallel --filter HistorySearchTests\.HistoryPickerTests --scratch-path $scratch_path" "$swiftly_log"; then
+  echo "Expected the framework lane to test the history picker through the shared scratch path" >&2
+  exit 1
+fi
+
 for editor_example in text-editor composer; do
   for step in "build --package-path $editor_example" "test --package-path $editor_example --no-parallel"; do
     if ! grep -Fq -- "$step --scratch-path $scratch_path" "$swiftly_log"; then
@@ -490,6 +495,11 @@ if ! grep -Fq -- "build --package-path preview-readiness --scratch-path $scratch
   exit 1
 fi
 
+if ! grep -Fq -- "test --package-path history-search --no-parallel --filter HistorySearchTests\.HistoryPickerTests --scratch-path $scratch_path" "$swiftly_log"; then
+  echo "Expected the framework lane to test the history picker through the shared scratch path" >&2
+  exit 1
+fi
+
 for editor_example in text-editor composer; do
   if ! grep -Fq -- "test --package-path $editor_example --no-parallel --scratch-path $scratch_path" "$swiftly_log"; then
     echo "Expected the macOS examples lane to test $editor_example in the shared scratch path" >&2
@@ -556,6 +566,11 @@ if ! awk -v scratch="$scratch_path" '
   exit 1
 fi
 
+if ! grep -Fq -- "test --package-path history-search --skip HistorySearchTests\.HistoryPickerTests --scratch-path $scratch_path" "$swiftly_log"; then
+  echo "Expected the app-logic lane to skip the history picker suite" >&2
+  exit 1
+fi
+
 if ! grep -Fq -- "run swift test --package-path gifeditor --scratch-path $scratch_path" "$swiftly_log"; then
   echo "Expected the app-logic lane to test gifeditor through the shared scratch path" >&2
   cat "$swiftly_log" >&2
@@ -615,7 +630,7 @@ if ! grep -Fq -- "run swift test --package-path sextant --scratch-path $scratch_
   exit 1
 fi
 
-if grep -Eq -- "run swift test --package-path (gifeditor|git-viz|terminal-workspace|.*/mrkdwn|.*/csvui)" "$swiftly_log"; then
+if grep -Eq -- "run swift test --package-path (gifeditor|git-viz|terminal-workspace|history-search|.*/mrkdwn|.*/csvui)" "$swiftly_log"; then
   echo "Did not expect --package sextant to run any other package" >&2
   cat "$swiftly_log" >&2
   exit 1

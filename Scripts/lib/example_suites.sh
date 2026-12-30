@@ -28,6 +28,9 @@ mrkdwn_lease_perf_suites='MrkdwnTests\.(TerminalInputLeaseTests|PerformanceEnvel
 mrkdwn_journey_suites='MrkdwnTests\.MrkdwnRealTerminalJourneyTests'
 mrkdwn_view_suites='MrkdwnTests\.(ViewContractTests|ViewerModelAndRenderTests)'
 
+# history-search: exercise the view on the run loop separately from file parsing and ranking.
+history_framework_suites='HistorySearchTests\.HistoryPickerTests'
+
 # csvui: the view contracts and the real-terminal journeys are framework
 # behaviour. Document core, model, lifecycle, watcher, and theme are CSV logic.
 csvui_framework_suites='CSVUITests\.(CSVViewContractTests|CSVUIRealTerminalJourneyTests)'

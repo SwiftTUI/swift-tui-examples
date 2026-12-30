@@ -80,8 +80,9 @@ required.
 
 This is the framework-seam gate: every package is built (debug) and the suites
 that exercise SwiftTUI behaviour run — WebHostExample, mrkdwn's view/model/
-journey suites, csvui's view-contract and journey suites, gallery, gifcat.
-The examples' own domain-logic suites (gifeditor, sextant, git-viz,
+journey suites, csvui's view-contract and journey suites, gallery, gifcat,
+text-editor, composer and history-search.
+The examples' own domain-logic suites (gifeditor, history-search, sextant, git-viz,
 terminal-workspace, mrkdwn compiler/links, csvui core) live in
 Scripts/check_examples_focused_tests.sh, the app-logic lane.
 
@@ -578,6 +579,11 @@ print_failures() {
 }
 
 run_editor_tests() {
+  run_test_step \
+    "Test history-search (picker)" \
+    "$repo_root" \
+    run_swift test --package-path history-search --no-parallel --filter "$history_framework_suites"
+
   for editor_example in text-editor composer; do
     run_test_step \
       "Test $editor_example" \
@@ -608,6 +614,7 @@ run_linux_examples() {
       "equatable-demo" \
       "text-editor" \
       "composer" \
+      "history-search" \
       "argparse" \
       "sextant" \
       "gallery" \
@@ -658,6 +665,7 @@ run_linux_examples() {
       "equatable-demo" \
       "text-editor" \
       "composer" \
+      "history-search" \
       "argparse" \
       "sextant" \
       "gifcat" \
@@ -767,7 +775,7 @@ run_macos_examples() {
         run_swift package clean
     fi
 
-    for editor_example in text-editor composer; do
+    for editor_example in text-editor composer history-search; do
       run_step \
         "Clean $editor_example" \
         "$repo_root" \
