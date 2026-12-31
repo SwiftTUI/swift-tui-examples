@@ -1,0 +1,42 @@
+{
+  "originHash" : "3369483aab53475abbf58e32ce1ba4fcd24f1129cb5c2f2dd2e8a2fe7a23dbdb",
+  "pins" : [
+    {
+      "identity" : "swift-argument-parser",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/apple/swift-argument-parser.git",
+      "state" : {
+        "revision" : "6a52f3251125d74daf04fcbd5e6f08a75d074382",
+        "version" : "1.8.2"
+      }
+    },
+    {
+      "identity" : "swift-collections",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/apple/swift-collections.git",
+      "state" : {
+        "revision" : "f96b909e1a9e469620bc5037c1e24e00153f376f",
+        "version" : "1.7.5"
+      }
+    },
+    {
+      "identity" : "swift-tui",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/SwiftTUI/swift-tui.git",
+      "state" : {
+        "revision" : "af4cea597d408f0309f8a8f592b50da8e83f88c3",
+        "version" : "1.0.0-alpha.10"
+      }
+    },
+    {
+      "identity" : "swift-tui-core",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/SwiftTUI/swift-tui-core.git",
+      "state" : {
+        "revision" : "ea4730fa11dad06098ad143cccf6d8ad9c53532c",
+        "version" : "1.0.0-alpha.11"
+      }
+    }
+  ],
+  "version" : 3
+}

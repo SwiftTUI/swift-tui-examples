@@ -20,9 +20,8 @@ struct HistoryPicker: View {
           Text("History").bold()
           Text("\(search.matches.isEmpty ? 0 : search.selection + 1)/\(search.matches.count)")
             .foregroundStyle(.cyan)
-          Spacer()
-          if size.width >= 53 {
-            Text("↑↓ move   Enter select   Esc cancel").foregroundStyle(.secondary)
+          if size.width >= 32 {
+            Text(" ↑↓  Enter  Esc").foregroundStyle(.secondary)
           }
         }
         .frame(height: 1)
@@ -35,7 +34,7 @@ struct HistoryPicker: View {
         .textFieldStyle(.plain)
         .accessibilityLabel("Search shell history")
         .onSubmit {
-          guard rows > 0, let command = search.selected else { return }
+          guard rows > 0, size.width >= 4, let command = search.selected else { return }
           choose(command)
           quit()
         }

@@ -55,4 +55,34 @@ extension HistoryPickerTests {
     #expect(harness.lines.contains { $0.contains("No matches") })
     #expect(picked == nil)
   }
+
+  @Test func compactHeaderAndWideChoiceSurviveCollapse() throws {
+    let prefix = String(repeating: "find", count: 12)
+    let wide = prefix + " 界 e\u{301} 👩‍💻"
+    var picked: String?
+    let harness = try RunLoopTestHarness(size: .init(width: 80, height: 8)) {
+      HistoryPicker(commands: [prefix + " first", wide]) { picked = $0 }
+    }
+    defer { harness.shutdown() }
+    try harness.paste(prefix)
+    try harness.press(.init(.arrowDown))
+    for width in stride(from: 80, through: 40, by: -4) {
+      try harness.resize(to: .init(width: width, height: 8))
+      let header = try #require(harness.lines.first)
+      #expect(header.contains("2/2") && header.contains("Enter") && header.contains("Esc"))
+      #expect(header.dropFirst(32).allSatisfy { $0 == " " })
+    }
+    for (width, height) in [(40, 1), (2, 8)] {
+      try harness.resize(to: .init(width: width, height: height))
+      try harness.press(.init(.return))
+      #expect(picked == nil)
+    }
+    for width in stride(from: 40, through: 80, by: 4) {
+      try harness.resize(to: .init(width: width, height: 8))
+    }
+    #expect(harness.lines.contains { $0.contains("2/2") })
+    #expect(harness.lines.contains { $0.contains("界") })
+    try harness.press(.init(.return))
+    #expect(picked == wide)
+  }
 }

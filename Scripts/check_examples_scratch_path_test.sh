@@ -384,6 +384,11 @@ assert all(value == "release" for value in configurations[release_start:]), (
 )
 PY
 
+if ! grep -Fq -- "build --package-path inline-confirm --scratch-path $scratch_path" "$swiftly_log"; then
+  echo "Expected the inline prompt to use the shared scratch path" >&2
+  exit 1
+fi
+
 if ! grep -Fq -- "build --package-path preview-readiness --scratch-path $scratch_path" "$swiftly_log"; then
   echo "Expected the Linux examples lane to build preview-readiness in the shared scratch path" >&2
   cat "$swiftly_log" >&2
@@ -486,6 +491,11 @@ fi
 if grep -Fq -- "WebExample" "$swiftly_log"; then
   echo "Did not expect the macOS examples lane to build WebExample" >&2
   cat "$swiftly_log" >&2
+  exit 1
+fi
+
+if ! grep -Fq -- "build --package-path inline-confirm --scratch-path $scratch_path" "$swiftly_log"; then
+  echo "Expected the inline prompt to use the shared scratch path" >&2
   exit 1
 fi
 

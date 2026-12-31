@@ -13,13 +13,14 @@ Pick by what you want to see, then run one command:
 
 - **The most in one window**: run [`gallery`](gallery) for tabs, controls,
   charts, images, animated GIFs, popovers, and physics in a single terminal app.
-- **One source on every host**: clone the `1.0.0-alpha.9` tag of
-  [the counter demo](https://github.com/SwiftTUI/swift-tui-counter-demo/tree/1.0.0-alpha.9)
+- **One source on every host**: clone the `1.0.0-alpha.10` tag of
+  [the counter demo](https://github.com/SwiftTUI/swift-tui-counter-demo/tree/1.0.0-alpha.10)
   to run the same `CounterView` in a terminal or the browser.
 - **The smallest possible start**: read [`minimal`](minimal), one
   `RenderOnce.print(...)` with no app runtime and no argument parser.
 - Try [text-editor](text-editor) for wrapping, search and spelling or
   [composer](composer) for keyboard shortcuts, toolbar actions and draft recall.
+- Try [inline-confirm](inline-confirm) for a three-row confirmation at the shell cursor.
 - Try [history-search](history-search) to search saved shell commands by
   typing a few letters into the bottom eight rows. Use `--demo` to try it with sample commands.
 - **A polished document reader**: run [`mrkdwn`](mrkdwn) for complete GFM
@@ -50,7 +51,7 @@ swiftly run swift run --package-path gallery gallery-demo   # the full workbench
 swiftly run swift run --package-path minimal minimal        # the smallest path
 ```
 
-The Swift packages select `1.0.0-alpha.10` for Core and `1.0.0-alpha.9` for the other SwiftTUI packages. Keep the exact
+The Swift packages select `1.0.0-alpha.11` for Core and `1.0.0-alpha.10` for the other SwiftTUI packages. Keep the exact
 pins when adapting an example. APIs may change between alphas. The committed
 locks select the tested revisions. No other checkout is needed. Third-party
 dependencies such as `swift-markdown` retain their release requirements.
@@ -64,6 +65,7 @@ dependencies such as `swift-markdown` retain their release requirements.
 | [equatable-demo](equatable-demo) | Terminal | Smallest `View.equatable()` usage: a stable panel is memoized (reused across frames) while a counter updates | `swiftly run swift run --package-path equatable-demo EquatableDemo` |
 | [text-editor](text-editor) | Terminal+Web | Plain text editing with word wrap, search, spelling, undo, a searchable Edit menu and shortcut hints from the active editor | `swiftly run swift run --package-path text-editor text-editor` |
 | [composer](composer) | Terminal+Web | Styled multiline message composer with custom submit shortcuts, keyboard-accessible actions and draft recall | `swiftly run swift run --package-path composer composer` |
+| [inline-confirm](inline-confirm) | Terminal | Three-row confirmation at the insertion point with Escape to cancel | `swiftly run swift run --package-path inline-confirm inline-confirm` |
 | [history-search](history-search) | Terminal | Fuzzy shell history search in a bottom-aligned `WindowGroup` with keyboard selection and optional shell bindings | `swiftly run swift run --package-path history-search history-search --demo` |
 | [argparse](argparse) | Terminal | `SwiftTUICommand` conformance, consumer flags, standard SwiftTUI flags, and completions in one app type | `swiftly run swift run --package-path argparse argparse-demo --help` |
 | [gallery](gallery) | Terminal+Web | Primary component workbench: tabs, controls, the style system (all 28 open style families, built-ins beside custom conformances), palette, text input, scroll commands, charts, images, animated GIFs, file drop, popovers, and logo-breaker physics | `swiftly run swift run --package-path gallery gallery-demo` |
@@ -77,7 +79,7 @@ dependencies such as `swift-markdown` retain their release requirements.
 | [gifcat](gifcat) | Terminal | `SwiftTUIAnimatedImage` playback, source GIF delays, regular-size image attachments, and row-major tiling of multiple GIFs | `swiftly run swift run --package-path gifcat gifcat gifeditor/nyan.gif` |
 | [gifeditor](gifeditor) | Terminal+Web | Full GIF editor: half-cell canvas, palette, tools, layers, timeline, pointer input, undo/redo, and GIF import/export | `swiftly run swift run --package-path gifeditor gifeditor` |
 | [preview-readiness](preview-readiness) | Terminal | Real terminal input, tab state, animation completions and image opacity | `swiftly run swift run --package-path preview-readiness preview-readiness-terminal` |
-| [swift-tui-counter-demo](https://github.com/SwiftTUI/swift-tui-counter-demo) | Terminal+Web | One shared `CounterView` runs in the terminal and ships as a static WASI browser bundle (the swifttui.sh live demo) | `git clone -b 1.0.0-alpha.9 https://github.com/SwiftTUI/swift-tui-counter-demo.git` |
+| [swift-tui-counter-demo](https://github.com/SwiftTUI/swift-tui-counter-demo) | Terminal+Web | One shared `CounterView` runs in the terminal and ships as a static WASI browser bundle (the swifttui.sh live demo) | `git clone -b 1.0.0-alpha.10 https://github.com/SwiftTUI/swift-tui-counter-demo.git` |
 | [WebHostExample](WebHostExample) | Terminal+Web | Smallest `SwiftTUI` convenience app: terminal by default, localhost browser host with `--web` | `swiftly run swift run --package-path WebHostExample WebHostExample --web` |
 
 ## By product
@@ -88,7 +90,7 @@ Already know the package you need? Jump straight to an example that uses it.
 | --- | --- |
 | `SwiftTUI` convenience surface | [text-editor](text-editor), [composer](composer), [argparse](argparse), [gallery](gallery), [layouts](layouts), [sextant](sextant), [terminal-workspace](terminal-workspace), [mrkdwn](mrkdwn), [csvui](csvui), [gifcat](gifcat), [gifeditor](gifeditor), [WebHostExample](WebHostExample) |
 | `SwiftTUIRuntime` / host-managed scenes | [gallery](gallery), [preview-readiness](preview-readiness), [swift-tui-counter-demo](https://github.com/SwiftTUI/swift-tui-counter-demo) |
-| `SwiftTUICLI` / one-shot rendering and terminal launch | [minimal](minimal), [history-search](history-search), [git-viz](git-viz), [preview-readiness](preview-readiness) |
+| `SwiftTUICLI` / one-shot rendering and terminal launch | [minimal](minimal), [inline-confirm](inline-confirm), [history-search](history-search), [git-viz](git-viz), [preview-readiness](preview-readiness) |
 | `SwiftTUIArguments` / `SwiftTUICommand` | [argparse](argparse), [gallery](gallery), [gifeditor](gifeditor), [git-viz](git-viz) |
 | `SwiftTUICharts` (separate [`swift-tui-charts`](https://github.com/SwiftTUI/swift-tui-charts) package) | [git-viz](git-viz), [gallery](gallery), [layouts](layouts) |
 | `SwiftTUIAnimatedImage` | Included by `SwiftTUI`. Used directly by [gifcat](gifcat) and [gallery](gallery) |

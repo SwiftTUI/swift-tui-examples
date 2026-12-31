@@ -615,6 +615,7 @@ run_linux_examples() {
       "text-editor" \
       "composer" \
       "history-search" \
+      "inline-confirm" \
       "argparse" \
       "sextant" \
       "gallery" \
@@ -666,6 +667,7 @@ run_linux_examples() {
       "text-editor" \
       "composer" \
       "history-search" \
+      "inline-confirm" \
       "argparse" \
       "sextant" \
       "gifcat" \
@@ -775,7 +777,7 @@ run_macos_examples() {
         run_swift package clean
     fi
 
-    for editor_example in text-editor composer history-search; do
+    for editor_example in text-editor composer history-search inline-confirm; do
       run_step \
         "Clean $editor_example" \
         "$repo_root" \
@@ -804,6 +806,11 @@ run_macos_examples() {
   fi
 
   print_section "macOS build-only coverage"
+
+  run_step \
+    "Build inline-confirm" \
+    "$repo_root" \
+    run_swift build --package-path inline-confirm
 
   run_step \
     "Build preview-readiness" \

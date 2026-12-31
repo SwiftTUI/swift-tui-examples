@@ -13,7 +13,7 @@ struct HistorySearch: App {
       HistoryPicker(commands: commands, choose: choose)
     }
     .terminalPlacement(.bottom(rows: 8))
-    .exitOnKey(.escape)
+    .exitOnKeys([KeyPress(.escape), KeyPress(.character("c"), modifiers: .ctrl)])
   }
 
   private static let usage = """
@@ -21,7 +21,7 @@ struct HistorySearch: App {
       Search saved Zsh or Bash history. Set HISTFILE to override the default path.
       --demo     Use sample commands without reading shell history.
       --widget   Draw on the terminal connected to stderr. Return the choice on stdout.
-      Up/Down move, Enter selects, Escape cancels. No command is executed.
+      Up/Down move, Enter selects, Escape or Ctrl-C cancels. No command is executed.
     """
 
   static func main() async {

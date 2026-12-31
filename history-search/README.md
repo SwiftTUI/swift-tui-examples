@@ -24,12 +24,18 @@ higher. Ties favor the most recent command.
 | Type or paste | Filter the list and move to the best match |
 | ↑ / ↓ | Move through results without leaving the search field |
 | Enter | Close the picker and print the selected command |
-| Esc | Cancel without printing a command |
+| Esc or Ctrl-C | Cancel without printing a command |
 
 The picker never executes a command or writes to history. It displays
 fewer matches in a short terminal. If only the input fits, Enter waits
-until a result is visible. Physical reflow can leave an earlier frame
-in scrollback, so use `--demo` when sharing a screen.
+until a result is visible. The count and key hints stay short so the line
+above the caret is less likely to wrap during a resize. The picker hides
+the hints first on a narrow terminal. A resize can leave a previous frame
+on screen or in scrollback. Avoid histories that contain secrets. Use
+`--demo` when sharing a screen.
+
+For a prompt that starts where the shell left off, see
+[inline-confirm](../inline-confirm/README.md).
 
 ## Search your history
 
@@ -74,7 +80,8 @@ zle -N pick-history
 bindkey '^R' pick-history
 ```
 
-For Bash, use a Readline binding instead.
+Use this Readline binding with Bash 4 or later. The Bash 3.2 shipped
+with macOS lacks the Readline variables the widget uses.
 
 ```bash
 pick_history() {
