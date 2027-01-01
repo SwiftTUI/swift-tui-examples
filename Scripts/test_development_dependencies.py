@@ -59,16 +59,21 @@ class DevelopmentDependencies(unittest.TestCase):
                 sibling.mkdir()
                 (sibling / "Package.swift").write_text("")
                 command.extend(["--" + option, str(sibling)])
-            for kind, value in (("exact", "1.0.0-alpha.11"), ("branch", BRANCH), ("branch", "main"), ("revision", "abc")):
+            (root / "swift-tui/Package.swift").write_text(
+                f'.package(url: "{URL[:-4]}-core.git", exact: "1.0.0-alpha.13", traits: coreTraits)')
+            for kind, value in (("exact", "1.0.0-alpha.12"), ("branch", BRANCH), ("branch", "main"), ("revision", "abc")):
                 (source / "Package.swift").write_text(
                     f'.package(url: "{URL}", {kind}: "{value}"),\n'
-                    f'.package(url: "{URL[:-4]}-core.git", exact: "1.0.0-alpha.12"),\n'
-                    f'.package(url: "{URL[:-4]}-charts.git", exact: "1.0.0-alpha.11"),\n'
-                    f'.package(url: "{URL[:-4]}-effects.git", exact: "1.0.0-alpha.11"),\n'
-                    f'.package(url: "{URL[:-4]}-terminal-view.git", exact: "1.0.0-alpha.11")')
+                    f'.package(url: "{URL[:-4]}-core.git", exact: "1.0.0-alpha.13"),\n'
+                    f'.package(url: "{URL[:-4]}-charts.git", exact: "1.0.0-alpha.12"),\n'
+                    f'.package(url: "{URL[:-4]}-effects.git", exact: "1.0.0-alpha.12"),\n'
+                    f'.package(url: "{URL[:-4]}-terminal-view.git", exact: "1.0.0-alpha.12")')
                 result = subprocess.run(command, capture_output=True, text=True)
                 if kind == "exact":
                     self.assertEqual(result.returncode, 0, result.stderr)
+                    launcher = (work / "swift-tui/Package.swift").read_text()
+                    self.assertIn('traits: coreTraits)', launcher)
+                    self.assertIn('.package(name: "swift-tui-core", path:', launcher)
                     manifest = (work / "swift-tui-examples/Package.swift").read_text()
                     for name in ("swift-tui", "swift-tui-core", "swift-tui-charts", "swift-tui-effects", "swift-tui-terminal-view"):
                         self.assertIn(f'.package(name: "{name}", path:', manifest)

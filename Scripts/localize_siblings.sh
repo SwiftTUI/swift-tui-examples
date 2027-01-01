@@ -263,10 +263,13 @@ def localize(slug, path):
         + re.escape(slug)
         + r'(?:\.git)?"\s*,\s*'
         + requirement
-        + r'\s*\)',
+        + r'(?P<traits>\s*,\s*traits:\s*coreTraits)?\s*\)',
         re.S,
     )
-    replacement = f'.package(name: {swift_string(slug)}, path: {swift_string(path)})'
+    # Preserve the launcher's conditional forwarding of Core's Macros trait.
+    def replacement(match):
+        traits = match['traits'] or ''
+        return f'.package(name: {swift_string(slug)}, path: {swift_string(path)}{traits})'
     text, count = pattern.subn(replacement, text)
     return count
 

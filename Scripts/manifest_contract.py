@@ -15,13 +15,13 @@ GIT_OID_PATTERN = re.compile(r"[0-9a-f]{40}")
 PUBLIC_DEPENDENCIES = {
     "swift-tui": {
         "url": "https://github.com/SwiftTUI/swift-tui.git",
-        "resolved": "1.0.0-alpha.11",
-        "revision": "b2aebb07f3523bb4486fde80a15298fd58006516",
+        "resolved": "1.0.0-alpha.12",
+        "revision": "cf043df1a63dca783df59e96dfa7324d762972d4",
     },
     "swift-tui-core": {
         "url": "https://github.com/SwiftTUI/swift-tui-core.git",
-        "resolved": "1.0.0-alpha.12",
-        "revision": "2a5ccdcf86e31f14910a31f6ec817b6e67c1f794",
+        "resolved": "1.0.0-alpha.13",
+        "revision": "a64545f6cb309824c47a3abf5da0dafabe1b07b4",
     },
 }
 SWIFT_TUI = set(PUBLIC_DEPENDENCIES)
